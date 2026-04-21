@@ -66,20 +66,16 @@ async function scrapeAndSave(modelResponseNode) {
     }
 
     // 2. Clean Extraction of Prompt Text
-    // We target the specific query lines to avoid the "You said" screen-reader span
     const queryLines = userQueryNode.querySelectorAll(".query-text-line");
-    const promptText = Array.from(queryLines)
+    let promptText = Array.from(queryLines)
         .map((line) => line.innerText.trim())
         .join("\n")
         .trim();
 
-    // Fallback: If for some reason the class changes, we filter out the hidden label
     if (!promptText) {
-        // This is a backup in case Google changes .query-text-line to something else
         const queryTextDiv = userQueryNode.querySelector(".query-text");
         if (queryTextDiv) {
-            // Clone to avoid mutating the actual DOM
-            const clone = queryTextDiv.cloneNode(true); // NOTE: DOES NOT ACTUALLY put the node in the DOM (good.)
+            const clone = queryTextDiv.cloneNode(true);
             clone.querySelector(".cdk-visually-hidden")?.remove();
             promptText = clone.innerText.trim();
         }
@@ -89,11 +85,21 @@ async function scrapeAndSave(modelResponseNode) {
         promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
     const url = window.location.href;
 
-    // 3. Construct the combined HTML/Data
+    // 3. Construct the Modular HTML using the template
+    // We create a temporary element to assemble our "Clean Turn"
+    const tempContainer = document.createElement("div");
+    tempContainer.innerHTML = `<div class="conversation-container message-actions-hover-boundary ng-star-inserted" style="min-height: auto;"></div>`;
+    const turnWrapper = tempContainer.firstElementChild;
+
+    // Inject the real outerHTML of the query and response into our clean wrapper
+    turnWrapper.innerHTML =
+        userQueryNode.outerHTML + modelResponseNode.outerHTML;
+
     const turnData = {
         prompt: promptText,
         response: modelResponseNode.innerText.trim(),
-        innerHtml: userQueryNode.outerHTML + modelResponseNode.outerHTML,
+        // We save the wrapper + the query + the response as a single unit
+        innerHtml: turnWrapper.outerHTML,
         plaintext: `${promptText}\n\n${modelResponseNode.innerText}`,
     };
 
