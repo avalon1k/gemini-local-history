@@ -11,35 +11,11 @@ const HEADER_TEMPLATE = `
 </div>`;
 
 /* 99% sure this is wrong somehow. It *IS* directly from the gemini DOM though. */
-const ITEM_TEMPLATE = `<div _ngcontent-ng-c3252256114="" role="region" class="conversations-container ng-tns-c3252256114-11 ng-star-inserted"
-    id="conversations-list-0">
-    <div _ngcontent-ng-c3252256114=""
-        class="conversation-items-container ng-tns-c3252256114-11 ng-star-inserted side-nav-opened"><!----><a
-            _ngcontent-ng-c3252256114="" matripple="" tabindex="0" mattooltipposition="right" mattooltipshowdelay="300"
-            data-test-id="conversation"
-            class="mat-ripple mat-mdc-tooltip-trigger conversation ng-tns-c3252256114-11 ng-trigger ng-trigger-conversationListRevealAnimation mat-mdc-tooltip-disabled"
-            href="/app/3f30ec3351eae4fe?pli=1" role="button"
-            jslog="186014;track:generic_click;BardVeMetadataKey:[null,null,null,null,null,null,null,[&quot;c_3f30ec3351eae4fe&quot;,null,0,0]];mutable:true">
-            <div _ngcontent-ng-c3252256114="" autotextdirection=""
-                class="conversation-title gds-label-l ng-tns-c3252256114-11" dir="ltr"><!----><div
-                    _ngcontent-ng-c3252256114="" class="conversation-title-cover ng-tns-c3252256114-11"></div>
-            </div>
-            <div _ngcontent-ng-c3252256114="" class="trailing-icon-container with-mat-icon ng-tns-c3252256114-11">
-                <!----><!----><!---->
-            </div>
-        </a><!---->
-        <div _ngcontent-ng-c3252256114=""
-            class="conversation-actions-container ng-tns-c3252256114-11 side-nav-opened ng-star-inserted"><button
-                _ngcontent-ng-c3252256114="" data-test-id="actions-menu-button"
-                class="mat-mdc-menu-trigger conversation-actions-menu-button ng-tns-c3252256114-11"
-                aria-label="" aria-haspopup="menu"
-                aria-expanded="false"><mat-icon _ngcontent-ng-c3252256114="" role="img"
-                    data-test-id="actions-menu-icon gds-icon-l"
-                    class="mat-icon notranslate gds-icon-l ng-tns-c3252256114-11 google-symbols mat-ligature-font mat-icon-no-color"
-                    aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="more_vert"
-                    fonticon="more_vert"></mat-icon></button><!----><!----><mat-menu _ngcontent-ng-c3252256114=""
-                lmmenutheme="" class=""><!----></mat-menu></div><!---->
-    </div><!----><!---->
+const ITEM_TEMPLATE = `
+<div class="glh-nav-item-container">
+    <a class="glh-nav-item conversation" role="button">
+        <div class="glh-nav-title conversation-title gds-label-l"></div>
+    </a>
 </div>`;
 
 /**
@@ -111,13 +87,13 @@ async function renderLocalHistory() {
         itemWrapper.innerHTML = ITEM_TEMPLATE;
         const itemNode = itemWrapper.firstElementChild;
 
-        const itemTitleNode = document.querySelector(
-            '[data-test-id="conversation"] .conversation-title',
-        );
+        // Change this:
+        const itemTitleNode = itemNode.querySelector(".glh-nav-title");
+        itemTitleNode.innerText = record.title;
+
         itemNode.classList.add("local-history-node");
         itemTitleNode.classList.add("local-history-title-node");
         itemNode.setAttribute("data-local-url", record.url);
-        itemNode.querySelector(".title-text").innerText = record.title;
 
         // Apply Electric Green if this item matches the live session truth
         if (record.url === liveSessionUrl) {

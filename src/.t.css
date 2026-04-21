@@ -1,0 +1,177 @@
+element {
+    /* THIS IS ".conversation-items-container" */
+}
+.ia-redesign[_nghost-ng-c1759588715]
+    .conversation-items-container[_ngcontent-ng-c1759588715] {
+    --padding-inline-end: var(--gem-sys-spacing--m);
+    --menu-button-padding: 2px;
+    --actions-container-end: calc(
+        var(--gem-sys-spacing--s) - var(--menu-button-padding)
+    );
+}
+.conversation-items-container[_ngcontent-ng-c1759588715] {
+    position: relative;
+}
+@media (pointer: fine) {
+    @supports not (selector(::-webkit-scrollbar)) {
+        * {
+            scrollbar-color: transparent transparent;
+            scrollbar-gutter: auto;
+            scrollbar-width: thin;
+        }
+    }
+}
+[_nghost-ng-c1759588715] {
+    --button-ripple-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g b/0.08
+    );
+    --sidenav-button-default-text-color: var(
+        --gem-sys-color--on-surface-variant
+    );
+    --sidenav-button-selected-background-color: var(
+        --gem-sys-color--primary-container
+    );
+    --sidenav-button-selected-text-color: var(
+        --gem-sys-color--on-primary-container
+    );
+    --sidenav-button-hover-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--hover-state-layer-opacity)
+    );
+    --sidenav-button-focus-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--focus-state-layer-opacity)
+    );
+    --sidenav-button-pressed-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--pressed-state-layer-opacity)
+    );
+}
+.ia-redesign[_nghost-ng-c2747278695]
+    .sidenav-with-history-container.expanded.content-loaded[_ngcontent-ng-c2747278695]
+    infinite-scroller[_ngcontent-ng-c2747278695]
+    > [_ngcontent-ng-c2747278695] {
+    visibility: visible;
+}
+.sidenav-with-history-container.expanded[_ngcontent-ng-c2747278695]
+    .chat-history[_ngcontent-ng-c2747278695] {
+    visibility: visible;
+}
+.ia-redesign[_nghost-ng-c2747278695]
+    infinite-scroller[_ngcontent-ng-c2747278695] {
+    --top-gradient-color: var(--bard-color-sidenav-background-desktop);
+    --bottom-gradient-color: var(--bard-color-sidenav-background-desktop);
+}
+.sidenav-with-history-container.expanded[_ngcontent-ng-c2747278695] {
+    --position-duration: var(--side-nav-transition-duration, 250ms);
+    --position-delay: var(--side-nav-open-item-opacity-delay, 0ms);
+    --opacity-duration: var(--side-nav-open-item-opacity-duration, 150ms);
+    --opacity-delay: var(--side-nav-open-item-opacity-delay, 0ms);
+    --chat-opacity-duration: var(--side-nav-open-item-opacity-duration, 150ms);
+    --chat-opacity-delay: var(--side-nav-open-item-opacity-delay, 0ms);
+    --chat-visibility-duration: 0ms;
+    --location-visibility-duration: 0ms;
+}
+.sidenav-with-history-container[_ngcontent-ng-c2747278695] {
+}
+element {
+    --side-nav-transition-duration: 300ms;
+    --side-nav-open-close-animation-curve: cubic-bezier(0.2, 0, 0, 1);
+    --side-nav-open-item-opacity-duration: 150ms;
+    --side-nav-open-item-opacity-delay: 100ms;
+    --side-nav-close-item-opacity-duration: 100ms;
+    --side-nav-open-close-opacity-animation-curve: cubic-bezier(0, 0, 0, 0);
+}
+bard-sidenav[_ngcontent-ng-c558702446] {
+    color: var(--gem-sys-color--on-surface);
+}
+[_nghost-ng-c849502045] {
+    --bard-sidenav-open-width: 308px;
+    --bard-sidenav-closed-width: 72px;
+}
+element {
+    --internal-bar-offset: 0px;
+    --announcement-banner-padding-top: 0px;
+}
+[_nghost-ng-c1822841813] {
+    --bard-sidenav-open-closed-width-diff: 236px;
+}
+:root .dark-theme {
+    --bard-color-sidenav-background-desktop: var(
+        --gem-sys-color--surface-container
+    );
+}
+:root :where(.theme-host):where(.zero-state-theme) {
+    --bard-color-synthetic--chat-window-surface-container-highest: var(
+        --gem-sys-color--surface-container-lowest
+    );
+}
+:root :where(.theme-host):where(.zero-state-theme) {
+    --bard-color-synthetic--chat-window-surface-container-high: var(
+        --gem-sys-color--surface-container-lowest
+    );
+}
+:root :where(.theme-host):where(.zero-state-theme) {
+    --bard-color-synthetic--chat-window-surface-container: var(
+        --gem-sys-color--surface-container-lowest
+    );
+}
+:root :where(.theme-host):where(.zero-state-theme) {
+    --bard-color-synthetic--mat-card-background: var(
+        --gem-sys-color--surface-container-high
+    );
+}
+:root :where(.theme-host):where(.zero-state-theme) {
+    --bard-color-synthetic--chat-window-surface: var(
+        --bard-color-surface-dim-tmp
+    );
+}
+:root :where(.theme-host) {
+    --bard-color-synthetic--chat-window-surface: var(--gem-sys-color--surface);
+    --bard-color-synthetic--mat-card-background: var(
+        --gem-sys-color--surface-container
+    );
+    --bard-color-synthetic--chat-window-surface-container: var(
+        --gem-sys-color--surface-container
+    );
+    --bard-color-synthetic--chat-window-surface-container-high: var(
+        --gem-sys-color--surface-container-high
+    );
+    --bard-color-synthetic--chat-window-surface-container-highest: var(
+        --gem-sys-color--surface-container-highest
+    );
+}
+body {
+    color: var(--gem-sys-color--on-surface);
+}
+body {
+    --gds-type-scale-default-wdth: "wdth" 100;
+    --gds-type-scale-default-slnt: "slnt" 0;
+    --gds-type-scale-default-rond: "ROND" 0;
+}
+:where(.theme-host):where(.dark-theme) {
+    --gem-sys-color--on-surface: #e3e3e3;
+    --gem-sys-color--surface: #131314;
+    --gem-sys-color--surface-container: #1e1f20;
+    --gem-sys-color--surface-container-highest: #333537;
+}
+:where(.theme-host) {
+    --gem-sys-color--on-surface: #1f1f1f;
+    --gem-sys-color--surface: #fff;
+    --gem-sys-color--surface-container: #f0f4f9;
+    --gem-sys-color--surface-container-highest: #dde3ea;
+}
+:where(.theme-host):where(.dark-theme) {
+    color-scheme: dark;
+}
+:where(.theme-host) {
+    color-scheme: light;
+}
+html {
+    --mat-focus-indicator-border-width: 1px;
+    --mat-focus-indicator-border-color: var(--mat-sys-secondary, black);
+    --mat-focus-indicator-display: block;
+}
+html {
+    --mat-sys-on-surface: initial;
+}

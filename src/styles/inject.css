@@ -1,12 +1,51 @@
 /* --- Sidebar Styles --- */
 
-.local-history-node .title-text .local-history-title-node {
+/* Sidebar Chat Item Container */
+.glh-nav-item-container {
+    display: block;
+    padding: 0 var(--gem-sys-spacing--s, 8px);
+}
+
+/* The Link <a> */
+.glh-nav-item {
+    display: flex !important;
+    align-items: center;
+    text-decoration: none !important;
+    height: 40px; /* Standard M3 list item height */
+    padding: 0 16px;
+    border-radius: 20px; /* High radius for the pill look */
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    /* Using your extracted tokens! */
+    color: var(--gem-sys-color--on-surface) !important;
+}
+
+/* Hover State */
+.glh-nav-item:hover {
+    background-color: var(
+        --sidenav-button-hover-background-color,
+        rgba(255, 255, 255, 0.04)
+    );
+}
+
+/* Selected/Active State */
+.glh-active {
+    background-color: var(
+        --sidenav-button-selected-background-color
+    ) !important;
+    color: var(--sidenav-button-selected-text-color) !important;
+}
+
+/* The Title Text */
+.glh-nav-title {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    display: block;
-    margin: auto auto;
-    max-width: 200px; /* Adjust based on your sidebar width */
+    font-family: "Google Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .local-active-border {
