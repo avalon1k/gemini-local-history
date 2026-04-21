@@ -30,6 +30,9 @@ const CONVERSATION_LIST = `
 </conversations-list>
 `;
 
+const CONVERSATION_CONTAINER = `
+<div role="region" class="conversations-container" id="conversations-list-0"></div>`;
+
 /**
  * Initializes the Sidebar Observer and state
  */
@@ -92,6 +95,9 @@ async function renderLocalHistory() {
     headerNode.classList.add("local-history-node");
     fragment.appendChild(headerNode);
 
+    const convContainer = createTemplateNode(CONVERSATION_CONTAINER);
+    convContainer.classList.add("local-history-node");
+
     // 2. Create Items
     records.forEach((record) => {
         const itemNode = createTemplateNode(ITEM_TEMPLATE);
@@ -109,8 +115,10 @@ async function renderLocalHistory() {
             itemNode.classList.add("local-active-border");
         }
 
-        fragment.appendChild(itemNode);
+        convContainer.appendChild(itemNode);
     });
+
+    fragment.appendChild(convContainer);
 
     // 3. Injection Logic
     let convList = scroller.querySelector("conversations-list");
