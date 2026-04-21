@@ -1,11 +1,14 @@
 {
     "manifest_version": 3,
     "name": "Gemini Local History",
+    "version": "1.0.0",
+    "description": "Locally archive Gemini chats to IndexedDB.",
     "content_scripts": [
         {
             "matches": ["https://gemini.google.com/*"],
             "js": ["dist/content.js"],
-            "css": ["dist/inject.css"]
+            "css": ["src/styles/inject.css"]
         }
-    ]
+    ],
+    "permissions": ["storage"]
 }
