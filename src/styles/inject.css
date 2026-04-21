@@ -40,10 +40,9 @@
 
 /* The Title Text */
 .glh-nav-title {
-    padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
-        var(--gem-sys-spacing--s) var(--gem-sys-spacing--m);
     white-space: nowrap;
     overflow: hidden;
+    text-align: center;
     text-overflow: ellipsis;
     font-family: "Google Sans", sans-serif;
     font-size: 14px;

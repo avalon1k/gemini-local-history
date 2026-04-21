@@ -113,7 +113,7 @@ async function renderLocalHistory() {
 
     // Gemini Activity OFF reminder
     const nagBox = scroller.querySelector(
-        '[data-test-id="bard-activity-disabled-button"]',
+        '[data-test-id="bard-activity-disabled-message"]',
     );
 
     if (nagBox) {
