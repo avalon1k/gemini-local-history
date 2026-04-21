@@ -2,23 +2,13 @@
     "manifest_version": 3,
     "name": "Gemini Local History",
     "version": "1.0",
-    "description": "Maintains a local IndexedDB history of Gemini chats even when Activity is turned off.",
     "permissions": ["storage", "unlimitedStorage"],
     "host_permissions": ["*://gemini.google.com/*"],
-    "action": {
-        "default_title": "Gemini Local History"
-    },
+    "action": { "default_title": "Gemini Local History" },
     "content_scripts": [
         {
             "matches": ["*://gemini.google.com/*"],
-            "js": ["src/content/loader.js"],
-            "css": ["styles/inject.css"],
-            "run_at": "document_idle"
-        }
-    ],
-    "web_accessible_resources": [
-        {
-            "resources": [
+            "js": [
                 "lib/dexie.min.js",
                 "src/db.js",
                 "src/content/observer.js",
@@ -26,7 +16,8 @@
                 "src/content/sidebar.js",
                 "src/content/main.js"
             ],
-            "matches": ["*://gemini.google.com/*"]
+            "css": ["styles/inject.css"],
+            "run_at": "document_idle"
         }
     ]
 }

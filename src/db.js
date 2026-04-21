@@ -1,4 +1,4 @@
-import Dexie from "../lib/dexie.min.js";
+// import Dexie from "../lib/dexie.min.js";
 
 export const db = new Dexie("GeminiLocalHistory");
 

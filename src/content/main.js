@@ -1,7 +1,7 @@
-import { initDB } from "../db.js";
-import { initObserver } from "./observer.js";
-import { initSidebar } from "./sidebar.js";
-import { initRenderer } from "./renderer.js";
+// import { initDB } from "../db.js";
+// import { initObserver } from "./observer.js";
+// import { initSidebar } from "./sidebar.js";
+// import { initRenderer } from "./renderer.js";
 
 /**
  * Main Entry Point
