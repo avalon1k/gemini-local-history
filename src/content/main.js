@@ -42,4 +42,6 @@ async function bootstrap() {
 }
 
 // Run the bootstrap process
+debugger; // This forces the browser to pause and open the debugger
+console.log("test2");
 bootstrap();
