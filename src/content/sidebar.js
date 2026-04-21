@@ -1,4 +1,4 @@
-// import { getRecentChatList } from "../db.js";
+import { getRecentChatList } from "../db.js";
 
 // The "North Star": Captured once on page load to identify the live session.
 let liveSessionUrl = "";
@@ -44,7 +44,7 @@ const ITEM_TEMPLATE = `<div _ngcontent-ng-c3252256114="" role="region" class="co
 /**
  * Initializes the Sidebar Observer and state
  */
-function initSidebar() {
+export function initSidebar() {
     const scroller = document.querySelector("infinite-scroller");
     if (!scroller) return;
 

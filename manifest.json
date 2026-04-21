@@ -1,22 +1,11 @@
 {
     "manifest_version": 3,
     "name": "Gemini Local History",
-    "version": "1.0",
-    "permissions": ["storage", "unlimitedStorage"],
-    "host_permissions": ["*://gemini.google.com/*"],
     "content_scripts": [
         {
-            "matches": ["*://gemini.google.com/*"],
-            "js": [
-                "lib/dexie.min.js",
-                "src/db.js",
-                "src/content/observer.js",
-                "src/content/renderer.js",
-                "src/content/sidebar.js",
-                "src/content/main.js"
-            ],
-            "css": ["src/styles/inject.css"],
-            "run_at": "document_idle"
+            "matches": ["https://gemini.google.com/*"],
+            "js": ["dist/content.js"],
+            "css": ["dist/inject.css"]
         }
     ]
 }

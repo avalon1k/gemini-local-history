@@ -16,7 +16,7 @@ db.version(1).stores({
 /**
  * Ensures the database is open before we start querying.
  */
-async function initDB() {
+export async function initDB() {
     if (!db.isOpen()) {
         return await db.open();
     }
@@ -29,7 +29,7 @@ async function initDB() {
  * @param {string} title - First 15-30 chars of the prompt
  * @param {Object} data - { prompt, response, innerHtml, plaintext }
  */
-async function saveChatTurn(url, title, data) {
+export async function saveChatTurn(url, title, data) {
     const now = Date.now();
 
     return await db.transaction("rw", [db.chats, db.entries], async () => {
@@ -60,7 +60,7 @@ async function saveChatTurn(url, title, data) {
  * HELPER: Get Sidebar Records
  * Fetches only the metadata for the sidebar list.
  */
-async function getRecentChatList(limit = 25) {
+export async function getRecentChatList(limit = 25) {
     return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
 }
 
@@ -68,14 +68,14 @@ async function getRecentChatList(limit = 25) {
  * HELPER: Get Full Conversation
  * Fetches all entries linked to a specific URL for the Archive View.
  */
-async function getChatEntries(url) {
+export async function getChatEntries(url) {
     return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
 }
 
 /**
  * HELPER: Delete Entire Chat
  */
-async function deleteFullChat(url) {
+export async function deleteFullChat(url) {
     return await db.transaction("rw", [db.chats, db.entries], async () => {
         await db.entries.where("chatUrl").equals(url).delete();
         await db.chats.delete(url);

@@ -1,4 +1,4 @@
-// import { saveChatTurn } from "../db.js";
+import { saveChatTurn } from "../db.js";
 
 // We use a WeakSet to track DOM nodes we've already processed.
 // This is memory-efficient as it allows the nodes to be garbage collected.
@@ -7,7 +7,7 @@ const processedResponses = new WeakSet();
 /**
  * Initializes the MutationObserver to watch for Gemini's response completion.
  */
-function initObserver() {
+export function initObserver() {
     const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
             // We look for added nodes - specifically the action buttons
