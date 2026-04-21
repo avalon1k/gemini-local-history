@@ -1,60 +1,72 @@
-/* 1. The Global Container Fix */
-.glh-nav-item-container {
-    /* Gemini uses a specific padding to keep items inset from the scrollbar */
-    padding-inline: var(--gem-sys-spacing--m, 12px);
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
+/* 1. The Parent List Container */
+conversations-list.side-nav-style-updates {
+    display: grid !important;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 12px;
+    padding-bottom: 8px;
+    margin-block-start: var(--gem-sys-spacing--l);
 }
 
-/* 2. The Title (H1) Alignment */
-.glh-wrapper .title-container {
-    padding: 16px 16px 4px 16px; /* Inset matching screenshot #3 */
+/* 2. The Section Header (Local History) */
+.title.gds-label-l {
+    padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
+        var(--gem-sys-spacing--s) var(--gem-sys-spacing--m) !important;
+    margin-block-start: 8px !important;
+    font-family: "Google Sans Flex", "Google Sans", sans-serif;
+    font-size: var(--gem-sys-typography-type-scale--label-l-font-size);
+    font-weight: var(--gem-sys-typography-type-scale--label-l-font-weight);
+    color: var(--gem-sys-color--on-surface-low) !important;
+    text-transform: none; /* Resetting your previous attempt */
+}
+
+/* 3. The Individual Chat Item Wrapper */
+.conversation-items-container {
+    position: relative;
     display: flex;
-    align-items: center;
-    height: 40px;
-    box-sizing: border-box;
+    flex-direction: column;
 }
 
-.glh-wrapper h1.title {
-    margin: 0;
-    font-family: "Google Sans", sans-serif;
-    color: var(--gem-sys-color--on-surface-variant);
-    font-size: 11px; /* The 'Gems' and 'Chats' labels are actually quite small */
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-/* 3. The Item Link (The Pill) */
-.glh-nav-item {
+/* 4. The "Pill" (The <a> tag) */
+.conversation {
     display: flex !important;
     align-items: center;
-    height: 36px; /* Screenshot #2 suggests a tighter height for these rows */
-    padding: 0 12px;
-    border-radius: 18px;
-    margin: 2px 0;
+    gap: 12px;
     text-decoration: none !important;
-    color: var(--gem-sys-color--on-surface) !important;
-    transition: background-color 100ms;
+    cursor: pointer;
+    border-radius: 30px !important;
+    transition: background-color 0.2s;
+    box-sizing: border-box;
+    color: var(--sidenav-button-default-text-color) !important;
+
+    /* Desktop Height from your dump */
+    height: 36px !important;
+    padding-inline: 11px 6px !important;
 }
 
-.glh-nav-item:hover {
-    background-color: var(--sidenav-button-hover-background-color);
+.conversation:hover {
+    background-color: var(--sidenav-button-hover-background-color) !important;
 }
 
-/* 4. Active/Electric Green State */
+/* 5. The Active State (Electric Green) */
 .local-active-border {
-    background-color: rgba(0, 255, 127, 0.1) !important; /* Subtle glow */
-    outline: 1px solid #00ff7f; /* Electric green border */
+    background-color: var(
+        --sidenav-button-selected-background-color
+    ) !important;
+    color: var(--sidenav-button-selected-text-color) !important;
+    /* Optional: Keep your green accent if you want to distinguish it from native */
+    border-left: 3px solid #00ff7f;
 }
 
-/* 5. Title Text inside the item */
-.glh-nav-title {
-    font-size: 14px;
+/* 6. The Title Text */
+.conversation-title {
+    font-family: "Google Sans", sans-serif;
+    font-size: var(--gem-sys-typography-type-scale--label-l-font-size);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    flex: 1 1 0;
+    text-align: start;
 }
 
 /* --- Renderer Stage Styles --- */
