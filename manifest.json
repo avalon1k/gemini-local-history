@@ -1,46 +1,38 @@
 {
-  "manifest_version": 3,
-  "name": "Gemini Local History",
-  "version": "1.0",
-  "description": "Maintains a local IndexedDB history of Gemini chats even when Activity is turned off.",
-
-  "permissions": ["storage", "unlimitedStorage"],
-
-  "host_permissions": ["*://gemini.google.com/*"],
-
-  "type": "module",
-
-  "action": {
-    "default_title": "Gemini Local History"
-  },
-
-  "icons": {
-    "16": "icons/icon16.png",
-    "32": "icons/icon32.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  },
-
-  "content_scripts": [
-    {
-      "matches": ["*://gemini.google.com/*"],
-      "js": [
-        "lib/dexie.min.js",
-        "src/db.js",
-        "src/content/observer.js",
-        "src/content/renderer.js",
-        "src/content/sidebar.js",
-        "src/content/main.js"
-      ],
-      "css": ["styles/inject.css"],
-      "run_at": "document_idle"
-    }
-  ],
-
-  "web_accessible_resources": [
-    {
-      "resources": ["lib/dexie.min.js"],
-      "matches": ["*://gemini.google.com/*"]
-    }
-  ]
+    "manifest_version": 3,
+    "name": "Gemini Local History",
+    "version": "1.0",
+    "description": "Maintains a local IndexedDB history of Gemini chats even when Activity is turned off.",
+    "permissions": ["storage", "unlimitedStorage"],
+    "host_permissions": ["*://gemini.google.com/*"],
+    "action": {
+        "default_title": "Gemini Local History"
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "32": "icons/icon32.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+    "content_scripts": [
+        {
+            "matches": ["*://gemini.google.com/*"],
+            "js": ["src/content/loader.js"],
+            "css": ["styles/inject.css"],
+            "run_at": "document_idle"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "lib/dexie.min.js",
+                "src/db.js",
+                "src/content/observer.js",
+                "src/content/renderer.js",
+                "src/content/sidebar.js",
+                "src/content/main.js"
+            ],
+            "matches": ["*://gemini.google.com/*"]
+        }
+    ]
 }
