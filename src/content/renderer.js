@@ -8,7 +8,7 @@ let inputArea = null;
  * Initializes the renderer by waiting for the Gemini DOM to be ready.
  * Once the conversation container is found, it performs the "Parent A/B" surgery.
  */
-export function initRenderer() {
+function initRenderer() {
     // We use an interval because Gemini is an SPA; even at document_idle,
     // the actual chat containers might take a few extra ticks to render.
     const setupInterval = setInterval(() => {

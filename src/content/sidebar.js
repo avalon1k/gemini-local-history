@@ -25,7 +25,7 @@ const ITEM_TEMPLATE = `
 /**
  * Initializes the Sidebar Observer and state
  */
-export function initSidebar() {
+function initSidebar() {
     const scroller = document.querySelector("infinite-scroller");
     if (!scroller) return;
 
@@ -69,7 +69,7 @@ export function initSidebar() {
 /**
  * Renders the Local History section
  */
-export async function renderLocalHistory() {
+async function renderLocalHistory() {
     const scroller = document.querySelector("infinite-scroller");
     const records = await getRecentChatList(25);
 

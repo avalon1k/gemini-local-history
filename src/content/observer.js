@@ -7,7 +7,7 @@ const processedResponses = new WeakSet();
 /**
  * Initializes the MutationObserver to watch for Gemini's response completion.
  */
-export function initObserver() {
+function initObserver() {
     const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
             // We look for added nodes - specifically the action buttons
