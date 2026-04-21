@@ -1,85 +1,110 @@
-/* 1. The Parent List Container */
-conversations-list.side-nav-style-updates {
-    display: grid !important;
-    grid-template-rows: auto 1fr;
-    grid-template-columns: minmax(0, 1fr);
-    padding-inline: 12px;
-    padding-bottom: 8px;
-    margin-block-start: var(--gem-sys-spacing--l);
-}
+/* =========================
+   Local History only
+   ========================= */
 
-/* 2. The Section Header (Local History) */
-.title.gds-label-l {
-    padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
-        var(--gem-sys-spacing--s) var(--gem-sys-spacing--m) !important;
-    margin-block-start: 8px !important;
-    font-family: "Google Sans Flex", "Google Sans", sans-serif;
-    font-size: var(--gem-sys-typography-type-scale--label-l-font-size);
-    font-weight: var(--gem-sys-typography-type-scale--label-l-font-weight);
-    color: var(--gem-sys-color--on-surface-low) !important;
-    text-transform: none; /* Resetting your previous attempt */
-}
-
-/* 3. The Individual Chat Item Wrapper */
-.conversation-items-container {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-}
-
-/* 4. The "Pill" (The <a> tag) */
-.conversation {
-    display: flex !important;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none !important;
-    cursor: pointer;
-    border-radius: 30px !important;
-    transition: background-color 0.2s;
+.local-history-node {
     box-sizing: border-box;
-    color: var(--sidenav-button-default-text-color) !important;
-
-    /* Desktop Height from your dump */
-    height: 36px !important;
-    padding-inline: 11px 6px !important;
 }
 
-.conversation:hover {
-    background-color: var(--sidenav-button-hover-background-color) !important;
+/* Header wrapper */
+.local-history-node.title-container {
+    display: block;
+    padding: 0;
+    margin: 0;
 }
 
-/* 5. The Active State (Electric Green) */
-.local-active-border {
+/* Local History title */
+.local-history-node .title.gds-label-l {
+    display: block;
+    margin: 0;
+    padding: 12px 12px 12px 20px;
+    color: var(--gem-sys-color--on-surface-low, #a8abb2);
+    font-family: "Google Sans", "Google Sans Text", Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 28px;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* Row wrapper */
+.local-history-node.conversation-items-container {
+    display: block;
+    position: relative;
+    margin: 0;
+    padding: 0;
+}
+
+/* Clickable row */
+.local-history-node .conversation {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 36px;
+    margin: 0 8px;
+    padding: 0 12px 0 20px;
+    border-radius: 18px;
+    box-sizing: border-box;
+    text-decoration: none;
+    cursor: pointer;
+    background: transparent;
+    color: var(--sidenav-button-default-text-color, #e3e3e3);
+    transition: background-color 120ms ease;
+}
+
+/* Hover */
+.local-history-node .conversation:hover {
     background-color: var(
-        --sidenav-button-selected-background-color
-    ) !important;
-    color: var(--sidenav-button-selected-text-color) !important;
-    /* Optional: Keep your green accent if you want to distinguish it from native */
-    border-left: 3px solid #00ff7f;
+        --sidenav-button-hover-background-color,
+        rgba(255, 255, 255, 0.08)
+    );
 }
 
-/* 6. The Title Text */
-.conversation-title {
-    font-family: "Google Sans", sans-serif;
-    font-size: var(--gem-sys-typography-type-scale--label-l-font-size);
-    white-space: nowrap;
+/* Active row belongs on the anchor, not the outer wrapper */
+.local-history-node.local-active-border .conversation {
+    background-color: var(
+        --sidenav-button-selected-background-color,
+        rgba(255, 255, 255, 0.1)
+    );
+    color: var(--sidenav-button-selected-text-color, #f1f3f4);
+    border-left: 4px solid #00ff7f;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    padding-left: 16px; /* compensates for border */
+}
+
+/* Title text */
+.local-history-node .conversation-title.gds-label-l,
+.local-history-title-node {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
-    flex: 1 1 0;
-    text-align: start;
+    color: inherit;
+    font-family: "Google Sans", "Google Sans Text", Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 24px;
+    text-align: left;
 }
 
-/* --- Renderer Stage Styles --- */
+/* Optional trailing spacer so text width matches native rows better */
+.local-history-node .glh-trailing-spacer {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    margin-left: 8px;
+}
 
+/* Archive render containers */
 #local-history-parent-a,
 #local-history-parent-b {
     width: 100%;
-    /* Ensure they take up the full container width like the original */
 }
 
-/* --- Input Area Lock --- */
-
-/* Applied to .input-area-container when viewing archives */
+/* Read-only input state */
 .input-area-container-locked {
     border: 2px solid red !important;
     pointer-events: none !important;

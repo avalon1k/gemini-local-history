@@ -12,9 +12,10 @@ const HEADER_TEMPLATE = `
 
 const ITEM_TEMPLATE = `
 <div class="conversation-items-container local-history-node side-nav-opened">
-    <a class="conversation" role="button">
-        <div class="conversation-title gds-label-l"></div>
-    </a>
+  <a class="conversation" role="button">
+    <div class="conversation-title gds-label-l"></div>
+    <div class="glh-trailing-spacer" aria-hidden="true"></div>
+  </a>
 </div>`;
 
 const CHAT_HISTORY_LIST = `
@@ -98,8 +99,10 @@ async function renderLocalHistory() {
     records.forEach((record) => {
         const itemNode = createTemplateNode(ITEM_TEMPLATE);
 
-        // Change this:
-        const itemTitleNode = itemNode.querySelector(".glh-nav-title");
+        const itemTitleNode = itemNode.querySelector(
+            ".conversation-title.gds-label-l",
+        );
+
         itemTitleNode.innerText = record.title;
 
         itemNode.classList.add("local-history-node");

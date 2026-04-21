@@ -36,10 +36,15 @@ Architecture: * Live Layer (Parent A): Original Gemini DOM.
 Core Logic Flow:
 
 
-    Scrape: Watch Parent A for Like/Dislike buttons. Grab innerHTML of the prompt/response.
+    Scrape: Watch Parent A for Like/Dislike buttons. Grab outerHTML of the prompt/response.
 
 
     Save: Append to entries[] in Dexie using the URL as the key.
+
+
+    Dexie Schema:
+    chats: "url, timestamp",
+    entries: "++id, chatUrl, timestamp",
 
 
     Sidebar: Inject local records into the sidebar using mirrored Gemini classes.
@@ -70,31 +75,18 @@ Here is the second, more in-depth architecture map:
 ```text
 
 gemini-local-history/
-
 ├── manifest.json          # Permissions for gemini.google.com & storage
-
 ├── lib/
-
 │   └── dexie.min.js       # The DB engine
-
 ├── src/
-
 │   ├── db.js              # Schema: url, title, timestamp, entries[]
-
 │   ├── content/
-
 │   │   ├── main.js        # Global state (currentSessionURL) & Tab Logic
-
 │   │   ├── observer.js    # Watch for Model buttons -> append new turn to DB
-
 │   │   ├── renderer.js    # The "Builder/Destroyer" for the Preview Overlay
-
 │   │   └── sidebar.js     # Injects history & handles the "Electric Green" active border
-
 │   └── styles/
-
 │       └── inject.css     # .local-active-border, .local-preview-container, .archive-red-input
-
 └── icons/
 
     └── icon.png
