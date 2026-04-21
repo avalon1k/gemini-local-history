@@ -1,58 +1,70 @@
 import Dexie from "../lib/dexie.min.js";
 
-// Initialize the Database
 export const db = new Dexie("GeminiLocalHistory");
 
 /**
  * SCHEMA DEFINITION
- * primary key: url (the unique Gemini hash/path)
- * indexes: timestamp (for sorting), title (for showing in the sidebar)
+ * chats: Primary key is the URL. Indexed by timestamp for sidebar sorting.
+ * entries: Auto-incrementing ID. Indexed by chatUrl (Foreign Key) and timestamp.
  */
 db.version(1).stores({
-  chats: "url, timestamp, title",
+  chats: "url, timestamp",
+  entries: "++id, chatUrl, timestamp",
 });
 
 /**
- * HELPER: Save or Update a Chat
- * @param {string} url - The current window.location.href
- * @param {string} title - The first few words of the prompt
- * @param {Object} entry - { prompt: string, response: string }
+ * HELPER: Save a new Turn
+ * Updates the chat metadata (title/timestamp) and adds a new entry record.
+ * @param {string} url - current window.location.href
+ * @param {string} title - First 15-30 chars of the prompt
+ * @param {Object} data - { prompt, response, innerHtml, plaintext }
  */
-export async function saveChatEntry(url, title, entry) {
-  return await db.transaction("rw", db.chats, async () => {
-    const existing = await db.chats.get(url);
+export async function saveChatTurn(url, title, data) {
+  const now = Date.now();
 
-    if (existing) {
-      // Append to existing conversation
-      await db.chats.update(url, {
-        entries: [...existing.entries, entry],
-        timestamp: Date.now(), // Update timestamp to bring it to the top
-      });
-    } else {
-      // Create new record
-      await db.chats.add({
-        url: url,
-        title: title,
-        timestamp: Date.now(),
-        entries: [entry],
-        plaintext: "", // Placeholder for future search indexing
-      });
-    }
+  return await db.transaction("rw", [db.chats, db.entries], async () => {
+    // 1. Update or Create the Chat Metadata
+    // Using put() performs an "upsert" based on the primary key (url)
+    await db.chats.put({
+      url: url,
+      title: title,
+      timestamp: now,
+    });
+
+    // 2. Add the individual message turn
+    await db.entries.add({
+      chatUrl: url,
+      timestamp: now,
+      prompt: data.prompt,
+      response: data.response,
+      innerHtml: data.innerHtml,
+      plaintext: data.plaintext || "",
+    });
   });
 }
 
 /**
- * HELPER: Fetch Recent Chats for Sidebar
- * @param {number} limit - How many records to pull
+ * HELPER: Get Sidebar Records
+ * Fetches only the metadata for the sidebar list.
  */
-export async function getRecentChats(limit = 20) {
+export async function getRecentChatList(limit = 25) {
   return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
 }
 
 /**
- * HELPER: Delete Chat
- * @param {string} url - Primary key
+ * HELPER: Get Full Conversation
+ * Fetches all entries linked to a specific URL for the Archive View.
  */
-export async function deleteChat(url) {
-  return await db.chats.delete(url);
+export async function getChatEntries(url) {
+  return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
+}
+
+/**
+ * HELPER: Delete Entire Chat
+ */
+export async function deleteFullChat(url) {
+  return await db.transaction("rw", [db.chats, db.entries], async () => {
+    await db.entries.where("chatUrl").equals(url).delete();
+    await db.chats.delete(url);
+  });
 }
