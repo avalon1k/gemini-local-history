@@ -10,6 +10,7 @@ const HEADER_TEMPLATE = `
     <h1 class="title gds-label-l side-nav-style-updates">Local History</h1>
 </div>`;
 
+/* 99% sure this is wrong somehow. It *IS* directly from the gemini DOM though. */
 const ITEM_TEMPLATE = `<div _ngcontent-ng-c3252256114="" role="region" class="conversations-container ng-tns-c3252256114-11 ng-star-inserted"
     id="conversations-list-0">
     <div _ngcontent-ng-c3252256114=""

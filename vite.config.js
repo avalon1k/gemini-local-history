@@ -4,15 +4,15 @@ import { resolve } from "path";
 export default defineConfig({
     build: {
         outDir: "dist",
-        lib: {
-            entry: resolve(__dirname, "src/content/main.js"),
-            name: "GeminiLocalHistory",
-            formats: ["iife"],
-            fileName: () => "content.js",
-        },
+        emptyOutDir: true,
         rollupOptions: {
+            input: resolve(__dirname, "src/content/main.js"),
             output: {
-                extend: true,
+                // This is the critical part for Content Scripts
+                format: "iife",
+                entryFileNames: "content.js",
+                // This ensures all your imports (Dexie, etc.) are bundled into this one file
+                inlineDynamicImports: true,
             },
         },
     },
