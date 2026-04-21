@@ -6,15 +6,19 @@ let isArchiveShowing = false;
 const bc = new BroadcastChannel("gemini_local_history");
 
 const HEADER_TEMPLATE = `
-<div class="title-container" style="visibility: visible; margin-top: 15px;">
-    <h1 class="title gds-label-l side-nav-style-updates">Local History</h1>
+<div class="glh-wrapper local-history-node">
+    <div class="title-container">
+        <h1 class="title">Local History</h1>
+    </div>
 </div>`;
 
 const ITEM_TEMPLATE = `
-<div class="glh-nav-item-container">
-    <a class="glh-nav-item conversation" role="button">
-        <div class="glh-nav-title conversation-title gds-label-l"></div>
-    </a>
+<div class="glh-wrapper local-history-node">
+    <div class="glh-nav-item-container">
+        <a class="glh-nav-item" role="button">
+            <div class="glh-nav-title"></div>
+        </a>
+    </div>
 </div>`;
 
 const CHAT_HISTORY_LIST = `

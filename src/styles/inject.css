@@ -1,58 +1,60 @@
-/* --- Sidebar Styles --- */
-
-/* Sidebar Chat Item Container */
+/* 1. The Global Container Fix */
 .glh-nav-item-container {
+    /* Gemini uses a specific padding to keep items inset from the scrollbar */
+    padding-inline: var(--gem-sys-spacing--m, 12px);
     display: block;
-    padding: 0 var(--gem-sys-spacing--s, 8px);
+    width: 100%;
+    box-sizing: border-box;
 }
 
-/* The Link <a> */
+/* 2. The Title (H1) Alignment */
+.glh-wrapper .title-container {
+    padding: 16px 16px 4px 16px; /* Inset matching screenshot #3 */
+    display: flex;
+    align-items: center;
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.glh-wrapper h1.title {
+    margin: 0;
+    font-family: "Google Sans", sans-serif;
+    color: var(--gem-sys-color--on-surface-variant);
+    font-size: 11px; /* The 'Gems' and 'Chats' labels are actually quite small */
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* 3. The Item Link (The Pill) */
 .glh-nav-item {
     display: flex !important;
     align-items: center;
+    height: 36px; /* Screenshot #2 suggests a tighter height for these rows */
+    padding: 0 12px;
+    border-radius: 18px;
+    margin: 2px 0;
     text-decoration: none !important;
-    height: 40px; /* Standard M3 list item height */
-    padding: 0 16px;
-    border-radius: 20px; /* High radius for the pill look */
-    margin-bottom: 4px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-
-    /* Using your extracted tokens! */
     color: var(--gem-sys-color--on-surface) !important;
+    transition: background-color 100ms;
 }
 
-/* Hover State */
 .glh-nav-item:hover {
-    background-color: var(
-        --sidenav-button-hover-background-color,
-        rgba(255, 255, 255, 0.04)
-    );
+    background-color: var(--sidenav-button-hover-background-color);
 }
 
-/* Selected/Active State */
-.glh-active {
-    background-color: var(
-        --sidenav-button-selected-background-color
-    ) !important;
-    color: var(--sidenav-button-selected-text-color) !important;
+/* 4. Active/Electric Green State */
+.local-active-border {
+    background-color: rgba(0, 255, 127, 0.1) !important; /* Subtle glow */
+    outline: 1px solid #00ff7f; /* Electric green border */
 }
 
-/* The Title Text */
+/* 5. Title Text inside the item */
 .glh-nav-title {
+    font-size: 14px;
     white-space: nowrap;
     overflow: hidden;
-    text-align: center;
     text-overflow: ellipsis;
-    font-family: "Google Sans", sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.local-active-border {
-    border-left: 4px solid #00ff00 !important;
-    background-color: rgba(0, 255, 0, 0.1) !important;
-    margin-bottom: 2px;
 }
 
 /* --- Renderer Stage Styles --- */
