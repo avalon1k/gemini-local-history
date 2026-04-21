@@ -44,12 +44,13 @@ function initSidebar() {
                 if (scroller.classList.contains("disable-scroll")) {
                     clearLocalNodes();
                 } else {
+                    // UPDATE: Refresh the live session URL whenever sidebar opens
+                    liveSessionUrl = window.location.href;
                     renderLocalHistory();
                 }
             }
         }
     });
-
     observer.observe(scroller, { attributes: true });
 
     // Sync from other tabs

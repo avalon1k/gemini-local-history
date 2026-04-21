@@ -12,15 +12,19 @@ function initRenderer() {
     // We use an interval because Gemini is an SPA; even at document_idle,
     // the actual chat containers might take a few extra ticks to render.
     const setupInterval = setInterval(() => {
-        const realContainer = document.querySelector(
-            'infinite-scroller[data-test-id="chat-history-container"] .conversation-container',
+        // We look for the scroller, then find the FIRST conversation container inside it
+        const scroller = document.querySelector(
+            'infinite-scroller[data-test-id="chat-history-container"]',
+        );
+        const realContainer = scroller?.querySelector(
+            ".conversation-container",
         );
 
         if (realContainer) {
             clearInterval(setupInterval);
             performStageSetup(realContainer);
         }
-    }, 100); // Check every 100ms
+    }, 100);
 }
 
 /**

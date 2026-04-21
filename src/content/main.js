@@ -14,4 +14,3 @@ async function bootstrap() {
 }
 
 bootstrap();
-alert("Extension is alive"); // A brute-force way to see if it's running
