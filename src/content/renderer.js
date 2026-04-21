@@ -84,12 +84,9 @@ async function switchToArchive(url) {
     parentA.style.display = "none";
     parentB.style.display = "block";
 
-    // 5. Lock Input Area
-    // We use a red border and disable pointer events to signal "Read Only" mode.
+    // Lock Input Area using the CSS class
     if (inputArea) {
-        inputArea.style.setProperty("border", "2px solid red", "important");
-        inputArea.style.pointerEvents = "none";
-        inputArea.style.opacity = "0.8";
+        inputArea.classList.add("input-area-container-locked");
     }
 
     // Scroll the archive view to the bottom so the latest message is visible.
@@ -110,8 +107,6 @@ function switchToLive() {
     // 3. Unlock Input Area
     // Restore the native styling by removing our overrides.
     if (inputArea) {
-        inputArea.style.removeProperty("border");
-        inputArea.style.pointerEvents = "auto";
-        inputArea.style.opacity = "1";
+        inputArea.classList.remove("input-area-container-locked");
     }
 }
