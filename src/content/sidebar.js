@@ -10,13 +10,21 @@ const HEADER_TEMPLATE = `
     <h1 class="title gds-label-l side-nav-style-updates">Local History</h1>
 </div>`;
 
-/* 99% sure this is wrong somehow. It *IS* directly from the gemini DOM though. */
 const ITEM_TEMPLATE = `
 <div class="glh-nav-item-container">
     <a class="glh-nav-item conversation" role="button">
         <div class="glh-nav-title conversation-title gds-label-l"></div>
     </a>
 </div>`;
+
+const CHAT_HISTORY_LIST = `
+<div class="chat-history-list"></div>`;
+
+const CONVERSATION_LIST = `
+<conversations-list data-test-id="all-conversations"
+        class="sidenav-style-updates ia-redesign side-nav-style-updates">
+</conversations-list>
+`;
 
 /**
  * Initializes the Sidebar Observer and state
@@ -75,17 +83,14 @@ async function renderLocalHistory() {
     const fragment = document.createDocumentFragment();
 
     // 1. Create Header
-    const headerWrapper = document.createElement("div");
-    headerWrapper.innerHTML = HEADER_TEMPLATE;
-    const headerNode = headerWrapper.firstElementChild;
+    const headerNode = createTemplateNode(HEADER_TEMPLATE);
+
     headerNode.classList.add("local-history-node");
     fragment.appendChild(headerNode);
 
     // 2. Create Items
     records.forEach((record) => {
-        const itemWrapper = document.createElement("div");
-        itemWrapper.innerHTML = ITEM_TEMPLATE;
-        const itemNode = itemWrapper.firstElementChild;
+        const itemNode = createTemplateNode(ITEM_TEMPLATE);
 
         // Change this:
         const itemTitleNode = itemNode.querySelector(".glh-nav-title");
@@ -104,23 +109,37 @@ async function renderLocalHistory() {
     });
 
     // 3. Injection Logic
-    const convList = scroller.querySelector("conversations-list");
-    const gradient = scroller.querySelector(".bottom-gradient-container");
+    let convList = scroller.querySelector("conversations-list");
 
-    // Climb UP from the specific button to find the container to delete
-    const nagButton = scroller.querySelector(
+    // Gemini Activity OFF reminder
+    const nagBox = scroller.querySelector(
         '[data-test-id="bard-activity-disabled-button"]',
     );
-    const nagBox = nagButton ? nagButton.closest(".chat-history") : null;
 
+    if (nagBox) {
+        // Gemini Activity is OFF
+        // We need to make the <conversations-list> and it's parent ourselves.
+        const chatHistoryListNode = createTemplateNode(CHAT_HISTORY_LIST);
+        convList = createTemplateNode(CONVERSATION_LIST);
+        chatHistoryListNode.appendChild(convList);
+
+        nagBox.insertAdjacentElement("beforebegin", chatHistoryListNode);
+        nagBox.remove();
+    }
     if (convList) {
         // Scenario A: Activity ON
         convList.appendChild(fragment);
-    } else if (gradient) {
-        // Scenario B: Activity OFF
-        if (nagBox) nagBox.remove();
-        scroller.insertBefore(fragment, gradient);
     }
+}
+/* Helper
+ *
+ * Wraps a template with a div
+ * returns the template as an element
+ * */
+function createTemplateNode(template) {
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = template;
+    return wrapper.firstElementChild;
 }
 
 /**

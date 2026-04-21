@@ -40,6 +40,8 @@
 
 /* The Title Text */
 .glh-nav-title {
+    padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
+        var(--gem-sys-spacing--s) var(--gem-sys-spacing--m);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
