@@ -65,20 +65,35 @@ async function scrapeAndSave(modelResponseNode) {
         return;
     }
 
-    // 2. Prepare the data
-    const url = window.location.href;
-    const promptText = userQueryNode.innerText.trim();
+    // 2. Clean Extraction of Prompt Text
+    // We target the specific query lines to avoid the "You said" screen-reader span
+    const queryLines = userQueryNode.querySelectorAll(".query-text-line");
+    const promptText = Array.from(queryLines)
+        .map((line) => line.innerText.trim())
+        .join("\n")
+        .trim();
+
+    // Fallback: If for some reason the class changes, we filter out the hidden label
+    if (!promptText) {
+        // This is a backup in case Google changes .query-text-line to something else
+        const queryTextDiv = userQueryNode.querySelector(".query-text");
+        if (queryTextDiv) {
+            // Clone to avoid mutating the actual DOM
+            const clone = queryTextDiv.cloneNode(true); // NOTE: DOES NOT ACTUALLY put the node in the DOM (good.)
+            clone.querySelector(".cdk-visually-hidden")?.remove();
+            promptText = clone.innerText.trim();
+        }
+    }
+
     const title =
         promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
+    const url = window.location.href;
 
-    // 3. Construct the combined HTML for storage
-    // We store the outerHTML of both to keep the tag structures intact
-    const combinedHTML = userQueryNode.outerHTML + modelResponseNode.outerHTML;
-
+    // 3. Construct the combined HTML/Data
     const turnData = {
         prompt: promptText,
         response: modelResponseNode.innerText.trim(),
-        innerHtml: combinedHTML,
+        innerHtml: userQueryNode.outerHTML + modelResponseNode.outerHTML,
         plaintext: `${promptText}\n\n${modelResponseNode.innerText}`,
     };
 
@@ -86,10 +101,10 @@ async function scrapeAndSave(modelResponseNode) {
         // 4. Save to Dexie
         await saveChatTurn(url, title, turnData);
 
-        // 5. Broadcast to other tabs to update their sidebars
+        // 5. Broadcast to other tabs
         const bc = new BroadcastChannel("gemini_local_history");
         bc.postMessage({ type: "SYNC_HISTORY", url: url });
-        bc.close(); // Close channel after sending to save resources
+        bc.close();
 
         console.log("Gemini Local History: Turn saved successfully.");
     } catch (err) {
