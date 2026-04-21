@@ -8,8 +8,8 @@ export const db = new Dexie("GeminiLocalHistory");
  * entries: Auto-incrementing ID. Indexed by chatUrl (Foreign Key) and timestamp.
  */
 db.version(1).stores({
-  chats: "url, timestamp",
-  entries: "++id, chatUrl, timestamp",
+    chats: "url, timestamp",
+    entries: "++id, chatUrl, timestamp",
 });
 
 /**
@@ -20,27 +20,27 @@ db.version(1).stores({
  * @param {Object} data - { prompt, response, innerHtml, plaintext }
  */
 export async function saveChatTurn(url, title, data) {
-  const now = Date.now();
+    const now = Date.now();
 
-  return await db.transaction("rw", [db.chats, db.entries], async () => {
-    // 1. Update or Create the Chat Metadata
-    // Using put() performs an "upsert" based on the primary key (url)
-    await db.chats.put({
-      url: url,
-      title: title,
-      timestamp: now,
-    });
+    return await db.transaction("rw", [db.chats, db.entries], async () => {
+        // 1. Update or Create the Chat Metadata
+        // Using put() performs an "upsert" based on the primary key (url)
+        await db.chats.put({
+            url: url,
+            title: title,
+            timestamp: now,
+        });
 
-    // 2. Add the individual message turn
-    await db.entries.add({
-      chatUrl: url,
-      timestamp: now,
-      prompt: data.prompt,
-      response: data.response,
-      innerHtml: data.innerHtml,
-      plaintext: data.plaintext || "",
+        // 2. Add the individual message turn
+        await db.entries.add({
+            chatUrl: url,
+            timestamp: now,
+            prompt: data.prompt,
+            response: data.response,
+            innerHtml: data.innerHtml,
+            plaintext: data.plaintext || "",
+        });
     });
-  });
 }
 
 /**
@@ -48,7 +48,7 @@ export async function saveChatTurn(url, title, data) {
  * Fetches only the metadata for the sidebar list.
  */
 export async function getRecentChatList(limit = 25) {
-  return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
+    return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
 }
 
 /**
@@ -56,15 +56,15 @@ export async function getRecentChatList(limit = 25) {
  * Fetches all entries linked to a specific URL for the Archive View.
  */
 export async function getChatEntries(url) {
-  return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
+    return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
 }
 
 /**
  * HELPER: Delete Entire Chat
  */
 export async function deleteFullChat(url) {
-  return await db.transaction("rw", [db.chats, db.entries], async () => {
-    await db.entries.where("chatUrl").equals(url).delete();
-    await db.chats.delete(url);
-  });
+    return await db.transaction("rw", [db.chats, db.entries], async () => {
+        await db.entries.where("chatUrl").equals(url).delete();
+        await db.chats.delete(url);
+    });
 }
