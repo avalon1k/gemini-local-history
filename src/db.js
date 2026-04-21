@@ -8,6 +8,7 @@ export const db = new Dexie("GeminiLocalHistory");
  * entries: Auto-incrementing ID. Indexed by chatUrl (Foreign Key) and timestamp.
  */
 db.version(1).stores({
+    // LAW: 1st is Primary, others are Indexes
     chats: "url, timestamp",
     entries: "++id, chatUrl, timestamp",
 });
@@ -26,15 +27,18 @@ export async function saveChatTurn(url, title, data) {
         // 1. Update or Create the Chat Metadata
         // Using put() performs an "upsert" based on the primary key (url)
         await db.chats.put({
-            url: url,
-            title: title,
-            timestamp: now,
+            url: url, // primary key
+            title: title, // index
+            timestamp: now, // index
         });
 
         // 2. Add the individual message turn
         await db.entries.add({
-            chatUrl: url,
-            timestamp: now,
+            /* ++id is automatically added by dexie. */
+            chatUrl: url, // primary key (unique pointer)
+            timestamp: now, // index (tag)
+
+            /* actual data */
             prompt: data.prompt,
             response: data.response,
             innerHtml: data.innerHtml,
