@@ -9,6 +9,7 @@ import { initRenderer } from "./renderer.js";
  */
 async function bootstrap() {
     try {
+        console.log("test");
         // 1. Initialize Database
         // We must ensure Dexie is ready before any components try to read/write.
         await initDB();

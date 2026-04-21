@@ -14,6 +14,15 @@ db.version(1).stores({
 });
 
 /**
+ * Ensures the database is open before we start querying.
+ */
+export async function initDB() {
+    if (!db.isOpen()) {
+        return await db.open();
+    }
+}
+
+/**
  * HELPER: Save a new Turn
  * Updates the chat metadata (title/timestamp) and adds a new entry record.
  * @param {string} url - current window.location.href
