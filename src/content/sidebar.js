@@ -1,17 +1,17 @@
 import { getRecentChatList } from "../db.js";
 
-// State to track if we are currently looking at an archive
+// The "North Star": This is the real chat session the tab was born with.
+let liveSessionUrl = "";
 let isArchiveShowing = false;
 const bc = new BroadcastChannel("gemini_local_history");
 
-// Templates as strings
 const HEADER_TEMPLATE = `
-<div class="local-history-header title-container ng-tns-c3252256114-11" style="visibility: visible; margin-top: 15px;">
-    <h1 class="title gds-label-l ng-tns-c3252256114-11 side-nav-style-updates">Local History</h1>
+<div class="local-history-node title-container" style="visibility: visible; margin-top: 15px;">
+    <h1 class="title gds-label-l side-nav-style-updates">Local History</h1>
 </div>`;
 
 const ITEM_TEMPLATE = `
-<div class="local-history-item conversations-container ng-star-inserted" style="cursor: pointer;">
+<div class="local-history-node conversations-container" style="cursor: pointer;">
     <div class="conversation-items-container side-nav-opened">
         <a class="mat-ripple conversation" role="button">
             <div class="conversation-title gds-label-l" dir="ltr">
@@ -22,159 +22,129 @@ const ITEM_TEMPLATE = `
     </div>
 </div>`;
 
-/**
- * Initializes the Sidebar Observer and initial check
- */
 export function initSidebar() {
     const scroller = document.querySelector("infinite-scroller");
     if (!scroller) return;
 
-    // 1. Initial Load Check
+    // Capture the session truth immediately
+    liveSessionUrl = window.location.href;
+
     if (!scroller.classList.contains("disable-scroll")) {
         renderLocalHistory();
     }
 
-    // 2. Watch for Open/Close via class toggle
     const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
+        for (const mutation of mutations) {
             if (mutation.attributeName === "class") {
-                const isClosed = scroller.classList.contains("disable-scroll");
-                if (isClosed) {
+                if (scroller.classList.contains("disable-scroll")) {
                     clearLocalNodes();
                 } else {
                     renderLocalHistory();
                 }
             }
-        });
+        }
     });
 
     observer.observe(scroller, { attributes: true });
 
-    // 3. Listen for sync updates from other tabs
     bc.onmessage = (msg) => {
         if (
             msg.data.type === "SYNC_HISTORY" &&
             !scroller.classList.contains("disable-scroll")
         ) {
+            clearLocalNodes(); // Force refresh for broadcast
             renderLocalHistory();
         }
     };
 
-    // 4. Global Click Listener (Event Delegation)
     scroller.addEventListener("click", handleSidebarClick);
 }
 
-/**
- * Renders the Local History section
- */
 export async function renderLocalHistory() {
-    clearLocalNodes(); // Always start clean
-
     const scroller = document.querySelector("infinite-scroller");
-    const records = await getRecentChatList(20);
-    const currentSessionURL = window.location.href;
+    const records = await getRecentChatList(25);
+    const currentBrowserUrl = window.location.href;
 
     if (records.length === 0) return;
 
-    // Create a fragment to avoid multiple layout reflows
     const fragment = document.createDocumentFragment();
 
-    // Add Header
+    // Header
     const headerWrapper = document.createElement("div");
-    headerWrapper.innerHTML = HEADER_TEMPLATE.trim();
-    const headerNode = headerWrapper.firstChild;
-    headerNode.classList.add("local-history-node");
-    fragment.appendChild(headerNode);
+    headerWrapper.innerHTML = HEADER_TEMPLATE;
+    fragment.appendChild(headerWrapper.firstElementChild);
 
-    // Add Items
+    // Items
     records.forEach((record) => {
         const itemWrapper = document.createElement("div");
-        itemWrapper.innerHTML = ITEM_TEMPLATE.trim();
-        const itemNode = itemWrapper.firstChild;
+        itemWrapper.innerHTML = ITEM_TEMPLATE;
+        const itemNode = itemWrapper.firstElementChild;
 
-        itemNode.classList.add("local-history-node");
         itemNode.setAttribute("data-local-url", record.url);
-
-        // Set Title
         itemNode.querySelector(".title-text").innerText = record.title;
 
-        // Electric Green Border Logic
-        if (record.url === currentSessionURL) {
+        // Apply Electric Green if this item is the LIVE session
+        if (record.url === liveSessionUrl) {
             itemNode.classList.add("local-active-border");
         }
 
         fragment.appendChild(itemNode);
     });
 
-    // 5. Injection Scenario Logic
     const convList = scroller.querySelector("conversations-list");
     const gradient = scroller.querySelector(".bottom-gradient-container");
-    const nagBox = scroller
-        .querySelector('[data-test-id="bard-activity-disabled-button"]')
-        ?.closest(".chat-history");
+    const nagBox = scroller.querySelector(".chat-history"); // Direct target
 
     if (convList) {
-        // Scenario A: Activity ON - Append after the first child (Native Header)
         convList.appendChild(fragment);
-    } else {
-        // Scenario B: Activity OFF
-        if (nagBox) nagBox.remove(); // Kill the nag
-        if (gradient) {
-            scroller.insertBefore(fragment, gradient); // Insert above gradient
-        } else {
-            scroller.appendChild(fragment);
+    } else if (gradient) {
+        if (
+            nagBox &&
+            nagBox.querySelector(
+                '[data-test-id="bard-activity-disabled-button"]',
+            )
+        ) {
+            nagBox.remove();
         }
+        scroller.insertBefore(fragment, gradient);
     }
 }
 
-/**
- * Removes all injected local nodes
- */
 function clearLocalNodes() {
     document.querySelectorAll(".local-history-node").forEach((n) => n.remove());
 }
 
-/**
- * Click Handler
- */
 async function handleSidebarClick(e) {
-    const item = e.target.closest(".local-history-item");
+    const item = e.target.closest("[data-local-url]");
     if (!item) return;
 
     e.preventDefault();
     const clickedUrl = item.getAttribute("data-local-url");
-    const currentSessionURL = window.location.href;
+    const currentBrowserUrl = window.location.href;
 
-    // Logic Guard
-    if (clickedUrl === currentSessionURL) {
-        if (!isArchiveShowing) return; // Already on live view
+    // 1. Guard: If clicking the LIVE item while already on LIVE view
+    if (clickedUrl === liveSessionUrl && !isArchiveShowing) return;
 
-        // Restore Active View
-        switchToLiveView();
+    // 2. Guard: If clicking the same ARCHIVE item we are already viewing
+    if (clickedUrl === currentBrowserUrl && isArchiveShowing) return;
+
+    if (clickedUrl === liveSessionUrl) {
+        isArchiveShowing = false;
+        // Strip hash to reflect live URL
+        window.location.hash = "";
+        window.dispatchEvent(
+            new CustomEvent("gemini-history-swap", {
+                detail: { mode: "LIVE" },
+            }),
+        );
     } else {
-        // Switch to Archive View
-        await switchToArchiveView(clickedUrl);
+        isArchiveShowing = true;
+        // Update hash for forward/back support
+        window.location.hash = clickedUrl.split("#")[1] || "";
+        window.dispatchEvent(
+            new CustomEvent("gemini-history-swap", {
+                detail: { mode: "ARCHIVE", url: clickedUrl },
+            }),
+        );
     }
-}
-
-async function switchToLiveView() {
-    isArchiveShowing = false;
-    // Dispatch custom event for renderer.js to handle DOM swapping
-    window.dispatchEvent(
-        new CustomEvent("gemini-history-swap", {
-            detail: { mode: "LIVE" },
-        }),
-    );
-}
-
-async function switchToArchiveView(url) {
-    isArchiveShowing = true;
-    // Update hash without triggering reload
-    window.location.hash = url.split("#")[1] || "";
-
-    window.dispatchEvent(
-        new CustomEvent("gemini-history-swap", {
-            detail: { mode: "ARCHIVE", url: url },
-        }),
-    );
 }
