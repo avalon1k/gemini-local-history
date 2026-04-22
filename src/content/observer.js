@@ -92,16 +92,24 @@ async function scrapeAndSave(turnContainer) {
     // ---- CLONE FULL TURN ----
     const clonedTurn = turnContainer.cloneNode(true);
 
-    // ---- CLEAN USER QUERY ----
+    // ---- HIDE USER QUERY ACTIONS ----
     clonedTurn
         .querySelectorAll("user-query .action-button-container")
-        .forEach((el) => el.remove());
+        .forEach((el) => {
+            el.style.visibility = "hidden";
+            el.style.pointerEvents = "none";
+        });
 
-    // ---- CLEAN MODEL RESPONSE ----
-    clonedTurn.querySelectorAll("message-actions").forEach((el) => el.remove());
-    clonedTurn
-        .querySelectorAll(".response-container-header")
-        .forEach((el) => el.remove());
+    // ---- HIDE MODEL RESPONSE ACTIONS ----
+    clonedTurn.querySelectorAll("message-actions").forEach((el) => {
+        el.style.visibility = "hidden";
+        el.style.pointerEvents = "none";
+    });
+
+    clonedTurn.querySelectorAll(".response-container-header").forEach((el) => {
+        el.style.visibility = "hidden";
+        el.style.pointerEvents = "none";
+    });
 
     const turnData = {
         prompt: promptText,

@@ -87,7 +87,7 @@ async function switchToArchive(url, liveView, archiveView, inputArea) {
 
     if (inputArea) {
         const inputParent = inputArea.closest("input-container");
-        if (inputParent) inputParent.style.display = "none";
+        if (inputParent) inputParent.style.visibility = "hidden";
     }
 
     window.scrollTo(0, document.body.scrollHeight);
@@ -98,11 +98,11 @@ async function switchToArchive(url, liveView, archiveView, inputArea) {
  */
 function switchToLive(liveView, archiveView, inputArea) {
     archiveView.style.display = "none";
-    liveView.style.display = "contents"; // important: match CSS
+    liveView.style.display = "contents";
     archiveView.innerHTML = "";
 
     if (inputArea) {
         const inputParent = inputArea.closest("input-container");
-        if (inputParent) inputParent.style.display = "";
+        if (inputParent) inputParent.style.visibility = "";
     }
 }
