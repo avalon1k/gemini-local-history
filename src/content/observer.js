@@ -66,13 +66,11 @@ async function scrapeAndSave(turnContainer) {
     const modelResponseNode = turnContainer.querySelector("model-response");
 
     if (!userQueryNode || !modelResponseNode) {
-        console.warn(
-            "Gemini Local History: Could not find user-query/model-response in turn container.",
-        );
+        console.warn("Gemini Local History: Missing turn nodes.");
         return;
     }
 
-    // Clean extraction of prompt text
+    // ---- Extract prompt text (unchanged) ----
     const queryLines = userQueryNode.querySelectorAll(".query-text-line");
     let promptText = Array.from(queryLines)
         .map((line) => line.innerText.trim())
@@ -91,19 +89,24 @@ async function scrapeAndSave(turnContainer) {
     const title =
         promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
 
-    // Build a clean saved turn wrapper from the actual live nodes.
-    const tempContainer = document.createElement("div");
-    tempContainer.innerHTML =
-        '<div class="conversation-container message-actions-hover-boundary" style="min-height: auto;"></div>';
+    // ---- CLONE FULL TURN ----
+    const clonedTurn = turnContainer.cloneNode(true);
 
-    const turnWrapper = tempContainer.firstElementChild;
-    turnWrapper.innerHTML =
-        userQueryNode.outerHTML + modelResponseNode.outerHTML;
+    // ---- CLEAN USER QUERY ----
+    clonedTurn
+        .querySelectorAll("user-query .action-button-container")
+        .forEach((el) => el.remove());
+
+    // ---- CLEAN MODEL RESPONSE ----
+    clonedTurn.querySelectorAll("message-actions").forEach((el) => el.remove());
+    clonedTurn
+        .querySelectorAll(".response-container-header")
+        .forEach((el) => el.remove());
 
     const turnData = {
         prompt: promptText,
         response: modelResponseNode.innerText.trim(),
-        innerHtml: turnWrapper.outerHTML,
+        outerHtml: clonedTurn.outerHTML,
         plaintext: `${promptText}\n\n${modelResponseNode.innerText}`,
     };
 
