@@ -91,7 +91,7 @@ export function initSidebar() {
  * Renders the Local History section
  */
 async function renderLocalHistory(scroller) {
-    clearLocalNodes();
+    clearLocalNodes(scroller);
 
     const records = await getRecentChatList(25);
 
