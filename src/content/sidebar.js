@@ -199,8 +199,7 @@ async function handleSidebarClick(e) {
     if (clickedUrl === realUrl) {
         isArchiveShowing = false;
 
-        // Restore hash from the global session truth
-        history.replaceState(null, "", realUrl);
+        // history.replaceState(null, "", realUrl); // THIS DOES NOT WORK. I cannot support this on an SPA.
         window.dispatchEvent(
             new CustomEvent("gemini-history-swap", {
                 detail: { mode: "LIVE" },
@@ -208,8 +207,7 @@ async function handleSidebarClick(e) {
         );
     } else {
         isArchiveShowing = true;
-        // Set hash to navigate to the Archive
-        history.replaceState(null, "", clickedUrl);
+        // history.replaceState(null, "", clickedUrl); // DOES NOT WORK
         window.dispatchEvent(
             new CustomEvent("gemini-history-swap", {
                 detail: { mode: "ARCHIVE", url: clickedUrl },
