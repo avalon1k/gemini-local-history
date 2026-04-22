@@ -65,7 +65,7 @@ export function initSidebar() {
             for (const mutation of mutations) {
                 if (mutation.attributeName === "class") {
                     if (!isSidebarOpen(scroller)) {
-                        clearLocalNodes();
+                        clearLocalNodes(scroller);
                     } else {
                         renderLocalHistory(scroller);
                     }
