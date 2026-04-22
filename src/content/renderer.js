@@ -80,14 +80,14 @@ function performStageSetup(chatHistoryHost) {
 async function switchToArchive(url, liveView, archiveView, inputArea) {
     const entries = await getChatEntries(url);
 
-    /* starts at oldest, ends at most recent. index 0 is oldest, index last is newest. */
-    archiveView.innerHTML = entries.map((entry) => entry.innerHtml).join("");
+    archiveView.innerHTML = entries.map((e) => e.outerHtml).join("");
 
     liveView.style.display = "none";
     archiveView.style.display = "block";
 
     if (inputArea) {
-        inputArea.classList.add("input-area-container-locked");
+        const inputParent = inputArea.closest("input-container");
+        if (inputParent) inputParent.style.display = "none";
     }
 
     window.scrollTo(0, document.body.scrollHeight);
@@ -98,10 +98,11 @@ async function switchToArchive(url, liveView, archiveView, inputArea) {
  */
 function switchToLive(liveView, archiveView, inputArea) {
     archiveView.style.display = "none";
-    liveView.style.display = "block";
+    liveView.style.display = "contents"; // important: match CSS
     archiveView.innerHTML = "";
 
     if (inputArea) {
-        inputArea.classList.remove("input-area-container-locked");
+        const inputParent = inputArea.closest("input-container");
+        if (inputParent) inputParent.style.display = "";
     }
 }
