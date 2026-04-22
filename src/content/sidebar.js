@@ -50,25 +50,24 @@ export function initSidebar() {
         window.addEventListener("gemini-history-real-url-updated", (e) => {
             realUrl = e.detail.url;
 
-            if (!scroller.classList.contains("disable-scroll")) {
-                clearLocalNodes();
-                renderLocalHistory();
+            if (isSidebarOpen(scroller)) {
+                renderLocalHistory(scroller);
             }
         });
 
         // Initial check: if sidebar is already open
-        if (!scroller.classList.contains("disable-scroll")) {
-            renderLocalHistory();
+        if (isSidebarOpen(scroller)) {
+            renderLocalHistory(scroller);
         }
 
         // Watch for Sidebar Open/Close
         const observer = new MutationObserver((mutations) => {
             for (const mutation of mutations) {
                 if (mutation.attributeName === "class") {
-                    if (scroller.classList.contains("disable-scroll")) {
+                    if (!isSidebarOpen(scroller)) {
                         clearLocalNodes();
                     } else {
-                        renderLocalHistory();
+                        renderLocalHistory(scroller);
                     }
                 }
             }
@@ -78,12 +77,8 @@ export function initSidebar() {
 
         // Sync from other tabs
         bc.onmessage = (msg) => {
-            if (
-                msg.data.type === "SYNC_HISTORY" &&
-                !scroller.classList.contains("disable-scroll")
-            ) {
-                clearLocalNodes();
-                renderLocalHistory();
+            if (msg.data.type === "SYNC_HISTORY" && isSidebarOpen(scroller)) {
+                renderLocalHistory(scroller);
             }
         };
 
@@ -95,8 +90,9 @@ export function initSidebar() {
 /**
  * Renders the Local History section
  */
-async function renderLocalHistory() {
-    const scroller = document.querySelector("infinite-scroller");
+async function renderLocalHistory(scroller) {
+    clearLocalNodes();
+
     const records = await getRecentChatList(25);
 
     if (records.length === 0) return;
@@ -176,6 +172,13 @@ function createTemplateNode(template) {
  */
 function clearLocalNodes() {
     document.querySelectorAll(".local-history-node").forEach((n) => n.remove());
+}
+
+/*
+ * Helper
+ * */
+function isSidebarOpen(scroller) {
+    return !scroller.classList.contains("disable-scroll");
 }
 
 /**
