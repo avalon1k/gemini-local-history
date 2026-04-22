@@ -34,51 +34,64 @@ const CONVERSATION_CONTAINER = `
  * Initializes the Sidebar Observer and state
  */
 export function initSidebar() {
-    const scroller = document.querySelector("infinite-scroller");
-    if (!scroller) return;
+    const setupInterval = setInterval(() => {
+        const scrollers = Array.from(
+            document.querySelectorAll("infinite-scroller"),
+        );
 
-    window.addEventListener("gemini-history-real-url-updated", (e) => {
-        realUrl = e.detail.url;
+        const scroller = scrollers.find(
+            (el) => !el.matches('[data-test-id="chat-history-container"]'),
+        );
 
+        if (!scroller) return;
+
+        clearInterval(setupInterval);
+
+        window.addEventListener("gemini-history-real-url-updated", (e) => {
+            realUrl = e.detail.url;
+
+            if (!scroller.classList.contains("disable-scroll")) {
+                clearLocalNodes();
+                renderLocalHistory();
+            }
+        });
+
+        // Initial check: if sidebar is already open
         if (!scroller.classList.contains("disable-scroll")) {
-            clearLocalNodes();
             renderLocalHistory();
         }
-    });
 
-    // Initial check: if sidebar is already open
-    if (!scroller.classList.contains("disable-scroll")) {
-        renderLocalHistory();
-    }
-
-    // Watch for Sidebar Open/Close
-    const observer = new MutationObserver((mutations) => {
-        for (const mutation of mutations) {
-            if (mutation.attributeName === "class") {
-                if (scroller.classList.contains("disable-scroll")) {
-                    clearLocalNodes();
-                } else {
-                    renderLocalHistory();
+        // Watch for Sidebar Open/Close
+        const observer = new MutationObserver((mutations) => {
+            for (const mutation of mutations) {
+                if (mutation.attributeName === "class") {
+                    if (scroller.classList.contains("disable-scroll")) {
+                        clearLocalNodes();
+                    } else {
+                        renderLocalHistory();
+                    }
                 }
             }
-        }
-    });
-    observer.observe(scroller, { attributes: true });
+        });
 
-    // Sync from other tabs
-    bc.onmessage = (msg) => {
-        if (
-            msg.data.type === "SYNC_HISTORY" &&
-            !scroller.classList.contains("disable-scroll")
-        ) {
-            clearLocalNodes(); // Refresh DOM on sync
-            renderLocalHistory();
-        }
-    };
+        observer.observe(scroller, { attributes: true });
 
-    scroller.addEventListener("click", handleSidebarClick);
+        // Sync from other tabs
+        bc.onmessage = (msg) => {
+            if (
+                msg.data.type === "SYNC_HISTORY" &&
+                !scroller.classList.contains("disable-scroll")
+            ) {
+                clearLocalNodes();
+                renderLocalHistory();
+            }
+        };
+
+        scroller.addEventListener("click", handleSidebarClick);
+
+        console.log("Gemini Local History: Sidebar initialized.");
+    }, 100);
 }
-
 /**
  * Renders the Local History section
  */
