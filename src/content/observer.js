@@ -1,28 +1,27 @@
 import { saveChatTurn } from "../db.js";
 
-// We use a WeakSet to track DOM nodes we've already processed.
-// This is memory-efficient as it allows the nodes to be garbage collected.
-const processedResponses = new WeakSet();
+// Track processed turn containers so the same completed turn is not saved twice.
+const processedTurns = new WeakSet();
+
+// The live session truth for this page lifecycle.
+// Set only once, on the first completed real turn.
+let liveSessionUrl = "";
 
 /**
- * Initializes the MutationObserver to watch for Gemini's response completion.
+ * Initializes the MutationObserver to watch for Gemini response completion.
  */
 export function initObserver() {
     const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
-            // We look for added nodes - specifically the action buttons
-            // that signify the model has finished its stream.
-            if (mutation.addedNodes.length) {
-                mutation.addedNodes.forEach((node) => {
-                    if (node.nodeType === Node.ELEMENT_NODE) {
-                        checkForResponseCompletion(node);
-                    }
-                });
-            }
+            if (!mutation.addedNodes.length) continue;
+
+            mutation.addedNodes.forEach((node) => {
+                if (node.nodeType !== Node.ELEMENT_NODE) return;
+                checkForResponseCompletion(node);
+            });
         }
     });
 
-    // Start observing the body for deep changes
     observer.observe(document.body, {
         childList: true,
         subtree: true,
@@ -30,42 +29,51 @@ export function initObserver() {
 }
 
 /**
- * Checks if the added node contains the 'thumbs-up' trigger.
+ * Detects whether a newly added node indicates a completed model response.
+ * We use thumb-up-button as the completion signal, then resolve the enclosing
+ * turn container and save that turn exactly once.
+ *
  * @param {Element} node
  */
 async function checkForResponseCompletion(node) {
-    // We target the thumb-up-button as our "Done" signal.
     const thumbBtn =
-        node.querySelector("thumb-up-button") ||
-        (node.tagName === "THUMB-UP-BUTTON" ? node : null);
+        node.tagName === "THUMB-UP-BUTTON"
+            ? node
+            : node.querySelector("thumb-up-button");
 
-    if (thumbBtn) {
-        const modelResponse = thumbBtn.closest("model-response");
+    if (!thumbBtn) return;
 
-        // Ensure we found the parent and haven't scraped it yet
-        if (modelResponse && !processedResponses.has(modelResponse)) {
-            processedResponses.add(modelResponse);
-            await scrapeAndSave(modelResponse);
-        }
-    }
+    const turnContainer = thumbBtn.closest(".conversation-container");
+    if (!turnContainer) return;
+
+    if (processedTurns.has(turnContainer)) return;
+    processedTurns.add(turnContainer);
+
+    await scrapeAndSave(turnContainer);
 }
 
 /**
- * Extracts the HTML and saves it to Dexie.
- * @param {Element} modelResponseNode
+ * Extracts a completed turn from the conversation container and saves it.
+ *
+ * @param {Element} turnContainer
  */
-async function scrapeAndSave(modelResponseNode) {
-    // 1. Identify the pair: Current response and its preceding user query
-    const userQueryNode = modelResponseNode.previousElementSibling;
+async function scrapeAndSave(turnContainer) {
+    const userQueryNode = turnContainer.querySelector("user-query");
+    const modelResponseNode = turnContainer.querySelector("model-response");
 
-    if (!userQueryNode || userQueryNode.tagName !== "USER-QUERY") {
+    if (!userQueryNode || !modelResponseNode) {
         console.warn(
-            "Gemini Local History: Could not find matching user-query.",
+            "Gemini Local History: Could not find user-query/model-response in turn container.",
         );
         return;
     }
 
-    // 2. Clean Extraction of Prompt Text
+    // Capture session truth once, on the first completed real turn.
+    if (!liveSessionUrl) {
+        liveSessionUrl = window.location.href;
+    }
+
+    // Clean extraction of prompt text
     const queryLines = userQueryNode.querySelectorAll(".query-text-line");
     let promptText = Array.from(queryLines)
         .map((line) => line.innerText.trim())
@@ -83,33 +91,28 @@ async function scrapeAndSave(modelResponseNode) {
 
     const title =
         promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
-    const url = window.location.href;
 
-    // 3. Construct the Modular HTML using the template
-    // We create a temporary element to assemble our "Clean Turn"
+    // Build a clean saved turn wrapper from the actual live nodes.
     const tempContainer = document.createElement("div");
-    tempContainer.innerHTML = `<div class="conversation-container message-actions-hover-boundary ng-star-inserted" style="min-height: auto;"></div>`;
-    const turnWrapper = tempContainer.firstElementChild;
+    tempContainer.innerHTML =
+        '<div class="conversation-container message-actions-hover-boundary ng-star-inserted" style="min-height: auto;"></div>';
 
-    // Inject the real outerHTML of the query and response into our clean wrapper
+    const turnWrapper = tempContainer.firstElementChild;
     turnWrapper.innerHTML =
         userQueryNode.outerHTML + modelResponseNode.outerHTML;
 
     const turnData = {
         prompt: promptText,
         response: modelResponseNode.innerText.trim(),
-        // We save the wrapper + the query + the response as a single unit
         innerHtml: turnWrapper.outerHTML,
         plaintext: `${promptText}\n\n${modelResponseNode.innerText}`,
     };
 
     try {
-        // 4. Save to Dexie
-        await saveChatTurn(url, title, turnData);
+        await saveChatTurn(liveSessionUrl, title, turnData);
 
-        // 5. Broadcast to other tabs
         const bc = new BroadcastChannel("gemini_local_history");
-        bc.postMessage({ type: "SYNC_HISTORY", url: url });
+        bc.postMessage({ type: "SYNC_HISTORY", url: liveSessionUrl });
         bc.close();
 
         console.log("Gemini Local History: Turn saved successfully.");

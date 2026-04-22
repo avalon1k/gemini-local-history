@@ -75,6 +75,7 @@ function performStageSetup(chatHistoryHost) {
 async function switchToArchive(url, liveView, archiveView, inputArea) {
     const entries = await getChatEntries(url);
 
+    /* starts at oldest, ends at most recent. index 0 is oldest, index last is newest. */
     archiveView.innerHTML = entries.map((entry) => entry.innerHtml).join("");
 
     liveView.style.display = "none";
