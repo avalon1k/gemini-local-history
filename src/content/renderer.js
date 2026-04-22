@@ -7,6 +7,11 @@ import { getChatEntries } from "../db.js";
  */
 export function initRenderer() {
     const setupInterval = setInterval(() => {
+        if (document.querySelector("#liveView")) {
+            clearInterval(setupInterval);
+            return;
+        }
+
         const chatHistoryHost = document.querySelector("#chat-history");
         if (!chatHistoryHost) return;
 
