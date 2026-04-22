@@ -129,10 +129,14 @@ conversations-list.glh-conversations-host {
 
 /* --- Renderer Stage Styles --- */
 
-#liveView,
+#liveView {
+    display: contents;
+}
+
 #archiveView {
     width: 100%;
 }
+
 /* --- Input Area Lock --- */
 
 .input-area-container-locked {

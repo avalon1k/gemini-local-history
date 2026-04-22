@@ -182,8 +182,9 @@ async function handleSidebarClick(e) {
 
     if (clickedUrl === realUrl) {
         isArchiveShowing = false;
+
         // Restore hash from the global session truth
-        window.location.hash = realUrl.split("#")[1] || "";
+        history.replaceState(null, "", realUrl);
         window.dispatchEvent(
             new CustomEvent("gemini-history-swap", {
                 detail: { mode: "LIVE" },
@@ -192,7 +193,7 @@ async function handleSidebarClick(e) {
     } else {
         isArchiveShowing = true;
         // Set hash to navigate to the Archive
-        window.location.hash = clickedUrl.split("#")[1] || "";
+        history.replaceState(null, "", clickedUrl);
         window.dispatchEvent(
             new CustomEvent("gemini-history-swap", {
                 detail: { mode: "ARCHIVE", url: clickedUrl },
