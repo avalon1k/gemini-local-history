@@ -88,7 +88,7 @@ conversations-list.glh-conversations-host {
 
 /* Active */
 .local-history-node.local-active-border .conversation {
-    background-color: var(--sidenav-button-selected-background-color, #1f3760);
+    /* background-color: var(--sidenav-button-selected-background-color, #1f3760); */
     color: var(--sidenav-button-selected-text-color, #d3e3fd);
     border-left: 4px solid #00ff7f;
     border-top-left-radius: 0;
@@ -155,11 +155,3 @@ conversations-list.glh-conversations-host {
     }
 }
 /* --- Input Area Lock --- */
-
-.input-area-container-locked {
-    border: 2px solid red !important;
-    pointer-events: none !important;
-    opacity: 0.6 !important;
-    cursor: not-allowed !important;
-    filter: grayscale(0.5);
-}

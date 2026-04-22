@@ -27,7 +27,7 @@ export async function initDB() {
  * Updates the chat metadata (title/timestamp) and adds a new entry record.
  * @param {string} url - current window.location.href
  * @param {string} title - First 15-30 chars of the prompt
- * @param {Object} data - { prompt, response, innerHtml, plaintext }
+ * @param {Object} data - { prompt, response, outerHtml, plaintext }
  */
 export async function saveChatTurn(url, title, data) {
     const now = Date.now();
@@ -51,7 +51,7 @@ export async function saveChatTurn(url, title, data) {
             /* actual data */
             prompt: data.prompt,
             response: data.response,
-            innerHtml: data.innerHtml,
+            outerHtml: data.outerHtml,
             plaintext: data.plaintext || "",
         });
     });
