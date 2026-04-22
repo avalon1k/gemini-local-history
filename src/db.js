@@ -35,17 +35,18 @@ export async function saveChatTurn(url, title, data) {
     return await db.transaction("rw", [db.chats, db.entries], async () => {
         // 1. Update or Create the Chat Metadata
         // Using put() performs an "upsert" based on the primary key (url)
+        const existingChat = await db.chats.get(url);
         await db.chats.put({
-            url: url, // primary key
-            title: title, // index
-            timestamp: now, // index
+            url,
+            title: existingChat?.title || title,
+            timestamp: now,
         });
 
         // 2. Add the individual message turn
         await db.entries.add({
             /* ++id is automatically added by dexie. */
-            chatUrl: url, // primary key (unique pointer)
-            timestamp: now, // index (tag)
+            chatUrl: url, // index
+            timestamp: now, // index
 
             /* actual data */
             prompt: data.prompt,
