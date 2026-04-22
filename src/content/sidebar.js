@@ -138,6 +138,7 @@ async function renderLocalHistory() {
         nagBox.remove();
     }
     if (convList) {
+        convList.classList.add("glh-conversations-host");
         // Scenario A: Activity ON
         convList.appendChild(fragment);
     }

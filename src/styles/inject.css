@@ -6,24 +6,44 @@
     box-sizing: border-box;
 }
 
+conversations-list.glh-conversations-host {
+    margin-top: 12px;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 12px;
+    padding-left: 15px;
+    padding-bottom: 8px;
+}
+
+.local-history-node.conversations-container {
+    position: relative;
+    min-width: 0;
+    padding: 0;
+}
+
 /* Header wrapper */
 .local-history-node.title-container {
     display: block;
+    /* margin: 8px 0 0 0; */
     padding: 0;
-    margin: 0;
 }
 
 /* Local History title */
 .local-history-node .title.gds-label-l {
     display: block;
     margin: 0;
-    padding: 12px 12px 12px 20px;
-    color: var(--gem-sys-color--on-surface-low, #a8abb2);
-    font-family: "Google Sans", "Google Sans Text", Arial, sans-serif;
-    font-size: 22px;
+    padding: 8px 8px 8px 8px;
+    color: var(--gem-sys-color--on-surface, #e3e3e3);
+    font-family:
+        "Google Sans Flex", "Google Sans", "Helvetica Neue", sans-serif;
+    font-size: 0.9rem;
     font-weight: 500;
-    line-height: 28px;
-    letter-spacing: normal;
+    line-height: 24px;
+    letter-spacing: 0;
+    font-variation-settings:
+        "wdth" 95,
+        "ROND" 0;
     text-transform: none;
 }
 
@@ -31,8 +51,15 @@
 .local-history-node.conversation-items-container {
     display: block;
     position: relative;
+    min-width: 0;
     margin: 0;
     padding: 0;
+}
+
+/* Slight gap between header and first row */
+.local-history-node.title-container
+    + .local-history-node.conversation-items-container {
+    /* margin-top: 4px; */
 }
 
 /* Clickable row */
@@ -41,56 +68,58 @@
     align-items: center;
     min-width: 0;
     height: 36px;
-    margin: 0 8px;
-    padding: 0 12px 0 20px;
+    margin: 0;
+    padding: 0 12px 0 8px;
     border-radius: 18px;
     box-sizing: border-box;
     text-decoration: none;
     cursor: pointer;
     background: transparent;
-    color: var(--sidenav-button-default-text-color, #e3e3e3);
+    color: var(--sidenav-button-default-text-color, #c4c7c5);
     transition: background-color 120ms ease;
 }
 
 /* Hover */
 .local-history-node .conversation:hover {
-    background-color: var(
-        --sidenav-button-hover-background-color,
-        rgba(255, 255, 255, 0.08)
+    background-color: color(
+        from var(--sidenav-button-default-text-color, #c4c7c5) srgb r g b / 0.08
     );
 }
 
-/* Active row belongs on the anchor, not the outer wrapper */
+/* Active */
 .local-history-node.local-active-border .conversation {
-    background-color: var(
-        --sidenav-button-selected-background-color,
-        rgba(255, 255, 255, 0.1)
-    );
-    color: var(--sidenav-button-selected-text-color, #f1f3f4);
+    background-color: var(--sidenav-button-selected-background-color, #1f3760);
+    color: var(--sidenav-button-selected-text-color, #d3e3fd);
     border-left: 4px solid #00ff7f;
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding-left: 16px; /* compensates for border */
+    padding-left: 4px;
 }
 
 /* Title text */
 .local-history-node .conversation-title.gds-label-l,
 .local-history-title-node {
-    display: block;
+    display: flex;
+    align-items: center;
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     color: inherit;
-    font-family: "Google Sans", "Google Sans Text", Arial, sans-serif;
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 24px;
+    font-family:
+        "Google Sans Flex", "Google Sans", "Helvetica Neue", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    letter-spacing: 0;
+    font-variation-settings:
+        "wdth" 95,
+        "ROND" 0;
     text-align: left;
 }
 
-/* Optional trailing spacer so text width matches native rows better */
+/* Optional trailing spacer */
 .local-history-node .glh-trailing-spacer {
     flex: 0 0 24px;
     width: 24px;
@@ -98,13 +127,14 @@
     margin-left: 8px;
 }
 
-/* Archive render containers */
-#local-history-parent-a,
-#local-history-parent-b {
+/* --- Renderer Stage Styles --- */
+
+#liveView,
+#archiveView {
     width: 100%;
 }
+/* --- Input Area Lock --- */
 
-/* Read-only input state */
 .input-area-container-locked {
     border: 2px solid red !important;
     pointer-events: none !important;
