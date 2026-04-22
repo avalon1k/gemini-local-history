@@ -3,10 +3,6 @@ import { saveChatTurn } from "../db.js";
 // Track processed turn containers so the same completed turn is not saved twice.
 const processedTurns = new WeakSet();
 
-// The live session truth for this page lifecycle.
-// Set only once, on the first completed real turn.
-let liveSessionUrl = "";
-
 /**
  * Initializes the MutationObserver to watch for Gemini response completion.
  */
@@ -22,7 +18,9 @@ export function initObserver() {
         }
     });
 
-    observer.observe(document.body, {
+    const liveView = document.querySelector("#liveView");
+    if (!liveView) return;
+    observer.observe(liveView, {
         childList: true,
         subtree: true,
     });
@@ -68,11 +66,6 @@ async function scrapeAndSave(turnContainer) {
         return;
     }
 
-    // Capture session truth once, on the first completed real turn.
-    if (!liveSessionUrl) {
-        liveSessionUrl = window.location.href;
-    }
-
     // Clean extraction of prompt text
     const queryLines = userQueryNode.querySelectorAll(".query-text-line");
     let promptText = Array.from(queryLines)
@@ -95,7 +88,7 @@ async function scrapeAndSave(turnContainer) {
     // Build a clean saved turn wrapper from the actual live nodes.
     const tempContainer = document.createElement("div");
     tempContainer.innerHTML =
-        '<div class="conversation-container message-actions-hover-boundary ng-star-inserted" style="min-height: auto;"></div>';
+        '<div class="conversation-container message-actions-hover-boundary" style="min-height: auto;"></div>';
 
     const turnWrapper = tempContainer.firstElementChild;
     turnWrapper.innerHTML =
@@ -109,10 +102,10 @@ async function scrapeAndSave(turnContainer) {
     };
 
     try {
-        await saveChatTurn(liveSessionUrl, title, turnData);
+        await saveChatTurn(window.location.url, title, turnData);
 
         const bc = new BroadcastChannel("gemini_local_history");
-        bc.postMessage({ type: "SYNC_HISTORY", url: liveSessionUrl });
+        bc.postMessage({ type: "SYNC_HISTORY", url: window.location.href });
         bc.close();
 
         console.log("Gemini Local History: Turn saved successfully.");
