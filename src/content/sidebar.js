@@ -39,6 +39,11 @@ export function initSidebar() {
 
     window.addEventListener("gemini-history-real-url-updated", (e) => {
         realUrl = e.detail.url;
+
+        if (!scroller.classList.contains("disable-scroll")) {
+            clearLocalNodes();
+            renderLocalHistory();
+        }
     });
 
     // Initial check: if sidebar is already open
