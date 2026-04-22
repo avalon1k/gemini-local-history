@@ -108,7 +108,13 @@ async function scrapeAndSave(turnContainer) {
     };
 
     try {
-        await saveChatTurn(window.location.url, title, turnData);
+        await saveChatTurn(window.location.href, title, turnData);
+
+        window.dispatchEvent(
+            new CustomEvent("gemini-history-real-url-updated", {
+                detail: { url: window.location.href },
+            }),
+        );
 
         const bc = new BroadcastChannel("gemini_local_history");
         bc.postMessage({ type: "SYNC_HISTORY", url: window.location.href });

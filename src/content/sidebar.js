@@ -1,7 +1,7 @@
 import { getRecentChatList } from "../db.js";
 
 // The "North Star": Captured once on page load to identify the live session.
-let liveSessionUrl = "";
+let realUrl = "";
 let isArchiveShowing = false;
 const bc = new BroadcastChannel("gemini_local_history");
 
@@ -37,8 +37,9 @@ export function initSidebar() {
     const scroller = document.querySelector("infinite-scroller");
     if (!scroller) return;
 
-    // Capture the initial truth.
-    liveSessionUrl = window.location.href;
+    window.addEventListener("gemini-history-real-url-updated", (e) => {
+        realUrl = e.detail.url;
+    });
 
     // Initial check: if sidebar is already open
     if (!scroller.classList.contains("disable-scroll")) {
@@ -52,8 +53,6 @@ export function initSidebar() {
                 if (scroller.classList.contains("disable-scroll")) {
                     clearLocalNodes();
                 } else {
-                    // UPDATE: Refresh the live session URL whenever sidebar opens
-                    liveSessionUrl = window.location.href;
                     renderLocalHistory();
                 }
             }
@@ -110,7 +109,7 @@ async function renderLocalHistory() {
         itemNode.setAttribute("data-local-url", record.url);
 
         // Apply Electric Green if this item matches the live session truth
-        if (record.url === liveSessionUrl) {
+        if (record.url === realUrl) {
             itemNode.classList.add("local-active-border");
         }
 
@@ -173,13 +172,13 @@ async function handleSidebarClick(e) {
     const currentBrowserUrl = window.location.href;
 
     // Guard: Prevent re-rendering what is already active
-    if (clickedUrl === liveSessionUrl && !isArchiveShowing) return;
+    if (clickedUrl === realUrl && !isArchiveShowing) return;
     if (clickedUrl === currentBrowserUrl && isArchiveShowing) return;
 
-    if (clickedUrl === liveSessionUrl) {
+    if (clickedUrl === realUrl) {
         isArchiveShowing = false;
         // Restore hash from the global session truth
-        window.location.hash = liveSessionUrl.split("#")[1] || "";
+        window.location.hash = realUrl.split("#")[1] || "";
         window.dispatchEvent(
             new CustomEvent("gemini-history-swap", {
                 detail: { mode: "LIVE" },
