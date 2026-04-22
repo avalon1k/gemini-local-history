@@ -7,25 +7,31 @@ const processedTurns = new WeakSet();
  * Initializes the MutationObserver to watch for Gemini response completion.
  */
 export function initObserver() {
-    const observer = new MutationObserver((mutations) => {
-        for (const mutation of mutations) {
-            if (!mutation.addedNodes.length) continue;
+    const setupInterval = setInterval(() => {
+        const liveView = document.querySelector("#liveView");
+        if (!liveView) return;
 
-            mutation.addedNodes.forEach((node) => {
-                if (node.nodeType !== Node.ELEMENT_NODE) return;
-                checkForResponseCompletion(node);
-            });
-        }
-    });
+        clearInterval(setupInterval);
 
-    const liveView = document.querySelector("#liveView");
-    if (!liveView) return;
-    observer.observe(liveView, {
-        childList: true,
-        subtree: true,
-    });
+        const observer = new MutationObserver((mutations) => {
+            for (const mutation of mutations) {
+                if (!mutation.addedNodes.length) continue;
+
+                mutation.addedNodes.forEach((node) => {
+                    if (node.nodeType !== Node.ELEMENT_NODE) return;
+                    checkForResponseCompletion(node);
+                });
+            }
+        });
+
+        observer.observe(liveView, {
+            childList: true,
+            subtree: true,
+        });
+
+        console.log("Gemini Local History: Observer initialized.");
+    }, 100);
 }
-
 /**
  * Detects whether a newly added node indicates a completed model response.
  * We use thumb-up-button as the completion signal, then resolve the enclosing
