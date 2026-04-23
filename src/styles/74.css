@@ -1,1 +1,199 @@
-.icon-button[_ngcontent-ng-c1925076136]{min-height:40px;min-width:40px;border-radius:50%;-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0;color:var(--gem-sys-color--on-surface-variant);padding-inline:0}@media only screen and (max-width:768px){.icon-button[_ngcontent-ng-c1925076136]{min-height:48px;min-width:48px}}.icon-button[_ngcontent-ng-c1925076136]   mat-spinner[_ngcontent-ng-c1925076136]{stroke:var(--gem-sys-color--primary)}.icon-button[_ngcontent-ng-c1925076136]   mat-icon[_ngcontent-ng-c1925076136]{-webkit-margin-end:0;-moz-margin-end:0;margin-inline-end:0}.icon-button[_ngcontent-ng-c1925076136]   .icon-only-button-icon[_ngcontent-ng-c1925076136]{margin:0;height:20px;width:20px;font-size:20px}@media only screen and (max-width:768px){.icon-button[_ngcontent-ng-c1925076136]   .icon-only-button-icon[_ngcontent-ng-c1925076136]{height:24px;width:24px;font-size:24px}}.icon-button.selected[_ngcontent-ng-c1925076136]{background:var(--gem-sys-color--primary-container);color:var(--gem-sys-color--primary);font-variation-settings:"FILL" 1}@media (forced-colors:active){.icon-button.selected[_ngcontent-ng-c1925076136]   mat-icon[_ngcontent-ng-c1925076136]{overflow:inherit}}@media (forced-colors:active){.icon-button.selected[_ngcontent-ng-c1925076136]{border:3px solid #000}}.button-pressed[_ngcontent-ng-c1925076136]{background:var(--gem-sys-color--primary-container);color:var(--gem-sys-color--primary)}.bottom-sheet-button-icon[_ngcontent-ng-c1925076136]{color:var(--gem-sys-color--on-surface)}.drafts-loading-spinner[_ngcontent-ng-c1925076136]{margin-inline:11px 6px}button[_ngcontent-ng-c1925076136]{--animation-size:var(--gem-sys-spacing--xxl);height:56px;width:56px;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center}button[_ngcontent-ng-c1925076136]:disabled{opacity:var(--gem-sys-state--disabled-state-layer-opacity)}button[_ngcontent-ng-c1925076136]   mat-icon[_ngcontent-ng-c1925076136]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center}button[_ngcontent-ng-c1925076136]   .regenerate-animation[_ngcontent-ng-c1925076136]{width:var(--animation-size);height:var(--animation-size)}.buttons-container-v2[_nghost-ng-c1925076136]   button[_ngcontent-ng-c1925076136]   mat-icon.refresh-icon[_ngcontent-ng-c1925076136], .buttons-container-v2   [_nghost-ng-c1925076136]   button[_ngcontent-ng-c1925076136]   mat-icon.refresh-icon[_ngcontent-ng-c1925076136]{font-size:var(--message-actions-button-refresh-icon-size,1.3125rem);height:auto;width:auto}[_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]{--mat-button-text-label-text-color:var(--gem-sys-color--on-surface-variant);--mat-button-text-icon-offset:0;--mat-button-text-container-height:var(--message-actions-button-size,32px);min-height:var(--message-actions-button-size,32px);min-width:var(--message-actions-button-size,32px)}[_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136], [_nghost-ng-c1925076136]   .icon-button.mat-mdc-button[_ngcontent-ng-c1925076136] > .mat-icon[_ngcontent-ng-c1925076136]{padding:0;margin:0}[_nghost-ng-c1925076136]   .icon-button.selected[_ngcontent-ng-c1925076136]   .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before, [_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]:active   .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before, [_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]:focus   .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before, [_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]:focus-within   .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before{opacity:.08}[_nghost-ng-c1925076136]   .icon-button.selected[_ngcontent-ng-c1925076136], [_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]:active{--mat-button-text-label-text-color:var(--gem-sys-color--primary);--mat-button-text-state-layer-color:var(--gem-sys-color--primary);font-variation-settings:"FILL" 1}[_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]:hover{--mat-button-text-state-layer-color:var(--message-actions-button-hover-color,var(--gem-sys-color--primary))}[_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]   mat-icon[_ngcontent-ng-c1925076136]{font-size:var(--message-actions-button-icon-size,18px);width:auto;height:auto}[_nghost-ng-c1925076136]   .icon-button[_ngcontent-ng-c1925076136]{--animation-size:var(--message-actions-button-animation-size,21px);height:var(--message-actions-button-size,32px);width:var(--message-actions-button-size,32px);color:var(--mat-button-text-label-text-color);background-color:transparent}  .mat-mdc-menu-panel.regenerate-menu button{height:40px;width:100%}  .mat-mdc-menu-panel.regenerate-menu.is-embedded{--mat-menu-item-with-icon-leading-spacing:14px;--mat-menu-item-with-icon-trailing-spacing:14px;--mat-menu-divider-top-spacing:var(--gem-sys-spacing--s);--mat-menu-divider-bottom-spacing:var(--gem-sys-spacing--s);--mat-menu-item-spacing:var(--gem-sys-spacing--m)}  .mat-mdc-menu-panel.regenerate-menu.is-embedded .mat-mdc-menu-content{padding-block:var(--gem-sys-spacing--s)}  .mat-mdc-menu-panel.regenerate-menu.is-embedded button{height:calc(var(--gem-sys-spacing--m)*2 + 1lh);min-height:calc(var(--gem-sys-spacing--m)*2 + 1lh)}
+.icon-button[_ngcontent-ng-c1925076136] {
+    min-height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+    color: var(--gem-sys-color--on-surface-variant);
+    padding-inline: 0;
+}
+@media only screen and (max-width: 768px) {
+    .icon-button[_ngcontent-ng-c1925076136] {
+        min-height: 48px;
+        min-width: 48px;
+    }
+}
+.icon-button[_ngcontent-ng-c1925076136] mat-spinner[_ngcontent-ng-c1925076136] {
+    stroke: var(--gem-sys-color--primary);
+}
+.icon-button[_ngcontent-ng-c1925076136] mat-icon[_ngcontent-ng-c1925076136] {
+    -webkit-margin-end: 0;
+    -moz-margin-end: 0;
+    margin-inline-end: 0;
+}
+.icon-button[_ngcontent-ng-c1925076136]
+    .icon-only-button-icon[_ngcontent-ng-c1925076136] {
+    margin: 0;
+    height: 20px;
+    width: 20px;
+    font-size: 20px;
+}
+@media only screen and (max-width: 768px) {
+    .icon-button[_ngcontent-ng-c1925076136]
+        .icon-only-button-icon[_ngcontent-ng-c1925076136] {
+        height: 24px;
+        width: 24px;
+        font-size: 24px;
+    }
+}
+.icon-button.selected[_ngcontent-ng-c1925076136] {
+    background: var(--gem-sys-color--primary-container);
+    color: var(--gem-sys-color--primary);
+    font-variation-settings: "FILL" 1;
+}
+@media (forced-colors: active) {
+    .icon-button.selected[_ngcontent-ng-c1925076136]
+        mat-icon[_ngcontent-ng-c1925076136] {
+        overflow: inherit;
+    }
+}
+@media (forced-colors: active) {
+    .icon-button.selected[_ngcontent-ng-c1925076136] {
+        border: 3px solid #000;
+    }
+}
+.button-pressed[_ngcontent-ng-c1925076136] {
+    background: var(--gem-sys-color--primary-container);
+    color: var(--gem-sys-color--primary);
+}
+.bottom-sheet-button-icon[_ngcontent-ng-c1925076136] {
+    color: var(--gem-sys-color--on-surface);
+}
+.drafts-loading-spinner[_ngcontent-ng-c1925076136] {
+    margin-inline: 11px 6px;
+}
+button[_ngcontent-ng-c1925076136] {
+    --animation-size: var(--gem-sys-spacing--xxl);
+    height: 56px;
+    width: 56px;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+button[_ngcontent-ng-c1925076136]:disabled {
+    opacity: var(--gem-sys-state--disabled-state-layer-opacity);
+}
+button[_ngcontent-ng-c1925076136] mat-icon[_ngcontent-ng-c1925076136] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+button[_ngcontent-ng-c1925076136]
+    .regenerate-animation[_ngcontent-ng-c1925076136] {
+    width: var(--animation-size);
+    height: var(--animation-size);
+}
+.buttons-container-v2[_nghost-ng-c1925076136]
+    button[_ngcontent-ng-c1925076136]
+    mat-icon.refresh-icon[_ngcontent-ng-c1925076136],
+.buttons-container-v2
+    [_nghost-ng-c1925076136]
+    button[_ngcontent-ng-c1925076136]
+    mat-icon.refresh-icon[_ngcontent-ng-c1925076136] {
+    font-size: var(--message-actions-button-refresh-icon-size, 1.3125rem);
+    height: auto;
+    width: auto;
+}
+[_nghost-ng-c1925076136] .icon-button[_ngcontent-ng-c1925076136] {
+    --mat-button-text-label-text-color: var(
+        --gem-sys-color--on-surface-variant
+    );
+    --mat-button-text-icon-offset: 0;
+    --mat-button-text-container-height: var(
+        --message-actions-button-size,
+        32px
+    );
+    min-height: var(--message-actions-button-size, 32px);
+    min-width: var(--message-actions-button-size, 32px);
+}
+[_nghost-ng-c1925076136] .icon-button[_ngcontent-ng-c1925076136],
+[_nghost-ng-c1925076136]
+    .icon-button.mat-mdc-button[_ngcontent-ng-c1925076136]
+    > .mat-icon[_ngcontent-ng-c1925076136] {
+    padding: 0;
+    margin: 0;
+}
+[_nghost-ng-c1925076136]
+    .icon-button.selected[_ngcontent-ng-c1925076136]
+    .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before,
+[_nghost-ng-c1925076136]
+    .icon-button[_ngcontent-ng-c1925076136]:active
+    .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before,
+[_nghost-ng-c1925076136]
+    .icon-button[_ngcontent-ng-c1925076136]:focus
+    .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before,
+[_nghost-ng-c1925076136]
+    .icon-button[_ngcontent-ng-c1925076136]:focus-within
+    .mat-mdc-button-persistent-ripple[_ngcontent-ng-c1925076136]:before {
+    opacity: 0.08;
+}
+[_nghost-ng-c1925076136] .icon-button.selected[_ngcontent-ng-c1925076136],
+[_nghost-ng-c1925076136] .icon-button[_ngcontent-ng-c1925076136]:active {
+    --mat-button-text-label-text-color: var(--gem-sys-color--primary);
+    --mat-button-text-state-layer-color: var(--gem-sys-color--primary);
+    font-variation-settings: "FILL" 1;
+}
+[_nghost-ng-c1925076136] .icon-button[_ngcontent-ng-c1925076136]:hover {
+    --mat-button-text-state-layer-color: var(
+        --message-actions-button-hover-color,
+        var(--gem-sys-color--primary)
+    );
+}
+[_nghost-ng-c1925076136]
+    .icon-button[_ngcontent-ng-c1925076136]
+    mat-icon[_ngcontent-ng-c1925076136] {
+    font-size: var(--message-actions-button-icon-size, 18px);
+    width: auto;
+    height: auto;
+}
+[_nghost-ng-c1925076136] .icon-button[_ngcontent-ng-c1925076136] {
+    --animation-size: var(--message-actions-button-animation-size, 21px);
+    height: var(--message-actions-button-size, 32px);
+    width: var(--message-actions-button-size, 32px);
+    color: var(--mat-button-text-label-text-color);
+    background-color: transparent;
+}
+.mat-mdc-menu-panel.regenerate-menu button {
+    height: 40px;
+    width: 100%;
+}
+.mat-mdc-menu-panel.regenerate-menu.is-embedded {
+    --mat-menu-item-with-icon-leading-spacing: 14px;
+    --mat-menu-item-with-icon-trailing-spacing: 14px;
+    --mat-menu-divider-top-spacing: var(--gem-sys-spacing--s);
+    --mat-menu-divider-bottom-spacing: var(--gem-sys-spacing--s);
+    --mat-menu-item-spacing: var(--gem-sys-spacing--m);
+}
+.mat-mdc-menu-panel.regenerate-menu.is-embedded .mat-mdc-menu-content {
+    padding-block: var(--gem-sys-spacing--s);
+}
+.mat-mdc-menu-panel.regenerate-menu.is-embedded button {
+    height: calc(var(--gem-sys-spacing--m) * 2 + 1lh);
+    min-height: calc(var(--gem-sys-spacing--m) * 2 + 1lh);
+}
+

@@ -1,1 +1,1091 @@
-@charset "UTF-8";body[_ngcontent-ng-c2791073390]{--gds-type-scale-default-wdth:"wdth" 100;--gds-type-scale-default-slnt:"slnt" 0;--gds-type-scale-default-rond:"ROND" 0}[embedded-single-line-tool-calls][_nghost-ng-c2791073390]{--bard-avatar-scale:0.75}.bard-avatar[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;min-height:32px;width:32px;position:relative;-webkit-margin-start:var(--bard-avatar-margin-inline-start,0);-moz-margin-start:var(--bard-avatar-margin-inline-start,0);margin-inline-start:var(--bard-avatar-margin-inline-start,0)}.bard-avatar[_ngcontent-ng-c2791073390]   .avatar-container[_ngcontent-ng-c2791073390]{-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-moz-box-orient:vertical;-moz-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-transform:scale(var(--bard-avatar-scale,1));transform:scale(var(--bard-avatar-scale,1))}.bard-avatar.avatar_primary[_ngcontent-ng-c2791073390]   img[_ngcontent-ng-c2791073390]{height:28px;width:28px}.bard-avatar.avatar_primary_animation[_ngcontent-ng-c2791073390]{height:30px;width:30px}.bard-avatar.avatar_primary_animation.is-gpi-avatar[_ngcontent-ng-c2791073390]{height:32px;width:32px}.avatar[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.avatar_label[_ngcontent-ng-c2791073390]{--gds-type-scale-default-rond:var(--gem-sys-typography-type-scale--label-m-alt-font-rond);font-family:Google Sans Flex,Google Sans,Helvetica Neue,sans-serif;font-size:var(--gem-sys-typography-type-scale--label-m-alt-font-size);font-weight:var(--gem-sys-typography-type-scale--label-m-alt-font-weight);letter-spacing:var(--gem-sys-typography-type-scale--label-m-alt-font-tracking);line-height:var(--gem-sys-typography-type-scale--label-m-alt-line-height);--gds-type-scale-default-wdth:var(--gem-sys-typography-type-scale--label-m-alt-font-width);font-variation-settings:var(--gds-type-scale-default-wdth),var(--gds-type-scale-default-slnt),var(--gds-type-scale-default-rond);text-align:center;font-size:9.5px;line-height:11px;color:var(--gem-sys-color--outline)}.avatar_primary[_ngcontent-ng-c2791073390]   img[_ngcontent-ng-c2791073390], .avatar_primary_alt_model[_ngcontent-ng-c2791073390], .avatar_primary_model[_ngcontent-ng-c2791073390]{height:32px;width:32px;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;pointer-events:none}.avatar_primary[_ngcontent-ng-c2791073390]   img.is-gpi-avatar[_ngcontent-ng-c2791073390], .avatar_primary_alt_model.is-gpi-avatar[_ngcontent-ng-c2791073390], .avatar_primary_model.is-gpi-avatar[_ngcontent-ng-c2791073390]{-webkit-box-align:unset;-webkit-align-items:unset;-moz-box-align:unset;-ms-flex-align:unset;align-items:unset}.avatar_primary_model.hidden[_ngcontent-ng-c2791073390]{-webkit-animation:_ngcontent-ng-c2791073390_fadein .5s;animation:_ngcontent-ng-c2791073390_fadein .5s;animation-direction:reverse;-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in;-webkit-animation-fill-mode:forwards;animation-fill-mode:forwards}.avatar_primary_alt_model[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;position:absolute;opacity:0}.avatar_primary_alt_model[_ngcontent-ng-c2791073390]   img[_ngcontent-ng-c2791073390]{scale:.75;-webkit-animation:_ngcontent-ng-c2791073390_shake .4s;animation:_ngcontent-ng-c2791073390_shake .4s;-webkit-animation-iteration-count:infinite;animation-iteration-count:infinite}.avatar_primary_alt_model.visible[_ngcontent-ng-c2791073390]{-webkit-animation:_ngcontent-ng-c2791073390_fadein .5s;animation:_ngcontent-ng-c2791073390_fadein .5s;-webkit-animation-direction:normal;animation-direction:normal;-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in;-webkit-animation-fill-mode:forwards;animation-fill-mode:forwards}.avatar_primary_animation[_ngcontent-ng-c2791073390]{width:32px;height:32px}.avatar_primary_animation.is-embedded.aurora-enabled[_ngcontent-ng-c2791073390]{-webkit-transform:scale(1.27);transform:scale(1.27)}.avatar_secondary-wrapper[_ngcontent-ng-c2791073390]{position:relative;width:32px}.avatar_secondary-wrapper.is-gpi-avatar[_ngcontent-ng-c2791073390]{height:32px;position:absolute}.avatar_secondary[_ngcontent-ng-c2791073390]{position:absolute;top:0;inset-inline-start:0;border-radius:50%;-webkit-margin-start:-4px;-moz-margin-start:-4px;margin-inline-start:-4px;background-color:var(--gem-sys-color--surface)}.avatar_secondary.is-gpi-avatar[_ngcontent-ng-c2791073390]{-webkit-margin-start:auto;-moz-margin-start:auto;margin-inline-start:auto}.avatar_secondary.is-gpi-avatar[_ngcontent-ng-c2791073390]   img[_ngcontent-ng-c2791073390]{height:var(--bard-avatar-gpi-img-size,24px);width:var(--bard-avatar-gpi-img-size,24px)}.avatar_secondary[_ngcontent-ng-c2791073390]   img[_ngcontent-ng-c2791073390]{height:24px;width:24px}.avatar_secondary[_ngcontent-ng-c2791073390]   mat-icon[_ngcontent-ng-c2791073390]{color:var(--gem-sys-color--on-surface)}.avatar_spinner_animation[_ngcontent-ng-c2791073390]{position:absolute;top:0;width:32px;height:32px;pointer-events:none;opacity:1;visibility:visible;-webkit-transition:opacity .1s .1s;transition:opacity .1s .1s;-webkit-transform:scale(var(--bard-avatar-scale,1));transform:scale(var(--bard-avatar-scale,1))}.avatar_stroke[_ngcontent-ng-c2791073390]{fill:none;-webkit-animation-duration:1.25s;animation-duration:1.25s;-webkit-animation-timing-function:cubic-bezier(.4,0,.2,1);animation-timing-function:cubic-bezier(.4,0,.2,1);-webkit-animation-iteration-count:infinite;animation-iteration-count:infinite;-webkit-transform-origin:50% 50%;transform-origin:50% 50%;stroke-dashoffset:107;stroke-dasharray:107;stroke-width:2}.avatar_bottom-circle[_ngcontent-ng-c2791073390], .avatar_top-circle[_ngcontent-ng-c2791073390]{width:36px;height:36px}.avatar_top-circle[_ngcontent-ng-c2791073390]{position:absolute;top:-2px;inset-inline-start:-2px}.avatar_top-circle[_ngcontent-ng-c2791073390]   linearGradient[_ngcontent-ng-c2791073390]{-webkit-transform:rotate(20deg);transform:rotate(20deg)}.avatar_bottom-circle[_ngcontent-ng-c2791073390]{position:absolute;top:-2px;inset-inline-start:26px}.avatar_bottom-circle[_ngcontent-ng-c2791073390]   linearGradient[_ngcontent-ng-c2791073390]{-webkit-transform:rotate(60deg);transform:rotate(60deg)}.avatar_top-stroke[_ngcontent-ng-c2791073390]{stroke:url(#gradient-top);-webkit-animation-name:_ngcontent-ng-c2791073390_circleTopStrokeAnimation;animation-name:_ngcontent-ng-c2791073390_circleTopStrokeAnimation}.avatar_bottom-stroke[_ngcontent-ng-c2791073390]{stroke:url(#gradient-bottom);-webkit-animation-name:_ngcontent-ng-c2791073390_circleBottomStrokeAnimation;animation-name:_ngcontent-ng-c2791073390_circleBottomStrokeAnimation;-webkit-animation-delay:.5s;animation-delay:.5s}.imported-chat-icon[_ngcontent-ng-c2791073390]{color:var(--gem-sys-color--on-surface-variant)}@-webkit-keyframes _ngcontent-ng-c2791073390_circleTopStrokeAnimation{0%,40%{stroke-dashoffset:107;-webkit-transform:rotate(30deg);transform:rotate(30deg)}70%{stroke-dashoffset:34;-webkit-transform:rotate(82deg);transform:rotate(82deg)}to{stroke-dashoffset:107;-webkit-transform:rotate(328deg);transform:rotate(328deg)}}@keyframes _ngcontent-ng-c2791073390_circleTopStrokeAnimation{0%,40%{stroke-dashoffset:107;-webkit-transform:rotate(30deg);transform:rotate(30deg)}70%{stroke-dashoffset:34;-webkit-transform:rotate(82deg);transform:rotate(82deg)}to{stroke-dashoffset:107;-webkit-transform:rotate(328deg);transform:rotate(328deg)}}@-webkit-keyframes _ngcontent-ng-c2791073390_circleBottomStrokeAnimation{0%,25%{stroke-dashoffset:107;-webkit-transform:rotate(216deg);transform:rotate(216deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}55%{stroke-dashoffset:192;-webkit-transform:rotate(216deg);transform:rotate(216deg)}to{stroke-dashoffset:107;-webkit-transform:rotate(-214deg);transform:rotate(-214deg)}}@keyframes _ngcontent-ng-c2791073390_circleBottomStrokeAnimation{0%,25%{stroke-dashoffset:107;-webkit-transform:rotate(216deg);transform:rotate(216deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}55%{stroke-dashoffset:192;-webkit-transform:rotate(216deg);transform:rotate(216deg)}to{stroke-dashoffset:107;-webkit-transform:rotate(-214deg);transform:rotate(-214deg)}}@-webkit-keyframes _ngcontent-ng-c2791073390_shake{0%{-webkit-transform:translate(1.5px,1.5px);transform:translate(1.5px,1.5px)}20%{-webkit-transform:translate(-1.5px,-1.5px);transform:translate(-1.5px,-1.5px)}40%{-webkit-transform:translate(3px,1.5px);transform:translate(3px,1.5px)}60%{-webkit-transform:translate(-1.5px,1.5px);transform:translate(-1.5px,1.5px)}80%{-webkit-transform:translate(1.5px,1.5px);transform:translate(1.5px,1.5px)}to{-webkit-transform:translate(1.5px,-1.5px);transform:translate(1.5px,-1.5px)}}@keyframes _ngcontent-ng-c2791073390_shake{0%{-webkit-transform:translate(1.5px,1.5px);transform:translate(1.5px,1.5px)}20%{-webkit-transform:translate(-1.5px,-1.5px);transform:translate(-1.5px,-1.5px)}40%{-webkit-transform:translate(3px,1.5px);transform:translate(3px,1.5px)}60%{-webkit-transform:translate(-1.5px,1.5px);transform:translate(-1.5px,1.5px)}80%{-webkit-transform:translate(1.5px,1.5px);transform:translate(1.5px,1.5px)}to{-webkit-transform:translate(1.5px,-1.5px);transform:translate(1.5px,-1.5px)}}@-webkit-keyframes _ngcontent-ng-c2791073390_fadein{0%{opacity:0}to{opacity:1}}@keyframes _ngcontent-ng-c2791073390_fadein{0%{opacity:0}to{opacity:1}}.response-container[_ngcontent-ng-c2791073390]{border-radius:16px;padding:0;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-moz-box-orient:vertical;-moz-box-direction:normal;-ms-flex-direction:column;flex-direction:column;position:relative;padding-bottom:var(--gem-sys-spacing--l);min-height:100%}.response-container.no-background[_ngcontent-ng-c2791073390]{background-color:inherit}.response-container[_ngcontent-ng-c2791073390]   .more-button[_ngcontent-ng-c2791073390]{color:var(--gem-sys-color--on-surface-variant);min-height:40px;min-width:40px;padding:0;border-radius:var(--gem-sys-shape--corner-full);float:right}.response-container[_ngcontent-ng-c2791073390]   .more-button[_ngcontent-ng-c2791073390]   mat-icon[_ngcontent-ng-c2791073390]{margin:0}.response-container[_ngcontent-ng-c2791073390]   .response-container-header[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-flex-wrap:wrap;-ms-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center}.response-container[_ngcontent-ng-c2791073390]   .response-container-header-controls[_ngcontent-ng-c2791073390]{-webkit-box-flex:1;-webkit-flex:1;-moz-box-flex:1;-ms-flex:1;flex:1;min-width:100%}.response-container[_ngcontent-ng-c2791073390]   .response-container-header-avatar[_ngcontent-ng-c2791073390]{-webkit-align-self:start;-ms-flex-item-align:start;align-self:start;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;margin-bottom:var(--header-avatar-margin-bottom,8px)}.response-container[_ngcontent-ng-c2791073390]   .menu-button-wrapper[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;-moz-box-align:start;-ms-flex-align:start;align-items:flex-start;-webkit-align-self:flex-start;-ms-flex-item-align:start;align-self:flex-start}.response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390]{-webkit-margin-start:-12px;-moz-margin-start:-12px;margin-inline-start:-12px;--response-container-footer-padding:60px;--response-container-footer-padding-v2:0}.response-container.response-container-side-panel[_ngcontent-ng-c2791073390]{padding:16px}.response-container.response-container-side-panel[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390]{-webkit-margin-start:-16px;-moz-margin-start:-16px;margin-inline-start:-16px;--response-container-footer-padding:16px}.response-container   immersive-panel[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390], immersive-panel   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]{padding-bottom:0}.response-container[_ngcontent-ng-c2791073390]   .single-draft-response-container[_ngcontent-ng-c2791073390]{--gds-type-scale-default-rond:var(--gem-sys-typography-type-scale--title-s-font-rond);font-family:Google Sans Flex,Google Sans,Helvetica Neue,sans-serif;font-size:var(--gem-sys-typography-type-scale--title-s-font-size);font-weight:var(--gem-sys-typography-type-scale--title-s-font-weight);letter-spacing:var(--gem-sys-typography-type-scale--title-s-font-tracking);line-height:var(--gem-sys-typography-type-scale--title-s-line-height);--gds-type-scale-default-wdth:var(--gem-sys-typography-type-scale--title-s-font-width);font-variation-settings:var(--gds-type-scale-default-wdth),var(--gds-type-scale-default-slnt),var(--gds-type-scale-default-rond);display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-pack:end;-webkit-justify-content:flex-end;-moz-box-pack:end;-ms-flex-pack:end;justify-content:flex-end;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center}.response-container[_ngcontent-ng-c2791073390]   .single-draft-response-container[_ngcontent-ng-c2791073390]   .toggle-code[_ngcontent-ng-c2791073390]{height:32px}.response-container[_ngcontent-ng-c2791073390]   .single-draft-response-container[_ngcontent-ng-c2791073390]   .action-button[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;-moz-box-pack:center;-ms-flex-pack:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center;width:-webkit-fit-content;width:-moz-fit-content;width:fit-content;color:var(--gem-sys-color--on-surface)}.response-container[_ngcontent-ng-c2791073390]   .single-draft-response-container[_ngcontent-ng-c2791073390]   .action-button[_ngcontent-ng-c2791073390]   .mat-icon[_ngcontent-ng-c2791073390]{color:var(--gem-sys-color--primary);width:var(--gem-sys-spacing--l);height:var(--gem-sys-spacing--l);font-size:var(--gem-sys-spacing--l);margin:5px 0 0 5px}.response-container[_ngcontent-ng-c2791073390]   .tts[_ngcontent-ng-c2791073390]{-webkit-padding-end:40px;-moz-padding-end:40px;padding-inline-end:40px;-webkit-margin-end:-12px;-moz-margin-end:-12px;margin-inline-end:-12px}.imported-chat-label[_ngcontent-ng-c2791073390]{color:var(--gem-sys-color--on-surface);block-size:32px;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-align:baseline;-webkit-align-items:baseline;-moz-box-align:baseline;-ms-flex-align:baseline;align-items:baseline;-webkit-box-pack:start;-webkit-justify-content:flex-start;-moz-box-pack:start;-ms-flex-pack:start;justify-content:flex-start;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.is-mobile[_ngcontent-ng-c2791073390]   .imported-chat-label[_ngcontent-ng-c2791073390]{-webkit-box-align:center;-webkit-align-items:center;-moz-box-align:center;-ms-flex-align:center;align-items:center}.response-container-with-gpi[_ngcontent-ng-c2791073390]{min-height:100%;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex}.response-container-with-gpi[_ngcontent-ng-c2791073390]   .bot-name[_ngcontent-ng-c2791073390]{width:100%}.response-container-header-status[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-moz-box-orient:vertical;-moz-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:start;-webkit-align-items:flex-start;-moz-box-align:start;-ms-flex-align:start;align-items:flex-start;gap:var(--gem-sys-spacing--xs);-webkit-align-self:flex-start;-ms-flex-item-align:start;align-self:flex-start;min-width:0;-webkit-box-flex:1;-webkit-flex:1;-moz-box-flex:1;-ms-flex:1;flex:1}.response-container-small-bottom[_ngcontent-ng-c2791073390]{border-radius:16px 16px 4px 4px;margin-bottom:-4px}.response-container-content[_ngcontent-ng-c2791073390]{padding-top:var(--gem-sys-spacing--xs);-webkit-box-flex:1;-webkit-flex:1;-moz-box-flex:1;-ms-flex:1;flex:1;height:auto;min-width:0;min-height:100%}.enable-thinking-status-component[_nghost-ng-c2791073390]   .response-container-content[_ngcontent-ng-c2791073390]{padding-top:0}chat-app.remy-route[_nghost-ng-c2791073390]   .response-container-content[_ngcontent-ng-c2791073390], chat-app.remy-route   [_nghost-ng-c2791073390]   .response-container-content[_ngcontent-ng-c2791073390]{padding-top:0}.response-container-content[_ngcontent-ng-c2791073390]:not(.is-embedded).is-mobile.has-thoughts{position:relative}.response-container-content[_ngcontent-ng-c2791073390]:not(.is-embedded).is-mobile.has-thoughts   .menu-button-wrapper[_ngcontent-ng-c2791073390]{position:absolute;right:0;top:-3px}.skeleton-loader-container[_ngcontent-ng-c2791073390]{display:block}.skeleton-loader-container.in-progress[_ngcontent-ng-c2791073390]{margin-top:6px}.presented-response-container[_ngcontent-ng-c2791073390]{position:relative;display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;-webkit-flex-direction:row;-moz-box-orient:horizontal;-moz-box-direction:normal;-ms-flex-direction:row;flex-direction:row;min-height:100%}.presented-response-container[_ngcontent-ng-c2791073390]   .avatar-gutter[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-moz-box-orient:vertical;-moz-box-direction:normal;-ms-flex-direction:column;flex-direction:column}chat-app.remy-route[_nghost-ng-c2791073390]   .presented-response-container[_ngcontent-ng-c2791073390]   .avatar-gutter[_ngcontent-ng-c2791073390], chat-app.remy-route   [_nghost-ng-c2791073390]   .presented-response-container[_ngcontent-ng-c2791073390]   .avatar-gutter[_ngcontent-ng-c2791073390]{display:none}.avatar[_ngcontent-ng-c2791073390]{width:32px;height:32px;-webkit-margin-end:24px;-moz-margin-end:24px;margin-inline-end:24px;border-radius:50%;-webkit-box-flex:0;-webkit-flex-grow:0;-moz-box-flex:0;-ms-flex-positive:0;flex-grow:0;-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0}.avatar-component[_ngcontent-ng-c2791073390]{-webkit-margin-end:var(--avatar-component-margin-inline-end,12px);-moz-margin-end:var(--avatar-component-margin-inline-end,12px);margin-inline-end:var(--avatar-component-margin-inline-end,12px);-webkit-box-flex:0;-webkit-flex-grow:0;-moz-box-flex:0;-ms-flex-positive:0;flex-grow:0;-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0}.enable-thinking-status-component[_nghost-ng-c2791073390]   .avatar-component[_ngcontent-ng-c2791073390]{padding-top:var(--gem-sys-spacing--xs)}@media screen and (max-width:959.98px){.enable-2026q1-formatting-improvements[_nghost-ng-c2791073390]   .avatar-component[_ngcontent-ng-c2791073390], .enable-2026q1-formatting-improvements   [_nghost-ng-c2791073390]   .avatar-component[_ngcontent-ng-c2791073390]{-webkit-margin-start:var(--gem-sys-spacing--xs);-moz-margin-start:var(--gem-sys-spacing--xs);margin-inline-start:var(--gem-sys-spacing--xs)}}.bot-name[_ngcontent-ng-c2791073390]{display:-webkit-box;display:-webkit-flex;display:-moz-box;display:-ms-flexbox;display:flex;-webkit-box-pack:start;-webkit-justify-content:start;-moz-box-pack:start;-ms-flex-pack:start;justify-content:start;gap:4px;line-height:32px;-webkit-transition:-webkit-margin-start .25s;transition:-webkit-margin-start .25s;transition:margin-inline-start .25s;transition:margin-inline-start .25s,-webkit-margin-start .25s,-moz-margin-start .25s}.response-container-header-controls[_ngcontent-ng-c2791073390]   .bot-name[_ngcontent-ng-c2791073390]{-webkit-margin-after:13px;margin-block-end:13px}.response-container-content[_ngcontent-ng-c2791073390]   .bot-name[_ngcontent-ng-c2791073390]{margin-block:calc(var(--gem-sys-spacing--xs)*-1) var(--gem-sys-spacing--l)}.is-mobile[_ngcontent-ng-c2791073390]   .response-container-content[_ngcontent-ng-c2791073390]   .bot-name[_ngcontent-ng-c2791073390]{margin-top:0}.bot-name.bot-name-while-loading[_ngcontent-ng-c2791073390]{-webkit-margin-start:32px;-moz-margin-start:32px;margin-inline-start:32px}.bot-name-text[_ngcontent-ng-c2791073390]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bot-name-ugc-label[_ngcontent-ng-c2791073390]{white-space:nowrap;-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0;color:var(--gem-sys-color--outline);overflow:hidden;text-overflow:ellipsis}.bot-name-ugc-label[_ngcontent-ng-c2791073390]:before{content:"•";display:inline-block;-webkit-margin-end:4px;-moz-margin-end:4px;margin-inline-end:4px}[_nghost-ng-c2791073390]     .interactive-span-selected-v2{background-color:var(--bard-color-recitation-background)}[_nghost-ng-c2791073390]     .interactive-span-hovered{background-color:var(--gem-sys-color--surface-container-high);text-decoration:underline;-webkit-text-decoration-color:transparent;-moz-text-decoration-color:transparent;text-decoration-color:transparent}[_nghost-ng-c2791073390]     .contradictory, [_nghost-ng-c2791073390]     .entailed{cursor:pointer;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}[_nghost-ng-c2791073390]     .entailed{background-color:var(--bard-color-fact-check-tooltip-entailed-highlight);text-decoration:underline;-webkit-text-decoration-color:transparent;-moz-text-decoration-color:transparent;text-decoration-color:transparent}[_nghost-ng-c2791073390]     .entailed.interactive-span-hovered, [_nghost-ng-c2791073390]     .entailed.interactive-span-selected-v2, [_nghost-ng-c2791073390]     .entailed:hover{background-color:var(--bard-color-fact-check-tooltip-entailed-selected);text-decoration:underline;-webkit-text-decoration-color:transparent;-moz-text-decoration-color:transparent;text-decoration-color:transparent}[_nghost-ng-c2791073390]     .entailed.interactive-span-hovered.not-hoverable, [_nghost-ng-c2791073390]     .entailed.not-hoverable:hover{background-color:var(--bard-color-fact-check-tooltip-entailed-highlight);text-decoration:none}[_nghost-ng-c2791073390]     .contradictory{background-color:var(--bard-color-fact-check-tooltip-contradictory-highlight);text-decoration:underline;-webkit-text-decoration-color:transparent;-moz-text-decoration-color:transparent;text-decoration-color:transparent}[_nghost-ng-c2791073390]     .contradictory.interactive-span-hovered, [_nghost-ng-c2791073390]     .contradictory.interactive-span-selected-v2, [_nghost-ng-c2791073390]     .contradictory:hover{background-color:var(--bard-color-fact-check-tooltip-contradictory-selected);text-decoration:underline;-webkit-text-decoration-color:transparent;-moz-text-decoration-color:transparent;text-decoration-color:transparent}[_nghost-ng-c2791073390]     .contradictory.interactive-span-hovered.not-hoverable, [_nghost-ng-c2791073390]     .contradictory.not-hoverable:hover{background-color:var(--bard-color-fact-check-tooltip-contradictory-highlight);text-decoration:none}@media screen and (min-width:960px){chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390], chat-window:not(.side-by-side-immersive)   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390], share-viewer[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390], share-viewer   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]{padding-top:0;padding-bottom:20px;padding-inline:0}chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-window:not(.side-by-side-immersive)   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], share-viewer[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], share-viewer   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390]{--response-container-footer-padding-v2:50px}.enable-lr26-response-chrome-updates[_nghost-ng-c2791073390]   chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-window:not(.side-by-side-immersive)   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], .enable-lr26-response-chrome-updates[_nghost-ng-c2791073390]   share-viewer[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], share-viewer   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390]{--response-container-footer-padding-v2:0}chat-app.remy-routechat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-app.remy-routechat-window:not(.side-by-side-immersive)   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-app.remy-route   chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-app.remy-route   chat-window:not(.side-by-side-immersive)   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-window:not(.side-by-side-immersive)   chat-app.remy-route[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-window:not(.side-by-side-immersive)   chat-app.remy-route   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-app.remy-routeshare-viewer[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-app.remy-routeshare-viewer   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-app.remy-route   share-viewer[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], chat-app.remy-route   share-viewer   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], share-viewer   chat-app.remy-route[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390], share-viewer   chat-app.remy-route   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .response-container-footer[_ngcontent-ng-c2791073390]{--response-container-footer-padding-v2:0}chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .tts[_ngcontent-ng-c2791073390], chat-window:not(.side-by-side-immersive)   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .tts[_ngcontent-ng-c2791073390], share-viewer[_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .tts[_ngcontent-ng-c2791073390], share-viewer   [_nghost-ng-c2791073390]   .response-container[_ngcontent-ng-c2791073390]   .tts[_ngcontent-ng-c2791073390]{-webkit-padding-end:8px;-moz-padding-end:8px;padding-inline-end:8px;-webkit-margin-end:-22px;-moz-margin-end:-22px;margin-inline-end:-22px}chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]   .avatar-component[_ngcontent-ng-c2791073390], chat-window:not(.side-by-side-immersive)   [_nghost-ng-c2791073390]   .avatar-component[_ngcontent-ng-c2791073390], share-viewer[_nghost-ng-c2791073390]   .avatar-component[_ngcontent-ng-c2791073390], share-viewer   [_nghost-ng-c2791073390]   .avatar-component[_ngcontent-ng-c2791073390]{-webkit-margin-end:20px;-moz-margin-end:20px;margin-inline-end:20px}}
+@charset "UTF-8";
+body[_ngcontent-ng-c2791073390] {
+    --gds-type-scale-default-wdth: "wdth" 100;
+    --gds-type-scale-default-slnt: "slnt" 0;
+    --gds-type-scale-default-rond: "ROND" 0;
+}
+[embedded-single-line-tool-calls][_nghost-ng-c2791073390] {
+    --bard-avatar-scale: 0.75;
+}
+.bard-avatar[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    min-height: 32px;
+    width: 32px;
+    position: relative;
+    -webkit-margin-start: var(--bard-avatar-margin-inline-start, 0);
+    -moz-margin-start: var(--bard-avatar-margin-inline-start, 0);
+    margin-inline-start: var(--bard-avatar-margin-inline-start, 0);
+}
+.bard-avatar[_ngcontent-ng-c2791073390]
+    .avatar-container[_ngcontent-ng-c2791073390] {
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: column;
+    -moz-box-orient: vertical;
+    -moz-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    -webkit-transform: scale(var(--bard-avatar-scale, 1));
+    transform: scale(var(--bard-avatar-scale, 1));
+}
+.bard-avatar.avatar_primary[_ngcontent-ng-c2791073390]
+    img[_ngcontent-ng-c2791073390] {
+    height: 28px;
+    width: 28px;
+}
+.bard-avatar.avatar_primary_animation[_ngcontent-ng-c2791073390] {
+    height: 30px;
+    width: 30px;
+}
+.bard-avatar.avatar_primary_animation.is-gpi-avatar[_ngcontent-ng-c2791073390] {
+    height: 32px;
+    width: 32px;
+}
+.avatar[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+.avatar_label[_ngcontent-ng-c2791073390] {
+    --gds-type-scale-default-rond: var(
+        --gem-sys-typography-type-scale--label-m-alt-font-rond
+    );
+    font-family:
+        Google Sans Flex,
+        Google Sans,
+        Helvetica Neue,
+        sans-serif;
+    font-size: var(--gem-sys-typography-type-scale--label-m-alt-font-size);
+    font-weight: var(--gem-sys-typography-type-scale--label-m-alt-font-weight);
+    letter-spacing: var(
+        --gem-sys-typography-type-scale--label-m-alt-font-tracking
+    );
+    line-height: var(--gem-sys-typography-type-scale--label-m-alt-line-height);
+    --gds-type-scale-default-wdth: var(
+        --gem-sys-typography-type-scale--label-m-alt-font-width
+    );
+    font-variation-settings:
+        var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
+        var(--gds-type-scale-default-rond);
+    text-align: center;
+    font-size: 9.5px;
+    line-height: 11px;
+    color: var(--gem-sys-color--outline);
+}
+.avatar_primary[_ngcontent-ng-c2791073390] img[_ngcontent-ng-c2791073390],
+.avatar_primary_alt_model[_ngcontent-ng-c2791073390],
+.avatar_primary_model[_ngcontent-ng-c2791073390] {
+    height: 32px;
+    width: 32px;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    pointer-events: none;
+}
+.avatar_primary[_ngcontent-ng-c2791073390]
+    img.is-gpi-avatar[_ngcontent-ng-c2791073390],
+.avatar_primary_alt_model.is-gpi-avatar[_ngcontent-ng-c2791073390],
+.avatar_primary_model.is-gpi-avatar[_ngcontent-ng-c2791073390] {
+    -webkit-box-align: unset;
+    -webkit-align-items: unset;
+    -moz-box-align: unset;
+    -ms-flex-align: unset;
+    align-items: unset;
+}
+.avatar_primary_model.hidden[_ngcontent-ng-c2791073390] {
+    -webkit-animation: _ngcontent-ng-c2791073390_fadein 0.5s;
+    animation: _ngcontent-ng-c2791073390_fadein 0.5s;
+    animation-direction: reverse;
+    -webkit-animation-timing-function: ease-in;
+    animation-timing-function: ease-in;
+    -webkit-animation-fill-mode: forwards;
+    animation-fill-mode: forwards;
+}
+.avatar_primary_alt_model[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    position: absolute;
+    opacity: 0;
+}
+.avatar_primary_alt_model[_ngcontent-ng-c2791073390]
+    img[_ngcontent-ng-c2791073390] {
+    scale: 0.75;
+    -webkit-animation: _ngcontent-ng-c2791073390_shake 0.4s;
+    animation: _ngcontent-ng-c2791073390_shake 0.4s;
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+}
+.avatar_primary_alt_model.visible[_ngcontent-ng-c2791073390] {
+    -webkit-animation: _ngcontent-ng-c2791073390_fadein 0.5s;
+    animation: _ngcontent-ng-c2791073390_fadein 0.5s;
+    -webkit-animation-direction: normal;
+    animation-direction: normal;
+    -webkit-animation-timing-function: ease-in;
+    animation-timing-function: ease-in;
+    -webkit-animation-fill-mode: forwards;
+    animation-fill-mode: forwards;
+}
+.avatar_primary_animation[_ngcontent-ng-c2791073390] {
+    width: 32px;
+    height: 32px;
+}
+.avatar_primary_animation.is-embedded.aurora-enabled[_ngcontent-ng-c2791073390] {
+    -webkit-transform: scale(1.27);
+    transform: scale(1.27);
+}
+.avatar_secondary-wrapper[_ngcontent-ng-c2791073390] {
+    position: relative;
+    width: 32px;
+}
+.avatar_secondary-wrapper.is-gpi-avatar[_ngcontent-ng-c2791073390] {
+    height: 32px;
+    position: absolute;
+}
+.avatar_secondary[_ngcontent-ng-c2791073390] {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    border-radius: 50%;
+    -webkit-margin-start: -4px;
+    -moz-margin-start: -4px;
+    margin-inline-start: -4px;
+    background-color: var(--gem-sys-color--surface);
+}
+.avatar_secondary.is-gpi-avatar[_ngcontent-ng-c2791073390] {
+    -webkit-margin-start: auto;
+    -moz-margin-start: auto;
+    margin-inline-start: auto;
+}
+.avatar_secondary.is-gpi-avatar[_ngcontent-ng-c2791073390]
+    img[_ngcontent-ng-c2791073390] {
+    height: var(--bard-avatar-gpi-img-size, 24px);
+    width: var(--bard-avatar-gpi-img-size, 24px);
+}
+.avatar_secondary[_ngcontent-ng-c2791073390] img[_ngcontent-ng-c2791073390] {
+    height: 24px;
+    width: 24px;
+}
+.avatar_secondary[_ngcontent-ng-c2791073390]
+    mat-icon[_ngcontent-ng-c2791073390] {
+    color: var(--gem-sys-color--on-surface);
+}
+.avatar_spinner_animation[_ngcontent-ng-c2791073390] {
+    position: absolute;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    opacity: 1;
+    visibility: visible;
+    -webkit-transition: opacity 0.1s 0.1s;
+    transition: opacity 0.1s 0.1s;
+    -webkit-transform: scale(var(--bard-avatar-scale, 1));
+    transform: scale(var(--bard-avatar-scale, 1));
+}
+.avatar_stroke[_ngcontent-ng-c2791073390] {
+    fill: none;
+    -webkit-animation-duration: 1.25s;
+    animation-duration: 1.25s;
+    -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+    -webkit-transform-origin: 50% 50%;
+    transform-origin: 50% 50%;
+    stroke-dashoffset: 107;
+    stroke-dasharray: 107;
+    stroke-width: 2;
+}
+.avatar_bottom-circle[_ngcontent-ng-c2791073390],
+.avatar_top-circle[_ngcontent-ng-c2791073390] {
+    width: 36px;
+    height: 36px;
+}
+.avatar_top-circle[_ngcontent-ng-c2791073390] {
+    position: absolute;
+    top: -2px;
+    inset-inline-start: -2px;
+}
+.avatar_top-circle[_ngcontent-ng-c2791073390]
+    linearGradient[_ngcontent-ng-c2791073390] {
+    -webkit-transform: rotate(20deg);
+    transform: rotate(20deg);
+}
+.avatar_bottom-circle[_ngcontent-ng-c2791073390] {
+    position: absolute;
+    top: -2px;
+    inset-inline-start: 26px;
+}
+.avatar_bottom-circle[_ngcontent-ng-c2791073390]
+    linearGradient[_ngcontent-ng-c2791073390] {
+    -webkit-transform: rotate(60deg);
+    transform: rotate(60deg);
+}
+.avatar_top-stroke[_ngcontent-ng-c2791073390] {
+    stroke: url(#gradient-top);
+    -webkit-animation-name: _ngcontent-ng-c2791073390_circleTopStrokeAnimation;
+    animation-name: _ngcontent-ng-c2791073390_circleTopStrokeAnimation;
+}
+.avatar_bottom-stroke[_ngcontent-ng-c2791073390] {
+    stroke: url(#gradient-bottom);
+    -webkit-animation-name: _ngcontent-ng-c2791073390_circleBottomStrokeAnimation;
+    animation-name: _ngcontent-ng-c2791073390_circleBottomStrokeAnimation;
+    -webkit-animation-delay: 0.5s;
+    animation-delay: 0.5s;
+}
+.imported-chat-icon[_ngcontent-ng-c2791073390] {
+    color: var(--gem-sys-color--on-surface-variant);
+}
+@-webkit-keyframes _ngcontent-ng-c2791073390_circleTopStrokeAnimation {
+    0%,
+    40% {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(30deg);
+        transform: rotate(30deg);
+    }
+    70% {
+        stroke-dashoffset: 34;
+        -webkit-transform: rotate(82deg);
+        transform: rotate(82deg);
+    }
+    to {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(328deg);
+        transform: rotate(328deg);
+    }
+}
+@keyframes _ngcontent-ng-c2791073390_circleTopStrokeAnimation {
+    0%,
+    40% {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(30deg);
+        transform: rotate(30deg);
+    }
+    70% {
+        stroke-dashoffset: 34;
+        -webkit-transform: rotate(82deg);
+        transform: rotate(82deg);
+    }
+    to {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(328deg);
+        transform: rotate(328deg);
+    }
+}
+@-webkit-keyframes _ngcontent-ng-c2791073390_circleBottomStrokeAnimation {
+    0%,
+    25% {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(216deg);
+        transform: rotate(216deg);
+        -webkit-animation-timing-function: ease-in;
+        animation-timing-function: ease-in;
+    }
+    55% {
+        stroke-dashoffset: 192;
+        -webkit-transform: rotate(216deg);
+        transform: rotate(216deg);
+    }
+    to {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(-214deg);
+        transform: rotate(-214deg);
+    }
+}
+@keyframes _ngcontent-ng-c2791073390_circleBottomStrokeAnimation {
+    0%,
+    25% {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(216deg);
+        transform: rotate(216deg);
+        -webkit-animation-timing-function: ease-in;
+        animation-timing-function: ease-in;
+    }
+    55% {
+        stroke-dashoffset: 192;
+        -webkit-transform: rotate(216deg);
+        transform: rotate(216deg);
+    }
+    to {
+        stroke-dashoffset: 107;
+        -webkit-transform: rotate(-214deg);
+        transform: rotate(-214deg);
+    }
+}
+@-webkit-keyframes _ngcontent-ng-c2791073390_shake {
+    0% {
+        -webkit-transform: translate(1.5px, 1.5px);
+        transform: translate(1.5px, 1.5px);
+    }
+    20% {
+        -webkit-transform: translate(-1.5px, -1.5px);
+        transform: translate(-1.5px, -1.5px);
+    }
+    40% {
+        -webkit-transform: translate(3px, 1.5px);
+        transform: translate(3px, 1.5px);
+    }
+    60% {
+        -webkit-transform: translate(-1.5px, 1.5px);
+        transform: translate(-1.5px, 1.5px);
+    }
+    80% {
+        -webkit-transform: translate(1.5px, 1.5px);
+        transform: translate(1.5px, 1.5px);
+    }
+    to {
+        -webkit-transform: translate(1.5px, -1.5px);
+        transform: translate(1.5px, -1.5px);
+    }
+}
+@keyframes _ngcontent-ng-c2791073390_shake {
+    0% {
+        -webkit-transform: translate(1.5px, 1.5px);
+        transform: translate(1.5px, 1.5px);
+    }
+    20% {
+        -webkit-transform: translate(-1.5px, -1.5px);
+        transform: translate(-1.5px, -1.5px);
+    }
+    40% {
+        -webkit-transform: translate(3px, 1.5px);
+        transform: translate(3px, 1.5px);
+    }
+    60% {
+        -webkit-transform: translate(-1.5px, 1.5px);
+        transform: translate(-1.5px, 1.5px);
+    }
+    80% {
+        -webkit-transform: translate(1.5px, 1.5px);
+        transform: translate(1.5px, 1.5px);
+    }
+    to {
+        -webkit-transform: translate(1.5px, -1.5px);
+        transform: translate(1.5px, -1.5px);
+    }
+}
+@-webkit-keyframes _ngcontent-ng-c2791073390_fadein {
+    0% {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes _ngcontent-ng-c2791073390_fadein {
+    0% {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.response-container[_ngcontent-ng-c2791073390] {
+    border-radius: 16px;
+    padding: 0;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: column;
+    -moz-box-orient: vertical;
+    -moz-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: var(--gem-sys-spacing--l);
+    min-height: 100%;
+}
+.response-container.no-background[_ngcontent-ng-c2791073390] {
+    background-color: inherit;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .more-button[_ngcontent-ng-c2791073390] {
+    color: var(--gem-sys-color--on-surface-variant);
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0;
+    border-radius: var(--gem-sys-shape--corner-full);
+    float: right;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .more-button[_ngcontent-ng-c2791073390]
+    mat-icon[_ngcontent-ng-c2791073390] {
+    margin: 0;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .response-container-header[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .response-container-header-controls[_ngcontent-ng-c2791073390] {
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    -moz-box-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+    min-width: 100%;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .response-container-header-avatar[_ngcontent-ng-c2791073390] {
+    -webkit-align-self: start;
+    -ms-flex-item-align: start;
+    align-self: start;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    margin-bottom: var(--header-avatar-margin-bottom, 8px);
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .menu-button-wrapper[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: start;
+    -webkit-align-items: flex-start;
+    -moz-box-align: start;
+    -ms-flex-align: start;
+    align-items: flex-start;
+    -webkit-align-self: flex-start;
+    -ms-flex-item-align: start;
+    align-self: flex-start;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .response-container-footer[_ngcontent-ng-c2791073390] {
+    -webkit-margin-start: -12px;
+    -moz-margin-start: -12px;
+    margin-inline-start: -12px;
+    --response-container-footer-padding: 60px;
+    --response-container-footer-padding-v2: 0;
+}
+.response-container.response-container-side-panel[_ngcontent-ng-c2791073390] {
+    padding: 16px;
+}
+.response-container.response-container-side-panel[_ngcontent-ng-c2791073390]
+    .response-container-footer[_ngcontent-ng-c2791073390] {
+    -webkit-margin-start: -16px;
+    -moz-margin-start: -16px;
+    margin-inline-start: -16px;
+    --response-container-footer-padding: 16px;
+}
+.response-container
+    immersive-panel[_nghost-ng-c2791073390]
+    .response-container[_ngcontent-ng-c2791073390],
+immersive-panel
+    [_nghost-ng-c2791073390]
+    .response-container[_ngcontent-ng-c2791073390] {
+    padding-bottom: 0;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .single-draft-response-container[_ngcontent-ng-c2791073390] {
+    --gds-type-scale-default-rond: var(
+        --gem-sys-typography-type-scale--title-s-font-rond
+    );
+    font-family:
+        Google Sans Flex,
+        Google Sans,
+        Helvetica Neue,
+        sans-serif;
+    font-size: var(--gem-sys-typography-type-scale--title-s-font-size);
+    font-weight: var(--gem-sys-typography-type-scale--title-s-font-weight);
+    letter-spacing: var(--gem-sys-typography-type-scale--title-s-font-tracking);
+    line-height: var(--gem-sys-typography-type-scale--title-s-line-height);
+    --gds-type-scale-default-wdth: var(
+        --gem-sys-typography-type-scale--title-s-font-width
+    );
+    font-variation-settings:
+        var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
+        var(--gds-type-scale-default-rond);
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: end;
+    -webkit-justify-content: flex-end;
+    -moz-box-pack: end;
+    -ms-flex-pack: end;
+    justify-content: flex-end;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .single-draft-response-container[_ngcontent-ng-c2791073390]
+    .toggle-code[_ngcontent-ng-c2791073390] {
+    height: 32px;
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .single-draft-response-container[_ngcontent-ng-c2791073390]
+    .action-button[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    width: -webkit-fit-content;
+    width: -moz-fit-content;
+    width: fit-content;
+    color: var(--gem-sys-color--on-surface);
+}
+.response-container[_ngcontent-ng-c2791073390]
+    .single-draft-response-container[_ngcontent-ng-c2791073390]
+    .action-button[_ngcontent-ng-c2791073390]
+    .mat-icon[_ngcontent-ng-c2791073390] {
+    color: var(--gem-sys-color--primary);
+    width: var(--gem-sys-spacing--l);
+    height: var(--gem-sys-spacing--l);
+    font-size: var(--gem-sys-spacing--l);
+    margin: 5px 0 0 5px;
+}
+.response-container[_ngcontent-ng-c2791073390] .tts[_ngcontent-ng-c2791073390] {
+    -webkit-padding-end: 40px;
+    -moz-padding-end: 40px;
+    padding-inline-end: 40px;
+    -webkit-margin-end: -12px;
+    -moz-margin-end: -12px;
+    margin-inline-end: -12px;
+}
+.imported-chat-label[_ngcontent-ng-c2791073390] {
+    color: var(--gem-sys-color--on-surface);
+    block-size: 32px;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: baseline;
+    -webkit-align-items: baseline;
+    -moz-box-align: baseline;
+    -ms-flex-align: baseline;
+    align-items: baseline;
+    -webkit-box-pack: start;
+    -webkit-justify-content: flex-start;
+    -moz-box-pack: start;
+    -ms-flex-pack: start;
+    justify-content: flex-start;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.is-mobile[_ngcontent-ng-c2791073390]
+    .imported-chat-label[_ngcontent-ng-c2791073390] {
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+.response-container-with-gpi[_ngcontent-ng-c2791073390] {
+    min-height: 100%;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+}
+.response-container-with-gpi[_ngcontent-ng-c2791073390]
+    .bot-name[_ngcontent-ng-c2791073390] {
+    width: 100%;
+}
+.response-container-header-status[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: column;
+    -moz-box-orient: vertical;
+    -moz-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    -webkit-box-align: start;
+    -webkit-align-items: flex-start;
+    -moz-box-align: start;
+    -ms-flex-align: start;
+    align-items: flex-start;
+    gap: var(--gem-sys-spacing--xs);
+    -webkit-align-self: flex-start;
+    -ms-flex-item-align: start;
+    align-self: flex-start;
+    min-width: 0;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    -moz-box-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+}
+.response-container-small-bottom[_ngcontent-ng-c2791073390] {
+    border-radius: 16px 16px 4px 4px;
+    margin-bottom: -4px;
+}
+.response-container-content[_ngcontent-ng-c2791073390] {
+    padding-top: var(--gem-sys-spacing--xs);
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    -moz-box-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+    height: auto;
+    min-width: 0;
+    min-height: 100%;
+}
+.enable-thinking-status-component[_nghost-ng-c2791073390]
+    .response-container-content[_ngcontent-ng-c2791073390] {
+    padding-top: 0;
+}
+chat-app.remy-route[_nghost-ng-c2791073390]
+    .response-container-content[_ngcontent-ng-c2791073390],
+chat-app.remy-route
+    [_nghost-ng-c2791073390]
+    .response-container-content[_ngcontent-ng-c2791073390] {
+    padding-top: 0;
+}
+.response-container-content[_ngcontent-ng-c2791073390]:not(
+        .is-embedded
+    ).is-mobile.has-thoughts {
+    position: relative;
+}
+.response-container-content[_ngcontent-ng-c2791073390]:not(
+        .is-embedded
+    ).is-mobile.has-thoughts
+    .menu-button-wrapper[_ngcontent-ng-c2791073390] {
+    position: absolute;
+    right: 0;
+    top: -3px;
+}
+.skeleton-loader-container[_ngcontent-ng-c2791073390] {
+    display: block;
+}
+.skeleton-loader-container.in-progress[_ngcontent-ng-c2791073390] {
+    margin-top: 6px;
+}
+.presented-response-container[_ngcontent-ng-c2791073390] {
+    position: relative;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: row;
+    -moz-box-orient: horizontal;
+    -moz-box-direction: normal;
+    -ms-flex-direction: row;
+    flex-direction: row;
+    min-height: 100%;
+}
+.presented-response-container[_ngcontent-ng-c2791073390]
+    .avatar-gutter[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: column;
+    -moz-box-orient: vertical;
+    -moz-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
+}
+chat-app.remy-route[_nghost-ng-c2791073390]
+    .presented-response-container[_ngcontent-ng-c2791073390]
+    .avatar-gutter[_ngcontent-ng-c2791073390],
+chat-app.remy-route
+    [_nghost-ng-c2791073390]
+    .presented-response-container[_ngcontent-ng-c2791073390]
+    .avatar-gutter[_ngcontent-ng-c2791073390] {
+    display: none;
+}
+.avatar[_ngcontent-ng-c2791073390] {
+    width: 32px;
+    height: 32px;
+    -webkit-margin-end: 24px;
+    -moz-margin-end: 24px;
+    margin-inline-end: 24px;
+    border-radius: 50%;
+    -webkit-box-flex: 0;
+    -webkit-flex-grow: 0;
+    -moz-box-flex: 0;
+    -ms-flex-positive: 0;
+    flex-grow: 0;
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+.avatar-component[_ngcontent-ng-c2791073390] {
+    -webkit-margin-end: var(--avatar-component-margin-inline-end, 12px);
+    -moz-margin-end: var(--avatar-component-margin-inline-end, 12px);
+    margin-inline-end: var(--avatar-component-margin-inline-end, 12px);
+    -webkit-box-flex: 0;
+    -webkit-flex-grow: 0;
+    -moz-box-flex: 0;
+    -ms-flex-positive: 0;
+    flex-grow: 0;
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+.enable-thinking-status-component[_nghost-ng-c2791073390]
+    .avatar-component[_ngcontent-ng-c2791073390] {
+    padding-top: var(--gem-sys-spacing--xs);
+}
+@media screen and (max-width: 959.98px) {
+    .enable-2026q1-formatting-improvements[_nghost-ng-c2791073390]
+        .avatar-component[_ngcontent-ng-c2791073390],
+    .enable-2026q1-formatting-improvements
+        [_nghost-ng-c2791073390]
+        .avatar-component[_ngcontent-ng-c2791073390] {
+        -webkit-margin-start: var(--gem-sys-spacing--xs);
+        -moz-margin-start: var(--gem-sys-spacing--xs);
+        margin-inline-start: var(--gem-sys-spacing--xs);
+    }
+}
+.bot-name[_ngcontent-ng-c2791073390] {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: start;
+    -webkit-justify-content: start;
+    -moz-box-pack: start;
+    -ms-flex-pack: start;
+    justify-content: start;
+    gap: 4px;
+    line-height: 32px;
+    -webkit-transition: -webkit-margin-start 0.25s;
+    transition: -webkit-margin-start 0.25s;
+    transition: margin-inline-start 0.25s;
+    transition:
+        margin-inline-start 0.25s,
+        -webkit-margin-start 0.25s,
+        -moz-margin-start 0.25s;
+}
+.response-container-header-controls[_ngcontent-ng-c2791073390]
+    .bot-name[_ngcontent-ng-c2791073390] {
+    -webkit-margin-after: 13px;
+    margin-block-end: 13px;
+}
+.response-container-content[_ngcontent-ng-c2791073390]
+    .bot-name[_ngcontent-ng-c2791073390] {
+    margin-block: calc(var(--gem-sys-spacing--xs) * -1)
+        var(--gem-sys-spacing--l);
+}
+.is-mobile[_ngcontent-ng-c2791073390]
+    .response-container-content[_ngcontent-ng-c2791073390]
+    .bot-name[_ngcontent-ng-c2791073390] {
+    margin-top: 0;
+}
+.bot-name.bot-name-while-loading[_ngcontent-ng-c2791073390] {
+    -webkit-margin-start: 32px;
+    -moz-margin-start: 32px;
+    margin-inline-start: 32px;
+}
+.bot-name-text[_ngcontent-ng-c2791073390] {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.bot-name-ugc-label[_ngcontent-ng-c2791073390] {
+    white-space: nowrap;
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+    color: var(--gem-sys-color--outline);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.bot-name-ugc-label[_ngcontent-ng-c2791073390]:before {
+    content: "•";
+    display: inline-block;
+    -webkit-margin-end: 4px;
+    -moz-margin-end: 4px;
+    margin-inline-end: 4px;
+}
+[_nghost-ng-c2791073390] .interactive-span-selected-v2 {
+    background-color: var(--bard-color-recitation-background);
+}
+[_nghost-ng-c2791073390] .interactive-span-hovered {
+    background-color: var(--gem-sys-color--surface-container-high);
+    text-decoration: underline;
+    -webkit-text-decoration-color: transparent;
+    -moz-text-decoration-color: transparent;
+    text-decoration-color: transparent;
+}
+[_nghost-ng-c2791073390] .contradictory,
+[_nghost-ng-c2791073390] .entailed {
+    cursor: pointer;
+    border-radius: 4px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+[_nghost-ng-c2791073390] .entailed {
+    background-color: var(--bard-color-fact-check-tooltip-entailed-highlight);
+    text-decoration: underline;
+    -webkit-text-decoration-color: transparent;
+    -moz-text-decoration-color: transparent;
+    text-decoration-color: transparent;
+}
+[_nghost-ng-c2791073390] .entailed.interactive-span-hovered,
+[_nghost-ng-c2791073390] .entailed.interactive-span-selected-v2,
+[_nghost-ng-c2791073390] .entailed:hover {
+    background-color: var(--bard-color-fact-check-tooltip-entailed-selected);
+    text-decoration: underline;
+    -webkit-text-decoration-color: transparent;
+    -moz-text-decoration-color: transparent;
+    text-decoration-color: transparent;
+}
+[_nghost-ng-c2791073390] .entailed.interactive-span-hovered.not-hoverable,
+[_nghost-ng-c2791073390] .entailed.not-hoverable:hover {
+    background-color: var(--bard-color-fact-check-tooltip-entailed-highlight);
+    text-decoration: none;
+}
+[_nghost-ng-c2791073390] .contradictory {
+    background-color: var(
+        --bard-color-fact-check-tooltip-contradictory-highlight
+    );
+    text-decoration: underline;
+    -webkit-text-decoration-color: transparent;
+    -moz-text-decoration-color: transparent;
+    text-decoration-color: transparent;
+}
+[_nghost-ng-c2791073390] .contradictory.interactive-span-hovered,
+[_nghost-ng-c2791073390] .contradictory.interactive-span-selected-v2,
+[_nghost-ng-c2791073390] .contradictory:hover {
+    background-color: var(
+        --bard-color-fact-check-tooltip-contradictory-selected
+    );
+    text-decoration: underline;
+    -webkit-text-decoration-color: transparent;
+    -moz-text-decoration-color: transparent;
+    text-decoration-color: transparent;
+}
+[_nghost-ng-c2791073390] .contradictory.interactive-span-hovered.not-hoverable,
+[_nghost-ng-c2791073390] .contradictory.not-hoverable:hover {
+    background-color: var(
+        --bard-color-fact-check-tooltip-contradictory-highlight
+    );
+    text-decoration: none;
+}
+@media screen and (min-width: 960px) {
+    chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390],
+    chat-window:not(.side-by-side-immersive)
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390],
+    share-viewer[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390],
+    share-viewer
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390] {
+        padding-top: 0;
+        padding-bottom: 20px;
+        padding-inline: 0;
+    }
+    chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-window:not(.side-by-side-immersive)
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    share-viewer[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    share-viewer
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390] {
+        --response-container-footer-padding-v2: 50px;
+    }
+    .enable-lr26-response-chrome-updates[_nghost-ng-c2791073390]
+        chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-window:not(.side-by-side-immersive)
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    .enable-lr26-response-chrome-updates[_nghost-ng-c2791073390]
+        share-viewer[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    share-viewer
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390] {
+        --response-container-footer-padding-v2: 0;
+    }
+    chat-app.remy-routechat-window:not(
+            .side-by-side-immersive
+        )[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-app.remy-routechat-window:not(.side-by-side-immersive)
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-app.remy-route
+        chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-app.remy-route
+        chat-window:not(.side-by-side-immersive)
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-window:not(.side-by-side-immersive)
+        chat-app.remy-route[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-window:not(.side-by-side-immersive)
+        chat-app.remy-route
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-app.remy-routeshare-viewer[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-app.remy-routeshare-viewer
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-app.remy-route
+        share-viewer[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    chat-app.remy-route
+        share-viewer
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    share-viewer
+        chat-app.remy-route[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390],
+    share-viewer
+        chat-app.remy-route
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .response-container-footer[_ngcontent-ng-c2791073390] {
+        --response-container-footer-padding-v2: 0;
+    }
+    chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .tts[_ngcontent-ng-c2791073390],
+    chat-window:not(.side-by-side-immersive)
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .tts[_ngcontent-ng-c2791073390],
+    share-viewer[_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .tts[_ngcontent-ng-c2791073390],
+    share-viewer
+        [_nghost-ng-c2791073390]
+        .response-container[_ngcontent-ng-c2791073390]
+        .tts[_ngcontent-ng-c2791073390] {
+        -webkit-padding-end: 8px;
+        -moz-padding-end: 8px;
+        padding-inline-end: 8px;
+        -webkit-margin-end: -22px;
+        -moz-margin-end: -22px;
+        margin-inline-end: -22px;
+    }
+    chat-window:not(.side-by-side-immersive)[_nghost-ng-c2791073390]
+        .avatar-component[_ngcontent-ng-c2791073390],
+    chat-window:not(.side-by-side-immersive)
+        [_nghost-ng-c2791073390]
+        .avatar-component[_ngcontent-ng-c2791073390],
+    share-viewer[_nghost-ng-c2791073390]
+        .avatar-component[_ngcontent-ng-c2791073390],
+    share-viewer
+        [_nghost-ng-c2791073390]
+        .avatar-component[_ngcontent-ng-c2791073390] {
+        -webkit-margin-end: 20px;
+        -moz-margin-end: 20px;
+        margin-inline-end: 20px;
+    }
+}
+
