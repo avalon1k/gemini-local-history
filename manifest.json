@@ -7,7 +7,7 @@
         {
             "matches": ["https://gemini.google.com/*"],
             "js": ["dist/content.js"],
-            "css": ["src/styles/inject.css"]
+            "css": ["src/styles/inject.css", "src/styles/gemini-dump.css"]
         }
     ],
     "permissions": ["storage"]
