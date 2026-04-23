@@ -8,12 +8,11 @@ conversations-list.glh-conversations-host {
     display: grid;
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr);
-    padding-inline: 12px;
     padding-left: 15px;
     padding-bottom: 8px;
 }
 
-/* Item | this is probably not needed */
+/* applies to everything injected. this is probably not needed */
 .local-history-node {
     box-sizing: border-box;
 }
@@ -33,19 +32,14 @@ conversations-list.glh-conversations-host {
 
 /* "Local History" h1 wrapper */
 .local-history-node.title-container {
-    display: block;
-    margin: 8px 0 0 0;
-    padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
-        var(--gem-sys-spacing--s) var(--gem-sys-spacing--m);
-    margin: 0;
-    line-height: var(--gem-sys-spacing--xxl);
 }
 
 /* "Local History" title (h1) */
 .local-history-node .title.gds-label-l {
-    display: block;
     margin: 0;
-    padding: 8px 8px 8px 8px;
+    display: block;
+    padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
+        var(--gem-sys-spacing--s) var(--gem-sys-spacing--m);
     color: var(--gem-sys-color--on-surface, #e3e3e3);
     font-family:
         "Google Sans Flex", "Google Sans", "Helvetica Neue", sans-serif;
@@ -69,10 +63,10 @@ conversations-list.glh-conversations-host {
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 49px;
+    height: 40px;
     margin: 0;
-    padding: 0 12px 0 8px;
-    border-radius: 18px;
+    padding: 0 0px 0 12px;
+    border-radius: 30px;
     box-sizing: border-box;
     text-decoration: none;
     cursor: pointer;
