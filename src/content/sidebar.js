@@ -196,6 +196,8 @@ async function handleSidebarClick(e) {
     if (clickedUrl === realUrl && !isArchiveShowing) return;
     if (clickedUrl === currentBrowserUrl && isArchiveShowing) return;
 
+    updateSidebarSelection(item);
+    // Logic for LIVE vs ARCHIVE
     if (clickedUrl === realUrl) {
         isArchiveShowing = false;
 
@@ -211,5 +213,23 @@ async function handleSidebarClick(e) {
                 detail: { mode: "ARCHIVE", url: clickedUrl },
             }),
         );
+    }
+}
+/**
+ * Updates the visual selection state for sidebar items.
+ * @param {HTMLElement} targetItem - The element to highlight.
+ */
+function updateSidebarSelection(targetItem) {
+    // Remove highlight from whichever item currently has it
+    const currentlySelected = document.querySelector(
+        ".local-history-node.selected",
+    );
+    if (currentlySelected) {
+        currentlySelected.classList.remove("selected");
+    }
+
+    // Add highlight to the new item if one was provided
+    if (targetItem) {
+        targetItem.classList.add("selected");
     }
 }

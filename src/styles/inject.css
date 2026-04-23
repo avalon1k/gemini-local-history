@@ -2,10 +2,7 @@
    Local History only
    ========================= */
 
-.local-history-node {
-    box-sizing: border-box;
-}
-
+/* the Big Container that holds all items, h1, and item/h1 wrappers */
 conversations-list.glh-conversations-host {
     margin-top: 12px;
     display: grid;
@@ -16,20 +13,35 @@ conversations-list.glh-conversations-host {
     padding-bottom: 8px;
 }
 
+/* Item | this is probably not needed */
+.local-history-node {
+    box-sizing: border-box;
+}
+
+/* big container that holds all Items. Does not hold the title. Direct child to */
 .local-history-node.conversations-container {
+    display: block;
     position: relative;
     min-width: 0;
     padding: 0;
+    margin: 0;
 }
 
-/* Header wrapper */
+/* Item & h1 wrapper */
+.local-history-node .conversation-container {
+}
+
+/* "Local History" h1 wrapper */
 .local-history-node.title-container {
     display: block;
-    /* margin: 8px 0 0 0; */
-    padding: 0;
+    margin: 8px 0 0 0;
+    padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
+        var(--gem-sys-spacing--s) var(--gem-sys-spacing--m);
+    margin: 0;
+    line-height: var(--gem-sys-spacing--xxl);
 }
 
-/* Local History title */
+/* "Local History" title (h1) */
 .local-history-node .title.gds-label-l {
     display: block;
     margin: 0;
@@ -39,7 +51,7 @@ conversations-list.glh-conversations-host {
         "Google Sans Flex", "Google Sans", "Helvetica Neue", sans-serif;
     font-size: 0.9rem;
     font-weight: 500;
-    line-height: 24px;
+    line-height: var(--gem-sys-spacing--xxl), 24px;
     letter-spacing: 0;
     font-variation-settings:
         "wdth" 95,
@@ -47,27 +59,17 @@ conversations-list.glh-conversations-host {
     text-transform: none;
 }
 
-/* Row wrapper */
+/* Item */
 .local-history-node.conversation-items-container {
-    display: block;
-    position: relative;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-}
+    position: relative; /* Essential for absolute children */
+    overflow: hidden; /* Keeps the effect inside the button corners */
+    user-select: none;
+    overflow: hidden; /* Critical for the ::after shadow to respect border-radius */
 
-/* Slight gap between header and first row */
-.local-history-node.title-container
-    + .local-history-node.conversation-items-container {
-    /* margin-top: 4px; */
-}
-
-/* Clickable row */
-.local-history-node .conversation {
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 36px;
+    height: 49px;
     margin: 0;
     padding: 0 12px 0 8px;
     border-radius: 18px;
@@ -79,15 +81,21 @@ conversations-list.glh-conversations-host {
     transition: background-color 120ms ease;
 }
 
-/* Hover */
-.local-history-node .conversation:hover {
+/* Item Hover */
+.local-history-node.conversation-items-container:hover {
     background-color: color(
         from var(--sidenav-button-default-text-color, #c4c7c5) srgb r g b / 0.08
     );
 }
 
-/* Active */
-.local-history-node.local-active-border .conversation {
+/* Item selected */
+.local-history-node.conversation-items-container.selected {
+    background-color: #1f3760;
+    color: var(--sidenav-button-selected-text-color, #d3e3fd);
+}
+
+/* Item Active */
+.local-history-node.local-active-border.conversation-items-container {
     /* background-color: var(--sidenav-button-selected-background-color, #1f3760); */
     color: var(--sidenav-button-selected-text-color, #d3e3fd);
     border-left: 4px solid #00ff7f;
@@ -96,8 +104,8 @@ conversations-list.glh-conversations-host {
     padding-left: 4px;
 }
 
-/* Title text */
-.local-history-node .conversation-title.gds-label-l,
+/* Item Title text */
+.local-history-node.conversation-title.gds-label-l,
 .local-history-title-node {
     display: flex;
     align-items: center;
@@ -119,7 +127,13 @@ conversations-list.glh-conversations-host {
     text-align: left;
 }
 
-/* Optional trailing spacer */
+a.conversation[role="button"] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* (Unused) this will be the delete button eventually (checkbox most likely) */
 .local-history-node .glh-trailing-spacer {
     flex: 0 0 24px;
     width: 24px;
