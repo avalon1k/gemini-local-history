@@ -199,7 +199,6 @@ async function handleSidebarClick(e) {
     if (clickedUrl === realUrl) {
         isArchiveShowing = false;
 
-        // history.replaceState(null, "", realUrl); // THIS DOES NOT WORK. I cannot support this on an SPA.
         window.dispatchEvent(
             new CustomEvent("gemini-history-swap", {
                 detail: { mode: "LIVE" },
@@ -207,7 +206,6 @@ async function handleSidebarClick(e) {
         );
     } else {
         isArchiveShowing = true;
-        // history.replaceState(null, "", clickedUrl); // DOES NOT WORK
         window.dispatchEvent(
             new CustomEvent("gemini-history-swap", {
                 detail: { mode: "ARCHIVE", url: clickedUrl },

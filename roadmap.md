@@ -18,6 +18,7 @@
 - need to separate chats from different users And, Need DB refactor:
     `chats: (userId, url)`,
     `entries: (userId, chatUrl, timestamp)`
+- archive chat name does not update top chat bar (my stylus css hides it)
 
 ---
 
