@@ -25,7 +25,7 @@ export function initRenderer() {
 
 /**
  * @typedef {Object} HistorySwapDetail
- * @property {"LIVE"|"ARCHIVE"} mode
+ * @property {"LIVE"|"ARCHIVE"|"RESET_TO_LIVE"} mode
  * @property {string} url
  */
 
@@ -96,6 +96,8 @@ function performStageSetup(chatHistoryHost, liveScroller) {
                 archiveScroller,
                 inputArea,
             );
+        } else if (mode === "RESET_TO_LIVE") {
+            switchToLive(liveView, archiveView, archiveScroller, inputArea);
         } else {
             switchToLive(liveView, archiveView, archiveScroller, inputArea);
         }

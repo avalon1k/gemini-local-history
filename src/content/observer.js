@@ -21,6 +21,7 @@ export function initObserver() {
                 mutation.addedNodes.forEach((node) => {
                     if (!(node instanceof Element)) return;
                     checkForResponseCompletion(node);
+                    checkForNewChat(node, liveView);
                 });
             }
         });
@@ -56,4 +57,41 @@ async function checkForResponseCompletion(node) {
     processedTurns.add(turnContainer);
 
     await scrapeAndSave(turnContainer);
+}
+
+/**
+ * Detects Gemini returning to fresh-chat state while an archive is open.
+ *
+ * @param {Element} liveView
+ */
+function checkForNewChat(liveView) {
+    const archiveView = document.querySelector("#archiveView");
+    if (!(archiveView instanceof HTMLElement)) return;
+    if (archiveView.style.display !== "block") return;
+
+    if (!hasFreshChatMarker(liveView)) return;
+
+    const hasLiveTurns = Boolean(
+        liveView.querySelector(".conversation-container"),
+    );
+
+    if (hasLiveTurns) return;
+
+    window.dispatchEvent(
+        new CustomEvent("gemini-history-swap", {
+            detail: { mode: "RESET_TO_LIVE", reason: "new-chat" },
+        }),
+    );
+}
+
+/**
+ * @param {Element} liveView
+ * @returns {boolean}
+ */
+function hasFreshChatMarker(liveView) {
+    return Boolean(
+        liveView.querySelector(
+            ".zero-state-container, .human-review-disclosure-container",
+        ),
+    );
 }
