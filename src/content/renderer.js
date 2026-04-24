@@ -26,11 +26,16 @@ export function initRenderer() {
 /**
  * Creates:
  *
- * <div id="liveView">...</div>
+ * <div id="liveView">
+ *   <div id="chat-history">
+ *     <infinite-scroller data-test-id="chat-history-container">...</infinite-scroller>
+ *   <div class="autosuggest-scrim"></div>
+ *   </div>
+ * </div>
  *
  * <div id="archiveView" style="display:none">
  *   <div id="archiveChatHistory"> // cloned from #chat-history
- *     <infinite-scroller id="archiveScroller"></infinite-scroller>
+ *     <infinite-scroller id="archiveScroller">...</infinite-scroller> // cloned from <infinite-scroller>
  *   </div>
  * </div>
  */

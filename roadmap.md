@@ -1,34 +1,29 @@
-# Current State
-- **Polished UI** is the next goal.
-- The core MVP **works** for normal usage, though edge cases haven’t been fully tested.
-- Known bugs exist, but the main functionality is solid.
+# Priority 1: Correctness / State Bugs
 
----
+- [ ] Fix inability to return to #liveView on 1-turn cases
+- [ ] Test browser refresh and “New Chat” scenarios
+- [ ] Add reliable return-to-#liveView feature
+- [ ] Separate chats by user / refactor DB:
+      chats:   (userId, url)
+      entries: (userId, chatUrl, timestamp)
 
-# Remaining Issues / First‑Priority Features *(unordered)*
+# Priority 2: Archive Fidelity
 
-- UI right‑padding issue  
-- Avatar not rendering  
-- Clean up sidebar CSS (remove hard‑coded values or add mobile‑specific rules)  
-- Test all URL handling / browser back‑forward edge cases  
-- Test browser refresh and “New Chat” scenarios (prevent stale state, URL mismatches)  
-- Add a delete button for archived chats (with selection checkboxes for bulk delete)  
-- Verify sidebar with activity **ON** (ensure “Local History” appears **below** the “Chats” heading)  
-- Test long and formatted chats in `#archiveView` (spacing, alignment, code blocks, math symbols, etc)  
-- need to separate chats from different users And, Need DB refactor:
-    `chats: (userId, url)`,
-    `entries: (userId, chatUrl, timestamp)`
-- archive chat name does not update top chat bar (my stylus css hides it)
+- [ ] Fix #archiveView right-padding mismatch
+- [ ] Fix codeblock, table, code font-size, and model-response UI issues
+- [ ] Restore action buttons in #archiveView where safe/useful
+- [ ] Archive chat name should update top chat bar
 
----
+# Priority 3: Sidebar Product Features
 
-# Potential Future Features *(unordered)*
+- [ ] Add delete button for archived chats
+- [ ] Add selection checkboxes for bulk delete
+- [ ] Clean up sidebar CSS / mobile rules
+- [ ] Verify behavior with Gemini Activity ON
 
-- **Search bar** in the sidebar (below header, above chat items) that queries plaintext in the DB and displays matching chats.  
-- **Vertical timeline** on the right side of `#liveView` and `#archiveView` to jump to each `<user-query>` element.  
-- **Folder organization** for archived chats.  
-- **Bulk‑delete** via mouse‑down selection rather than clicking each checkbox.  
-- Custom **copy‑text** buttons in `#archiveView` for easier copying.  
+# Future
 
----
-
+- [ ] Search bar over plaintext DB content
+- [ ] Vertical timeline jumping to each <user-query>
+- [ ] Folder organization
+- [ ] Drag/mouse-down bulk selection

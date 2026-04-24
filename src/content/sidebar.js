@@ -1,7 +1,8 @@
 import { getRecentChatList } from "../db.js";
 
-// The "North Star": Captured once on page load to identify the live session.
-let realUrl = "";
+// start at #liveView URL
+let previousClickedUrl = window.location.href;
+
 let isArchiveShowing = false;
 const bc = new BroadcastChannel("gemini_local_history");
 
@@ -190,30 +191,20 @@ async function handleSidebarClick(e) {
 
     e.preventDefault();
     const clickedUrl = item.getAttribute("data-local-url");
-    const currentBrowserUrl = window.location.href;
-
-    // Guard: Prevent re-rendering what is already active
-    if (clickedUrl === realUrl && !isArchiveShowing) return;
-    if (clickedUrl === currentBrowserUrl && isArchiveShowing) return;
 
     updateSidebarSelection(item);
-    // Logic for LIVE vs ARCHIVE
-    if (clickedUrl === realUrl) {
-        isArchiveShowing = false;
 
-        window.dispatchEvent(
-            new CustomEvent("gemini-history-swap", {
-                detail: { mode: "LIVE" },
-            }),
-        );
-    } else {
-        isArchiveShowing = true;
-        window.dispatchEvent(
-            new CustomEvent("gemini-history-swap", {
-                detail: { mode: "ARCHIVE", url: clickedUrl },
-            }),
-        );
-    }
+    // Guard: Prevent re-rendering what is already active
+    if (clickedUrl == previousClickedUrl) return;
+
+    const eventType = clickedUrl === window.location.href ? "LIVE" : "ARCHIVE";
+    window.dispatchEvent(
+        new CustomEvent("gemini-history-swap", {
+            detail: { mode: eventType },
+        }),
+    );
+
+    previousClickedUrl = clickedUrl;
 }
 /**
  * Updates the visual selection state for sidebar items.
