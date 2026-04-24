@@ -1,6 +1,6 @@
 # Priority 1: Correctness / State Bugs
 
-- [ ] Fix inability to return to #liveView on 1-turn cases
+- [x] Fix inability to return to #liveView on 1-turn cases
 - [ ] Test browser refresh and “New Chat” scenarios
 - [ ] Add reliable return-to-#liveView feature
 - [ ] Separate chats by user / refactor DB:

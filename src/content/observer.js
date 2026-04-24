@@ -21,7 +21,7 @@ export function initObserver() {
                 mutation.addedNodes.forEach((node) => {
                     if (!(node instanceof Element)) return;
                     checkForResponseCompletion(node);
-                    checkForNewChat(node, liveView);
+                    checkForNewChat(liveView);
                 });
             }
         });
