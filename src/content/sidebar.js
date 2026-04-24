@@ -3,7 +3,6 @@ import { getRecentChatList } from "../db.js";
 // start at #liveView URL
 let previousClickedUrl = window.location.href;
 
-let isArchiveShowing = false;
 const bc = new BroadcastChannel("gemini_local_history");
 
 const HEADER_TEMPLATE = `
@@ -192,15 +191,15 @@ async function handleSidebarClick(e) {
     e.preventDefault();
     const clickedUrl = item.getAttribute("data-local-url");
 
-    updateSidebarSelection(item);
-
     // Guard: Prevent re-rendering what is already active
-    if (clickedUrl == previousClickedUrl) return;
+    if (clickedUrl === previousClickedUrl) return;
+
+    updateSidebarSelection(item);
 
     const eventType = clickedUrl === window.location.href ? "LIVE" : "ARCHIVE";
     window.dispatchEvent(
         new CustomEvent("gemini-history-swap", {
-            detail: { mode: eventType },
+            detail: { mode: eventType, url },
         }),
     );
 
