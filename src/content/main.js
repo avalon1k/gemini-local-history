@@ -9,7 +9,7 @@ console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!");
 
 async function bootstrap() {
     try {
-        installUrlEventBridge();
+        installUrlEventBridge(); // doesn't require DOM to be ready.
         await initDB();
         initRenderer();
         initSidebar();

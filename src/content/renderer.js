@@ -1,7 +1,22 @@
 import { getChatEntries, getStyleBundle } from "../db.js";
 
 /**
+ * @typedef {Object} HistorySwapDetail
+ * @property {"LIVE"|"ARCHIVE"|"RESET_TO_LIVE"} mode
+ * @property {string} url
+ */
+
+/**
+ * @typedef {Object} RendererRefs
+ * @property {HTMLElement} liveView
+ * @property {HTMLElement} archiveView
+ * @property {HTMLElement} archiveScroller
+ * @property {Element | null} inputArea
+ */
+
+/**
  * Initializes the renderer by waiting for Gemini's stable chat area.
+ * @returns {void}
  */
 export function initRenderer() {
     const setupInterval = setInterval(() => {
@@ -22,12 +37,6 @@ export function initRenderer() {
         performStageSetup(chatHistoryHost, scroller);
     }, 100);
 }
-
-/**
- * @typedef {Object} HistorySwapDetail
- * @property {"LIVE"|"ARCHIVE"|"RESET_TO_LIVE"} mode
- * @property {string} url
- */
 
 /**
  *  Creates:
@@ -84,43 +93,48 @@ function performStageSetup(chatHistoryHost, liveScroller) {
 
     const inputArea = document.querySelector(".input-area-container");
 
-    window.addEventListener("gemini-history-swap", async (e) => {
-        const event = /** @type {CustomEvent<HistorySwapDetail>} */ (e);
-        const { mode, url } = event.detail;
+    const refs = {
+        liveView,
+        archiveView,
+        archiveScroller,
+        inputArea,
+    };
 
-        if (mode === "ARCHIVE") {
-            await switchToArchive(
-                url,
-                liveView,
-                archiveView,
-                archiveScroller,
-                inputArea,
-            );
-        } else if (mode === "RESET_TO_LIVE") {
-            switchToLive(liveView, archiveView, archiveScroller, inputArea);
-        } else {
-            switchToLive(liveView, archiveView, archiveScroller, inputArea);
-        }
+    window.addEventListener("gemini-history-swap", (e) => {
+        handleHistorySwap(e, refs);
     });
 
     console.log("Gemini Local History: Renderer initialized.");
 }
 
 /**
- * Switches to archive mode by rendering saved turn containers.
- * @param {string} url
- * @param {HTMLElement} liveView
- * @param {HTMLElement} archiveView
- * @param {HTMLElement} archiveScroller
- * @param {Element|null} inputArea
+ * handles "gemini-history-swap" events by dispatching the correct calls depending on the e.detail.mode
+ * @param {Event} e
+ * @param {RendererRefs} refs
  */
-async function switchToArchive(
-    url,
-    liveView,
-    archiveView,
-    archiveScroller,
-    inputArea,
-) {
+async function handleHistorySwap(e, refs) {
+    const event = /** @type {CustomEvent<HistorySwapDetail>} */ (e);
+    const { mode, url } = event.detail;
+
+    if (mode === "ARCHIVE") {
+        await switchToArchive(refs, url);
+        return;
+    }
+
+    if (mode === "LIVE" || mode === "RESET_TO_LIVE") {
+        switchToLive(refs);
+    }
+}
+
+/**
+ * Switches to archive mode by rendering saved turn containers.
+ *
+ * @param {RendererRefs} refs
+ * @param {string} url
+ */
+async function switchToArchive(refs, url) {
+    const { liveView, archiveView, archiveScroller, inputArea } = refs;
+
     const [entries, styleBundle] = await Promise.all([
         getChatEntries(url),
         getStyleBundle(url),
@@ -145,12 +159,11 @@ async function switchToArchive(
 
 /**
  * Switches back to the live Gemini view.
- * @param {HTMLElement} liveView
- * @param {HTMLElement} archiveView
- * @param {HTMLElement} archiveScroller
- * @param {Element|null} inputArea
+ * @param {RendererRefs} refs
  */
-function switchToLive(liveView, archiveView, archiveScroller, inputArea) {
+function switchToLive(refs) {
+    const { liveView, archiveView, archiveScroller, inputArea } = refs;
+
     archiveView.style.display = "none";
     liveView.style.display = "contents";
     archiveScroller.innerHTML = "";
