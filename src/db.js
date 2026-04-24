@@ -1,16 +1,19 @@
+/* db.js */
 import Dexie from "dexie";
 
 const db = new Dexie("GeminiLocalHistory");
 
 /**
  * SCHEMA DEFINITION
- * chats: Primary key is the URL. Indexed by timestamp for sidebar sorting.
+ * chats: Primary key is the URL. Indexed by timestamp and fingerprint.
  * entries: Auto-incrementing ID. Indexed by chatUrl (Foreign Key) and timestamp.
+ * styleBundles: Primary key is fingerprint.
  */
 db.version(1).stores({
     // LAW: 1st is Primary, others are Indexes
-    chats: "url, timestamp",
+    chats: "url, timestamp, fingerprint",
     entries: "++id, chatUrl, timestamp",
+    styleBundles: "fingerprint",
 });
 
 /**
@@ -24,25 +27,25 @@ export async function initDB() {
 
 /**
  * HELPER: Save a new Turn
- * Updates the chat metadata (title/timestamp) and adds a new entry record.
+ * Updates the chat metadata (title/timestamp/fingerprint) and adds a new entry record.
  * @param {string} url - current window.location.href
  * @param {string} title - First 15-30 chars of the prompt
  * @param {Object} data - { prompt, response, outerHtml, plaintext }
+ * @param {string|null} fingerprint
  */
-export async function saveChatTurn(url, title, data) {
+export async function saveChatTurn(url, title, data, fingerprint = null) {
     const now = Date.now();
 
     return await db.transaction("rw", [db.chats, db.entries], async () => {
-        // 1. Update or Create the Chat Metadata
-        // Using put() performs an "upsert" based on the primary key (url)
         const existingChat = await db.chats.get(url);
+
         await db.chats.put({
             url,
             title: existingChat?.title || title,
             timestamp: now,
+            fingerprint: existingChat?.fingerprint || fingerprint || null,
         });
 
-        // 2. Add the individual message turn
         await db.entries.add({
             /* ++id is automatically added by dexie. */
             chatUrl: url, // index
@@ -55,6 +58,38 @@ export async function saveChatTurn(url, title, data) {
             plaintext: data.plaintext || "",
         });
     });
+}
+
+/**
+ * HELPER: Save Style Bundle if Missing
+ */
+export async function saveStyleBundle(fingerprint, cssText) {
+    const existing = await db.styleBundles.get(fingerprint);
+    if (existing) return existing;
+
+    const record = { fingerprint, cssText };
+    await db.styleBundles.put(record);
+    return record;
+}
+
+/**
+ * HELPER: Get Fingerprint by URL
+ * Keeps fingerprint access abstracted behind the DB layer.
+ */
+async function getChatFingerprint(url) {
+    const chat = await db.chats.get(url);
+    return chat?.fingerprint || null;
+}
+
+/**
+ * HELPER: Get Style Bundle by Fingerprint
+ */
+export async function getStyleBundle(url) {
+    const fingerprint = await getChatFingerprint(url);
+    if (!fingerprint) return null;
+    const record = await db.styleBundles.get(fingerprint);
+    if (!record) return null;
+    return record;
 }
 
 /**

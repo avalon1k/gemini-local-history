@@ -1,4 +1,5 @@
-import { saveChatTurn } from "../db.js";
+/* observer.js */
+import { saveChatTurn, saveStyleBundle } from "../db.js";
 
 // Track processed turn containers so the same completed turn is not saved twice.
 const processedTurns = new WeakSet();
@@ -32,6 +33,7 @@ export function initObserver() {
         console.log("Gemini Local History: Observer initialized.");
     }, 100);
 }
+
 /**
  * Detects whether a newly added node indicates a completed model response.
  * We use thumb-up-button as the completion signal, then resolve the enclosing
@@ -57,6 +59,131 @@ async function checkForResponseCompletion(node) {
 }
 
 /**
+ * TODO:
+ * Compute a stable fingerprint string for the current Gemini DOM/CSS version.
+ *
+ * @param {Element} turnContainer
+ * @returns {string}
+ */
+function computeFingerprint(turnContainer) {
+    return "";
+}
+
+/**
+ * Extracts the relevant CSS rules for the current turn subtree.
+ *
+ * @param {Element} turnContainer
+ * @returns {{ fingerprint: string, cssText: string }}
+ */
+function extractStyleBundle(turnContainer) {
+    const fingerprint = computeFingerprint(turnContainer);
+    const cssBuffer = [];
+
+    const subtreeRoot = turnContainer;
+    const readableSheets = Array.from(document.styleSheets);
+
+    function processRule(rule) {
+        if (rule.type === CSSRule.STYLE_RULE) {
+            const selector = rule.selectorText;
+            if (!selector) return;
+
+            try {
+                if (
+                    subtreeRoot.querySelector(selector) ||
+                    subtreeRoot.matches(selector)
+                ) {
+                    cssBuffer.push(rule.cssText);
+                }
+            } catch {
+                // Ignore selectors querySelector/matches cannot evaluate.
+            }
+
+            return;
+        }
+
+        if (rule.cssRules && rule.cssRules.length) {
+            const nestedBuffer = [];
+
+            for (const childRule of Array.from(rule.cssRules)) {
+                const before = cssBuffer.length;
+                processNestedRule(childRule, nestedBuffer);
+                const after = nestedBuffer.length;
+                if (after > before || nestedBuffer.length) {
+                    // no-op; handled below
+                }
+            }
+
+            if (!nestedBuffer.length) return;
+
+            if (rule.conditionText) {
+                cssBuffer.push(
+                    `@media ${rule.conditionText} {\n${nestedBuffer.join("\n")}\n}`,
+                );
+            } else {
+                cssBuffer.push(rule.cssText);
+            }
+        }
+    }
+
+    function processNestedRule(rule, buffer) {
+        if (rule.type === CSSRule.STYLE_RULE) {
+            const selector = rule.selectorText;
+            if (!selector) return;
+
+            try {
+                if (
+                    subtreeRoot.querySelector(selector) ||
+                    subtreeRoot.matches(selector)
+                ) {
+                    buffer.push(rule.cssText);
+                }
+            } catch {
+                // Ignore selectors querySelector/matches cannot evaluate.
+            }
+
+            return;
+        }
+
+        if (rule.cssRules && rule.cssRules.length) {
+            const nestedBuffer = [];
+
+            for (const childRule of Array.from(rule.cssRules)) {
+                processNestedRule(childRule, nestedBuffer);
+            }
+
+            if (!nestedBuffer.length) return;
+
+            if (rule.conditionText) {
+                buffer.push(
+                    `@media ${rule.conditionText} {\n${nestedBuffer.join("\n")}\n}`,
+                );
+            } else {
+                buffer.push(rule.cssText);
+            }
+        }
+    }
+
+    for (const sheet of readableSheets) {
+        let rules;
+
+        try {
+            rules = Array.from(sheet.cssRules || []);
+        } catch {
+            continue;
+        }
+
+        for (const rule of rules) {
+            processRule(rule);
+        }
+    }
+
+    return {
+        fingerprint,
+        cssText: cssBuffer.join("\n"),
+    };
+}
+
+/**
  * Extracts a completed turn from the conversation container and saves it.
  *
  * @param {Element} turnContainer
@@ -70,7 +197,6 @@ async function scrapeAndSave(turnContainer) {
         return;
     }
 
-    // ---- Extract prompt text (unchanged) ----
     const queryLines = userQueryNode.querySelectorAll(".query-text-line");
     let promptText = Array.from(queryLines)
         .map((line) => line.innerText.trim())
@@ -89,10 +215,8 @@ async function scrapeAndSave(turnContainer) {
     const title =
         promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
 
-    // ---- CLONE FULL TURN ----
     const clonedTurn = turnContainer.cloneNode(true);
 
-    // ---- HIDE USER QUERY ACTIONS ----
     clonedTurn
         .querySelectorAll("user-query .action-button-container")
         .forEach((el) => {
@@ -100,7 +224,6 @@ async function scrapeAndSave(turnContainer) {
             el.style.pointerEvents = "none";
         });
 
-    // ---- HIDE MODEL RESPONSE ACTIONS ----
     clonedTurn.querySelectorAll("message-actions").forEach((el) => {
         el.style.visibility = "hidden";
         el.style.pointerEvents = "none";
@@ -111,6 +234,8 @@ async function scrapeAndSave(turnContainer) {
         el.style.pointerEvents = "none";
     });
 
+    const { fingerprint, cssText } = extractStyleBundle(turnContainer);
+
     const turnData = {
         prompt: promptText,
         response: modelResponseNode.innerText.trim(),
@@ -119,7 +244,11 @@ async function scrapeAndSave(turnContainer) {
     };
 
     try {
-        await saveChatTurn(window.location.href, title, turnData);
+        if (fingerprint && cssText) {
+            await saveStyleBundle(fingerprint, cssText);
+        }
+
+        await saveChatTurn(window.location.href, title, turnData, fingerprint);
 
         window.dispatchEvent(
             new CustomEvent("gemini-history-real-url-updated", {
