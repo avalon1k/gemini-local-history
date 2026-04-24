@@ -7,27 +7,7 @@
         {
             "matches": ["https://gemini.google.com/*"],
             "js": ["dist/content.js"],
-            "css": [
-                "src/styles/61.css",
-                "src/styles/62.css",
-                "src/styles/63.css",
-                "src/styles/64.css",
-                "src/styles/65.css",
-                "src/styles/66.css",
-                "src/styles/67.css",
-                "src/styles/68.css",
-                "src/styles/69.css",
-                "src/styles/70.css",
-                "src/styles/71.css",
-                "src/styles/72.css",
-                "src/styles/73.css",
-                "src/styles/74.css",
-                "src/styles/75.css",
-                "src/styles/76.css",
-                "src/styles/77.css",
-                "src/styles/78.css",
-                "src/styles/inject.css"
-            ]
+            "css": ["src/styles/inject.css"]
         }
     ],
     "permissions": ["storage"]

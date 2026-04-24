@@ -137,11 +137,11 @@ function switchToLive(liveView, archiveView, archiveScroller, inputArea) {
 }
 
 function injectArchiveStyles(cssText) {
-    let style = document.querySelector("#ARCHIVE_STYLE_ID");
+    let style = document.querySelector("#archiveStyle");
 
     if (!style) {
         style = document.createElement("style");
-        style.id = "ARCHIVE_STYLE_ID";
+        style.id = "archiveStyle";
         document.head.appendChild(style);
     }
 
@@ -149,6 +149,6 @@ function injectArchiveStyles(cssText) {
 }
 
 function removeArchiveStyles() {
-    const style = document.querySelector("#gemini-history-archive-styles");
+    const style = document.querySelector("#archiveStyle");
     if (style) style.textContent = "";
 }

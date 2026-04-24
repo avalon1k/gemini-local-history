@@ -63,24 +63,22 @@ export async function scrapeAndSave(turnContainer) {
  */
 function cleanClonedTurn(clonedTurn) {
     // Hide user query actions
-    clonedTurn
-        .querySelectorAll("user-query .action-button-container")
-        .forEach((el) => {
-            el.style.visibility = "hidden";
-            el.style.pointerEvents = "none";
-        });
-
+    // clonedTurn
+    // .querySelectorAll("user-query .action-button-container")
+    // .forEach((el) => {
+    // el.style.visibility = "hidden";
+    // el.style.pointerEvents = "none";
+    // });
     // Hide model response actions
-    clonedTurn.querySelectorAll("message-actions").forEach((el) => {
-        el.style.visibility = "hidden";
-        el.style.pointerEvents = "none";
-    });
-
+    // clonedTurn.querySelectorAll("message-actions").forEach((el) => {
+    // el.style.visibility = "hidden";
+    // el.style.pointerEvents = "none";
+    // });
     // Hide response headers
-    clonedTurn.querySelectorAll(".response-container-header").forEach((el) => {
-        el.style.visibility = "hidden";
-        el.style.pointerEvents = "none";
-    });
+    // clonedTurn.querySelectorAll(".response-container-header").forEach((el) => {
+    // el.style.visibility = "hidden";
+    // el.style.pointerEvents = "none";
+    // });
 }
 
 /**
