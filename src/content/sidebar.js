@@ -31,6 +31,12 @@ const CONVERSATION_CONTAINER = `
 <div role="region" class="conversations-container" id="conversations-list-0"></div>`;
 
 /**
+ * @typedef {Object} ChatListRecord
+ * @property {string} title
+ * @property {string} url
+ */
+
+/**
  * Initializes the Sidebar Observer and state
  */
 export function initSidebar() {
@@ -63,7 +69,7 @@ export function initSidebar() {
             for (const mutation of mutations) {
                 if (mutation.attributeName === "class") {
                     if (!isSidebarOpen(scroller)) {
-                        clearLocalNodes(scroller);
+                        clearLocalNodes();
                     } else {
                         renderLocalHistory(scroller);
                     }
@@ -85,12 +91,15 @@ export function initSidebar() {
         console.log("Gemini Local History: Sidebar initialized.");
     }, 100);
 }
+
 /**
  * Renders the Local History section
+ * @param {Element} scroller
  */
 async function renderLocalHistory(scroller) {
-    clearLocalNodes(scroller);
+    clearLocalNodes();
 
+    /** @type {ChatListRecord[]} */
     const records = await getRecentChatList(25);
 
     if (records.length === 0) return;
@@ -100,11 +109,11 @@ async function renderLocalHistory(scroller) {
     // 1. Create Header
     const headerNode = createTemplateNode(HEADER_TEMPLATE);
 
-    headerNode?.classList.add("local-history-node");
-    if (headerNode) fragment.appendChild(headerNode);
+    headerNode.classList.add("local-history-node");
+    fragment.appendChild(headerNode);
 
     const convContainer = createTemplateNode(CONVERSATION_CONTAINER);
-    convContainer?.classList.add("local-history-node");
+    convContainer.classList.add("local-history-node");
 
     // 2. Create Items
     records.forEach((record) => {
@@ -116,16 +125,16 @@ async function renderLocalHistory(scroller) {
 
         if (itemTitleNode) itemTitleNode.textContent = record.title;
 
-        itemNode?.classList.add("local-history-node");
+        itemNode.classList.add("local-history-node");
         itemTitleNode?.classList.add("local-history-title-node");
-        itemNode?.setAttribute("data-local-url", record.url);
+        itemNode.setAttribute("data-local-url", record.url);
 
         // Apply Electric Green if this item matches the live session truth
         if (record.url === window.location.href) {
-            itemNode?.classList.add("local-active-border");
+            itemNode.classList.add("local-active-border");
         }
 
-        if (convContainer && itemNode) convContainer?.appendChild(itemNode);
+        convContainer.appendChild(itemNode);
     });
 
     fragment.appendChild(convContainer);
@@ -148,21 +157,30 @@ async function renderLocalHistory(scroller) {
         nagBox.insertAdjacentElement("beforebegin", chatHistoryListNode);
         nagBox.remove();
     }
+
     if (convList) {
         convList.classList.add("glh-conversations-host");
         // Scenario A: Activity ON
         convList.appendChild(fragment);
     }
 }
-/* Helper
- *
- * Wraps a template with a div
- * returns the template as an element
- * */
+
+/**
+ * Wraps a template with a div.
+ * Returns the template as an element.
+ * @param {string} template
+ * @returns {Element}
+ */
 function createTemplateNode(template) {
     const wrapper = document.createElement("div");
     wrapper.innerHTML = template;
-    return wrapper.firstElementChild;
+
+    const node = wrapper.firstElementChild;
+    if (!node) {
+        throw new Error("createTemplateNode: template produced no element");
+    }
+
+    return node;
 }
 
 /**
@@ -172,22 +190,28 @@ function clearLocalNodes() {
     document.querySelectorAll(".local-history-node").forEach((n) => n.remove());
 }
 
-/*
- * Helper
- * */
+/**
+ * @param {Element} scroller
+ * @returns {boolean}
+ */
 function isSidebarOpen(scroller) {
     return !scroller.classList.contains("disable-scroll");
 }
 
 /**
  * Click Handler with Logic Guards
+ * @param {MouseEvent} e
  */
 async function handleSidebarClick(e) {
+    if (!(e.target instanceof Element)) return;
+
     const item = e.target.closest("[data-local-url]");
-    if (!item) return;
+    if (!(item instanceof HTMLElement)) return;
 
     e.preventDefault();
+
     const clickedUrl = item.getAttribute("data-local-url");
+    if (!clickedUrl) return;
 
     // Guard: Prevent re-rendering what is already active
     if (clickedUrl === previousClickedUrl) return;
@@ -203,6 +227,7 @@ async function handleSidebarClick(e) {
 
     previousClickedUrl = clickedUrl;
 }
+
 /**
  * Updates the visual selection state for sidebar items.
  * @param {HTMLElement} targetItem - The element to highlight.
@@ -217,7 +242,5 @@ function updateSidebarSelection(targetItem) {
     }
 
     // Add highlight to the new item if one was provided
-    if (targetItem) {
-        targetItem.classList.add("selected");
-    }
+    targetItem.classList.add("selected");
 }
