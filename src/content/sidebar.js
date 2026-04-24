@@ -199,7 +199,7 @@ async function handleSidebarClick(e) {
     const eventType = clickedUrl === window.location.href ? "LIVE" : "ARCHIVE";
     window.dispatchEvent(
         new CustomEvent("gemini-history-swap", {
-            detail: { mode: eventType, url },
+            detail: { mode: eventType, url: clickedUrl },
         }),
     );
 
