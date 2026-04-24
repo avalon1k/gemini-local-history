@@ -47,9 +47,7 @@ export function initSidebar() {
 
         clearInterval(setupInterval);
 
-        window.addEventListener("gemini-history-real-url-updated", (e) => {
-            realUrl = e.detail.url;
-
+        window.addEventListener("gemini-history-real-url-updated", () => {
             if (isSidebarOpen(scroller)) {
                 renderLocalHistory(scroller);
             }
@@ -102,11 +100,11 @@ async function renderLocalHistory(scroller) {
     // 1. Create Header
     const headerNode = createTemplateNode(HEADER_TEMPLATE);
 
-    headerNode.classList.add("local-history-node");
-    fragment.appendChild(headerNode);
+    headerNode?.classList.add("local-history-node");
+    if (headerNode) fragment.appendChild(headerNode);
 
     const convContainer = createTemplateNode(CONVERSATION_CONTAINER);
-    convContainer.classList.add("local-history-node");
+    convContainer?.classList.add("local-history-node");
 
     // 2. Create Items
     records.forEach((record) => {
@@ -116,18 +114,18 @@ async function renderLocalHistory(scroller) {
             ".conversation-title.gds-label-l",
         );
 
-        itemTitleNode.innerText = record.title;
+        if (itemTitleNode) itemTitleNode.textContent = record.title;
 
-        itemNode.classList.add("local-history-node");
-        itemTitleNode.classList.add("local-history-title-node");
-        itemNode.setAttribute("data-local-url", record.url);
+        itemNode?.classList.add("local-history-node");
+        itemTitleNode?.classList.add("local-history-title-node");
+        itemNode?.setAttribute("data-local-url", record.url);
 
         // Apply Electric Green if this item matches the live session truth
-        if (record.url === realUrl) {
-            itemNode.classList.add("local-active-border");
+        if (record.url === window.location.href) {
+            itemNode?.classList.add("local-active-border");
         }
 
-        convContainer.appendChild(itemNode);
+        if (convContainer && itemNode) convContainer?.appendChild(itemNode);
     });
 
     fragment.appendChild(convContainer);
