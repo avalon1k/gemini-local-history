@@ -1,9 +1,7 @@
-import { getChatEntries } from "../db.js";
+import { getChatEntries, getStyleBundle } from "../db.js";
 
 /**
  * Initializes the renderer by waiting for Gemini's stable chat area.
- * We wrap the live chat host and its autosuggest sibling together inside #liveView,
- * then create a sibling #archiveView for read-only local history rendering.
  */
 export function initRenderer() {
     const setupInterval = setInterval(() => {
@@ -21,23 +19,22 @@ export function initRenderer() {
         if (!scroller) return;
 
         clearInterval(setupInterval);
-        performStageSetup(chatHistoryHost);
+        performStageSetup(chatHistoryHost, scroller);
     }, 100);
 }
 
 /**
  * Creates:
  *
- * <div id="liveView">
- *   <div id="chat-history">...</div>
- *   <div class="autosuggest-scrim"></div>
+ * <div id="liveView">...</div>
+ *
+ * <div id="archiveView" style="display:none">
+ *   <div id="archiveChatHistory"> // cloned from #chat-history
+ *     <infinite-scroller id="archiveScroller"></infinite-scroller>
+ *   </div>
  * </div>
- *
- * <div id="archiveView" style="display:none"></div>
- *
- * We move both #chat-history and its autosuggest sibling into #liveView.
  */
-function performStageSetup(chatHistoryHost) {
+function performStageSetup(chatHistoryHost, liveScroller) {
     const parent = chatHistoryHost.parentElement;
     if (!parent) return;
 
@@ -57,6 +54,16 @@ function performStageSetup(chatHistoryHost) {
     archiveView.id = "archiveView";
     archiveView.style.display = "none";
 
+    const archiveChatHistory = chatHistoryHost.cloneNode(false);
+    archiveChatHistory.id = "archiveChatHistory";
+
+    const archiveScroller = liveScroller.cloneNode(false);
+    archiveScroller.id = "archiveScroller";
+    archiveScroller.removeAttribute("data-test-id");
+
+    archiveChatHistory.appendChild(archiveScroller);
+    archiveView.appendChild(archiveChatHistory);
+
     liveView.insertAdjacentElement("afterend", archiveView);
 
     const inputArea = document.querySelector(".input-area-container");
@@ -65,9 +72,15 @@ function performStageSetup(chatHistoryHost) {
         const { mode, url } = e.detail;
 
         if (mode === "ARCHIVE") {
-            await switchToArchive(url, liveView, archiveView, inputArea);
+            await switchToArchive(
+                url,
+                liveView,
+                archiveView,
+                archiveScroller,
+                inputArea,
+            );
         } else {
-            switchToLive(liveView, archiveView, inputArea);
+            switchToLive(liveView, archiveView, archiveScroller, inputArea);
         }
     });
 
@@ -75,12 +88,23 @@ function performStageSetup(chatHistoryHost) {
 }
 
 /**
- * Switches to archive mode by rendering saved turn containers into #archiveView.
+ * Switches to archive mode by rendering saved turn containers.
  */
-async function switchToArchive(url, liveView, archiveView, inputArea) {
-    const entries = await getChatEntries(url);
+async function switchToArchive(
+    url,
+    liveView,
+    archiveView,
+    archiveScroller,
+    inputArea,
+) {
+    const [entries, styleBundle] = await Promise.all([
+        getChatEntries(url),
+        getStyleBundle(url),
+    ]);
 
-    archiveView.innerHTML = entries.map((e) => e.outerHtml).join("");
+    injectArchiveStyles(styleBundle?.cssText || "");
+
+    archiveScroller.innerHTML = entries.map((e) => e.outerHtml).join("");
 
     liveView.style.display = "none";
     archiveView.style.display = "block";
@@ -88,7 +112,6 @@ async function switchToArchive(url, liveView, archiveView, inputArea) {
     if (inputArea) {
         const inputParent = inputArea.closest("input-container");
         if (inputParent) {
-            /* it doesn't apply without !important for some reason */
             inputParent.style.setProperty("display", "none", "important");
         }
     }
@@ -99,15 +122,33 @@ async function switchToArchive(url, liveView, archiveView, inputArea) {
 /**
  * Switches back to the live Gemini view.
  */
-function switchToLive(liveView, archiveView, inputArea) {
+function switchToLive(liveView, archiveView, archiveScroller, inputArea) {
     archiveView.style.display = "none";
     liveView.style.display = "contents";
-    archiveView.innerHTML = "";
+    archiveScroller.innerHTML = "";
+    removeArchiveStyles();
 
     if (inputArea) {
         const inputParent = inputArea.closest("input-container");
-        /* It needs !important for some reason. */
-        if (inputParent)
+        if (inputParent) {
             inputParent.style.setProperty("display", "", "important");
+        }
     }
+}
+
+function injectArchiveStyles(cssText) {
+    let style = document.querySelector("#ARCHIVE_STYLE_ID");
+
+    if (!style) {
+        style = document.createElement("style");
+        style.id = "ARCHIVE_STYLE_ID";
+        document.head.appendChild(style);
+    }
+
+    style.textContent = cssText;
+}
+
+function removeArchiveStyles() {
+    const style = document.querySelector("#gemini-history-archive-styles");
+    if (style) style.textContent = "";
 }

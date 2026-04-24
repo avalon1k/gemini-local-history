@@ -87,9 +87,8 @@ async function getChatFingerprint(url) {
 export async function getStyleBundle(url) {
     const fingerprint = await getChatFingerprint(url);
     if (!fingerprint) return null;
-    const record = await db.styleBundles.get(fingerprint);
-    if (!record) return null;
-    return record;
+
+    return await db.styleBundles.get(fingerprint);
 }
 
 /**
@@ -106,6 +105,13 @@ export async function getRecentChatList(limit = 25) {
  */
 export async function getChatEntries(url) {
     return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
+}
+
+/**
+ * HELPER: Get Chat Metadata by URL
+ */
+export async function getChat(url) {
+    return await db.chats.get(url);
 }
 
 /**
