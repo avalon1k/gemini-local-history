@@ -1,7 +1,51 @@
 /* db.js */
 import Dexie from "dexie";
 
-const db = new Dexie("GeminiLocalHistory");
+/**
+ * @typedef {Object} ChatRecord
+ * @property {string} url
+ * @property {string} title
+ * @property {number} timestamp
+ * @property {string|null} fingerprint
+ */
+
+/**
+ * @typedef {Object} ChatEntry
+ * @property {number=} id
+ * @property {string} chatUrl
+ * @property {number} timestamp
+ * @property {string} prompt
+ * @property {string} response
+ * @property {string} outerHtml
+ * @property {string} plaintext
+ */
+
+/**
+ * @typedef {Object} StyleBundle
+ * @property {string} fingerprint
+ * @property {string} cssText
+ */
+
+/**
+ * @typedef {Object} TurnData
+ * @property {string} prompt
+ * @property {string} response
+ * @property {string} outerHtml
+ * @property {string=} plaintext
+ */
+
+/**
+ * @typedef {Dexie & {
+ *   chats: Dexie.Table<ChatRecord, string>,
+ *   entries: Dexie.Table<ChatEntry, number>,
+ *   styleBundles: Dexie.Table<StyleBundle, string>
+ * }} GeminiLocalHistoryDB
+ */
+
+/** @type {GeminiLocalHistoryDB} */
+const db = /** @type {GeminiLocalHistoryDB} */ (
+    new Dexie("GeminiLocalHistory")
+);
 
 /**
  * SCHEMA DEFINITION
@@ -30,7 +74,7 @@ export async function initDB() {
  * Updates the chat metadata (title/timestamp/fingerprint) and adds a new entry record.
  * @param {string} url - current window.location.href
  * @param {string} title - First 15-30 chars of the prompt
- * @param {Object} data - { prompt, response, outerHtml, plaintext }
+ * @param {TurnData} data - { prompt, response, outerHtml, plaintext }
  * @param {string|null} fingerprint
  */
 export async function saveChatTurn(url, title, data, fingerprint = null) {
@@ -62,6 +106,9 @@ export async function saveChatTurn(url, title, data, fingerprint = null) {
 
 /**
  * HELPER: Save Style Bundle if Missing
+ * @param {string} fingerprint
+ * @param {string} cssText
+ * @returns {Promise<StyleBundle>}
  */
 export async function saveStyleBundle(fingerprint, cssText) {
     const existing = await db.styleBundles.get(fingerprint);
@@ -75,6 +122,8 @@ export async function saveStyleBundle(fingerprint, cssText) {
 /**
  * HELPER: Get Fingerprint by URL
  * Keeps fingerprint access abstracted behind the DB layer.
+ * @param {string} url
+ * @returns {Promise<string|null>}
  */
 async function getChatFingerprint(url) {
     const chat = await db.chats.get(url);
@@ -83,6 +132,8 @@ async function getChatFingerprint(url) {
 
 /**
  * HELPER: Get Style Bundle by Fingerprint
+ * @param {string} url
+ * @returns {Promise<StyleBundle|undefined|null>}
  */
 export async function getStyleBundle(url) {
     const fingerprint = await getChatFingerprint(url);
@@ -94,6 +145,8 @@ export async function getStyleBundle(url) {
 /**
  * HELPER: Get Sidebar Records
  * Fetches only the metadata for the sidebar list.
+ * @param {number} limit
+ * @returns {Promise<ChatRecord[]>}
  */
 export async function getRecentChatList(limit = 25) {
     return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
@@ -102,6 +155,8 @@ export async function getRecentChatList(limit = 25) {
 /**
  * HELPER: Get Full Conversation
  * Fetches all entries linked to a specific URL for the Archive View.
+ * @param {string} url
+ * @returns {Promise<ChatEntry[]>}
  */
 export async function getChatEntries(url) {
     return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
@@ -109,6 +164,8 @@ export async function getChatEntries(url) {
 
 /**
  * HELPER: Get Chat Metadata by URL
+ * @param {string} url
+ * @returns {Promise<ChatRecord|undefined>}
  */
 export async function getChat(url) {
     return await db.chats.get(url);
@@ -116,6 +173,7 @@ export async function getChat(url) {
 
 /**
  * HELPER: Delete Entire Chat
+ * @param {string} url
  */
 export async function deleteFullChat(url) {
     return await db.transaction("rw", [db.chats, db.entries], async () => {
