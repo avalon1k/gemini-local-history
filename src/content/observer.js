@@ -19,7 +19,7 @@ export function initObserver() {
                 if (!mutation.addedNodes.length) continue;
 
                 mutation.addedNodes.forEach((node) => {
-                    if (node.nodeType !== Node.ELEMENT_NODE) return;
+                    if (!(node instanceof Element)) return;
                     checkForResponseCompletion(node);
                 });
             }

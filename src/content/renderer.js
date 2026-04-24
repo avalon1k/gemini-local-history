@@ -24,12 +24,18 @@ export function initRenderer() {
 }
 
 /**
- * Creates:
+ * @typedef {Object} HistorySwapDetail
+ * @property {"LIVE"|"ARCHIVE"} mode
+ * @property {string} url
+ */
+
+/**
+ *  Creates:
  *
  * <div id="liveView">
  *   <div id="chat-history">
  *     <infinite-scroller data-test-id="chat-history-container">...</infinite-scroller>
- *   <div class="autosuggest-scrim"></div>
+ *  <div class="autosuggest-scrim"></div>
  *   </div>
  * </div>
  *
@@ -38,6 +44,9 @@ export function initRenderer() {
  *     <infinite-scroller id="archiveScroller">...</infinite-scroller> // cloned from <infinite-scroller>
  *   </div>
  * </div>
+ *
+ * @param {Element} chatHistoryHost
+ * @param {Element} liveScroller
  */
 function performStageSetup(chatHistoryHost, liveScroller) {
     const parent = chatHistoryHost.parentElement;
@@ -60,9 +69,11 @@ function performStageSetup(chatHistoryHost, liveScroller) {
     archiveView.style.display = "none";
 
     const archiveChatHistory = chatHistoryHost.cloneNode(false);
+    if (!(archiveChatHistory instanceof HTMLElement)) return;
     archiveChatHistory.id = "archiveChatHistory";
 
     const archiveScroller = liveScroller.cloneNode(false);
+    if (!(archiveScroller instanceof HTMLElement)) return;
     archiveScroller.id = "archiveScroller";
     archiveScroller.removeAttribute("data-test-id");
 
@@ -74,7 +85,8 @@ function performStageSetup(chatHistoryHost, liveScroller) {
     const inputArea = document.querySelector(".input-area-container");
 
     window.addEventListener("gemini-history-swap", async (e) => {
-        const { mode, url } = e.detail;
+        const event = /** @type {CustomEvent<HistorySwapDetail>} */ (e);
+        const { mode, url } = event.detail;
 
         if (mode === "ARCHIVE") {
             await switchToArchive(
@@ -94,6 +106,11 @@ function performStageSetup(chatHistoryHost, liveScroller) {
 
 /**
  * Switches to archive mode by rendering saved turn containers.
+ * @param {string} url
+ * @param {HTMLElement} liveView
+ * @param {HTMLElement} archiveView
+ * @param {HTMLElement} archiveScroller
+ * @param {Element|null} inputArea
  */
 async function switchToArchive(
     url,
@@ -116,7 +133,7 @@ async function switchToArchive(
 
     if (inputArea) {
         const inputParent = inputArea.closest("input-container");
-        if (inputParent) {
+        if (inputParent instanceof HTMLElement) {
             inputParent.style.setProperty("display", "none", "important");
         }
     }
@@ -126,6 +143,10 @@ async function switchToArchive(
 
 /**
  * Switches back to the live Gemini view.
+ * @param {HTMLElement} liveView
+ * @param {HTMLElement} archiveView
+ * @param {HTMLElement} archiveScroller
+ * @param {Element|null} inputArea
  */
 function switchToLive(liveView, archiveView, archiveScroller, inputArea) {
     archiveView.style.display = "none";
@@ -135,12 +156,15 @@ function switchToLive(liveView, archiveView, archiveScroller, inputArea) {
 
     if (inputArea) {
         const inputParent = inputArea.closest("input-container");
-        if (inputParent) {
+        if (inputParent instanceof HTMLElement) {
             inputParent.style.setProperty("display", "", "important");
         }
     }
 }
 
+/**
+ * @param {string} cssText
+ */
 function injectArchiveStyles(cssText) {
     let style = document.querySelector("#archiveStyle");
 

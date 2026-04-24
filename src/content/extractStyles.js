@@ -7,8 +7,8 @@
  * @returns {{ cssText: string }}
  */
 export function extractStyles(root) {
+    /** @type {string[]} */
     const cssParts = [];
-
     // walk all styleSheets
     for (const sheet of Array.from(document.styleSheets)) {
         let rules;
@@ -66,10 +66,10 @@ function extractRule(rule, root) {
  * Returns true if the rule can contain nested rules.
  *
  * @param {CSSRule} rule
- * @returns {boolean}
+ * @returns {rule is CSSGroupingRule}
  */
 function isGroupingRule(rule) {
-    return Boolean(rule.cssRules);
+    return "cssRules" in rule;
 }
 
 /**
@@ -97,6 +97,10 @@ function selectorMatchesRoot(selector, root) {
     });
 }
 
+/**
+ * @param {string} selector
+ * @returns {string}
+ */
 function stripPseudoElements(selector) {
     return selector
         .replace(/::[a-zA-Z-]+(\([^)]*\))?/g, "")
@@ -106,22 +110,17 @@ function stripPseudoElements(selector) {
         )
         .trim(); // Just to be safe!
 }
+
 /**
  * Rebuilds nested at-rules while preserving the condition/header.
  *
- * Handles:
- * - @media
- * - @supports
- * - @container
- * - other CSSGroupingRule-like rules
- *
- * @param {CSSRule} rule
+ * @param {CSSGroupingRule} rule
  * @param {string} nestedCss
  * @returns {string}
  */
 function rebuildGroupingRule(rule, nestedCss) {
-    if (rule.conditionText) {
-        const name = getAtRuleName(rule); // name has the '@' already
+    if ("conditionText" in rule && typeof rule.conditionText === "string") {
+        const name = getAtRuleName(rule);
         return `${name} ${rule.conditionText} {\n${nestedCss}\n}`;
     }
 

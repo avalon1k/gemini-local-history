@@ -200,7 +200,7 @@ function isSidebarOpen(scroller) {
 
 /**
  * Click Handler with Logic Guards
- * @param {MouseEvent} e
+ * @param {Event} e
  */
 async function handleSidebarClick(e) {
     if (!(e.target instanceof Element)) return;

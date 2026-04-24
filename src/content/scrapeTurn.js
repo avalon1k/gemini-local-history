@@ -17,7 +17,9 @@ export async function scrapeAndSave(turnContainer) {
 
     // ---- CLONE FULL TURN ----
     const clonedTurn = turnContainer.cloneNode(true);
-    cleanClonedTurn(clonedTurn);
+    if (!(clonedTurn instanceof Element)) return;
+
+    // cleanClonedTurn(clonedTurn);
 
     try {
         const { title, turnData } = buildTurnData(
@@ -61,25 +63,25 @@ export async function scrapeAndSave(turnContainer) {
  *
  * @param {Element} clonedTurn
  */
-function cleanClonedTurn(clonedTurn) {
-    // Hide user query actions
-    // clonedTurn
-    // .querySelectorAll("user-query .action-button-container")
-    // .forEach((el) => {
-    // el.style.visibility = "hidden";
-    // el.style.pointerEvents = "none";
-    // });
-    // Hide model response actions
-    // clonedTurn.querySelectorAll("message-actions").forEach((el) => {
-    // el.style.visibility = "hidden";
-    // el.style.pointerEvents = "none";
-    // });
-    // Hide response headers
-    // clonedTurn.querySelectorAll(".response-container-header").forEach((el) => {
-    // el.style.visibility = "hidden";
-    // el.style.pointerEvents = "none";
-    // });
-}
+// function cleanClonedTurn(clonedTurn) {
+// Hide user query actions
+// clonedTurn
+// .querySelectorAll("user-query .action-button-container")
+// .forEach((el) => {
+// el.style.visibility = "hidden";
+// el.style.pointerEvents = "none";
+// });
+// Hide model response actions
+// clonedTurn.querySelectorAll("message-actions").forEach((el) => {
+// el.style.visibility = "hidden";
+// el.style.pointerEvents = "none";
+// });
+// Hide response headers
+// clonedTurn.querySelectorAll(".response-container-header").forEach((el) => {
+// el.style.visibility = "hidden";
+// el.style.pointerEvents = "none";
+// });
+// }
 
 /**
  * Builds normalized turn data from the live user/model nodes
@@ -99,11 +101,16 @@ function buildTurnData(userQueryNode, modelResponseNode, clonedTurn) {
     const queryLines = userQueryNode.querySelectorAll(".query-text-line");
 
     let promptText = Array.from(queryLines)
-        .map((line) => line.innerText.trim())
+        .map((line) =>
+            line instanceof HTMLElement ? line.innerText.trim() : "",
+        )
         .join("\n")
         .trim();
 
-    const responseText = modelResponseNode.innerText.trim();
+    const responseText =
+        modelResponseNode instanceof HTMLElement
+            ? modelResponseNode.innerText.trim()
+            : modelResponseNode.textContent?.trim() || "";
 
     const title =
         promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
@@ -133,7 +140,14 @@ async function computeFingerprint(turnContainer) {
             ),
         )
             .map((el) => {
-                const url = el.src || el.href || "";
+                let url = "";
+
+                if (el instanceof HTMLScriptElement) {
+                    url = el.src;
+                } else if (el instanceof HTMLLinkElement) {
+                    url = el.href;
+                }
+
                 // Strip query params and get the filename
                 return url.split("/").pop()?.split("?")[0] || "";
             })
@@ -151,6 +165,8 @@ async function computeFingerprint(turnContainer) {
     // gets 20 unique angular component IDs
     while (walker.nextNode() && ngAttributes.size < 20) {
         const el = walker.currentNode;
+        if (!(el instanceof Element)) continue;
+
         for (const attr of el.attributes) {
             if (
                 attr.name.startsWith("_ngcontent") ||
