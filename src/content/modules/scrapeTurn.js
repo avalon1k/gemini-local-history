@@ -15,19 +15,20 @@ import * as RelativeFind from "content/dom/relativeFinder.js";
  * @returns {void}
  */
 export function initScrapeTurn() {
-    Events.listen(Events.Type.DOM_TURN_COMPLETED, (event) => {
-        const { turnContainer } = /** @type {TurnCompletedEvent} */ (
-            /** @type {any} */ (event).detail
-        );
-        if (turnContainer instanceof HTMLElement) {
-            scrapeAndSave(turnContainer);
-        } else {
-            console.warn(
-                "Gemini Local History: initScraper() > DOM_TURN_COMPLETED listener() > turnContainer is not an HTMLElement",
-            );
-            console.log(turnContainer);
-        }
-    });
+    Events.listen(
+        Events.Type.DOM_TURN_COMPLETED,
+        (/** @type {CustomEvent} */ { detail }) => {
+            const turnContainer = detail;
+            if (turnContainer instanceof HTMLElement) {
+                scrapeAndSave(turnContainer);
+            } else {
+                console.warn(
+                    "Gemini Local History: initScraper() > DOM_TURN_COMPLETED listener() > turnContainer is not an HTMLElement",
+                );
+                console.log(turnContainer);
+            }
+        },
+    );
     console.log("Gemini Local History: initScraper() initialized");
 }
 

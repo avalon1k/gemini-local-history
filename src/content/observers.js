@@ -67,6 +67,7 @@ export async function initObservers() {
         Events.Type.DOM_TURN_COMPLETED_SIGNAL,
         (/** @type {CustomEvent} */ { detail }) => {
             const turnContainer = detail;
+            console.log(`turnContainer: ${turnContainer}`);
             if (!(turnContainer instanceof HTMLElement)) return;
 
             const msg =
