@@ -16,4 +16,10 @@ export default defineConfig({
             },
         },
     },
+    resolve: {
+        alias: {
+            // Use the function you imported directly
+            content: resolve(__dirname, "./src/content"),
+        },
+    },
 });

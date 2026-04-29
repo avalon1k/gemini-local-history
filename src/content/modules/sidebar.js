@@ -1,0 +1,252 @@
+/* sidebar.js */
+import * as Db from "content/db.js";
+import * as Events from "content/core/customEvents.js";
+import * as Templates from "content/core/templates.js";
+import * as RelativeFind from "content/dom/relativeFinder.js";
+import * as Utils from "content/core/utils.js";
+import * as Selectors from "content/core/selectors.js";
+
+// start at #liveView URL
+let previousClickedUrl = window.location.href;
+
+const bc = new BroadcastChannel(Events.Type.BROADCAST);
+
+/**
+ * @typedef {Object} ChatListRecord
+ * @property {string} title
+ * @property {string} url
+ */
+
+/**
+ * Bootstraps the sidebar extension logic
+ * @param {HTMLElement} infiniteScroller
+ * @returns {void}
+ */
+export function initSidebar(infiniteScroller) {
+    if (!(infiniteScroller instanceof HTMLElement)) {
+        console.error(
+            "Gemini Local History: Sidebar initialization failed - scroller is not an HTMLElement.",
+        );
+        return;
+    }
+
+    // Initial check: if sidebar is already open
+    if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+        refreshLocalHistorySidebar(infiniteScroller);
+    }
+
+    /* ------- Sidebar Event Listeners ------- */
+    Events.listen(Events.Type.APP_URL_UPDATE, () => {
+        refreshLocalHistorySidebar(infiniteScroller);
+    });
+    Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
+        refreshLocalHistorySidebar(infiniteScroller);
+    });
+    Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
+        removeSidebarElements(); // dupe guard (may be optional)
+    });
+    Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
+        previousClickedUrl = window.location.href; // new chat
+        setSidebarItemAsSelected(null); // this is safe.
+    });
+
+    // Sync from other tabs
+    bc.onmessage = (msg) => {
+        if (msg.data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
+            if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+                refreshLocalHistorySidebar(infiniteScroller);
+            }
+        }
+    };
+    // Sidebar item clicks
+    infiniteScroller.addEventListener("click", handleSidebarClick);
+
+    console.log("Gemini Local History: Sidebar logic initialized.");
+}
+
+/**
+ * The primary render engine for the local history section.
+ * Using a "Label and Purge" strategy: everything we create gets the .glh-sidebar class.
+ *
+ * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
+ */
+export async function refreshLocalHistorySidebar(infiniteScroller) {
+    removeSidebarElements();
+
+    const records = await Db.getRecentChatList(25);
+    if (records.length === 0) return;
+
+    const fragment = createFragmentFromRecords(records);
+    if (!fragment) {
+        console.error(
+            "Gemini Local History: Sidebar refresh aborted - failed to create fragment.",
+        );
+        return;
+    }
+
+    // Try to find the native Gemini list
+    let convList = infiniteScroller.querySelector(
+        Selectors.Gemini.CONVERSATION_LIST,
+    );
+
+    const nagBox = infiniteScroller.querySelector(Selectors.Gemini.NAG_BOX);
+
+    // Impure condition (convList will exist on subsequent toggles)
+    if (nagBox) {
+        // We create the whole missing block (Wrapper + List) in one go
+        const shim = Utils.createElementFromTemplate(
+            Templates.Sidebar.SHIMMED_CONVERSATION_LIST,
+        );
+
+        if (shim instanceof HTMLElement) {
+            convList = shim.querySelector(Selectors.Gemini.CONVERSATION_LIST);
+            nagBox.insertAdjacentElement("beforebegin", shim);
+            nagBox.remove();
+        } else {
+            console.error(
+                "Gemini Local History: Failed to create SHIMMED_CONVERSATION_LIST.",
+            );
+        }
+    }
+
+    // Now convList is either the native one or the one we just pulled out of the shim
+    if (convList instanceof HTMLElement) {
+        convList.appendChild(fragment);
+    } else {
+        console.warn(
+            "Gemini Local History: Conversation list target not found.",
+        );
+    }
+}
+
+/**
+ * Helper: Transforms database records into a UI component tree.
+ * @param {ChatListRecord[]} records
+ * @returns {DocumentFragment | null}
+ */
+function createFragmentFromRecords(records) {
+    const fragment = document.createDocumentFragment();
+
+    // 1. Create top-level structural components
+    const header = Utils.createElementFromTemplate(Templates.Sidebar.HEADER);
+    const convContainer = Utils.createElementFromTemplate(
+        Templates.Sidebar.CONVERSATION_CONTAINER,
+    );
+
+    if (!header || !convContainer) {
+        console.error(
+            "Gemini Local History: Sidebar structural templates failed.",
+        );
+        return null;
+    }
+
+    // 2. Map records to element nodes
+    const items = records
+        .map((record) => createSidebarItem(record))
+        .filter(Boolean);
+
+    // 3. Assemble the tree
+    convContainer.append(...items);
+    fragment.append(header, convContainer);
+
+    return fragment;
+}
+
+/**
+ * Helper: to keep the main createFragmentFromRecords loop readable.
+ * @param {ChatListRecord} record
+ * @returns {HTMLElement | null}
+ */
+function createSidebarItem(record) {
+    const item = Utils.createElementFromTemplate(Templates.Sidebar.ITEM);
+
+    if (!(item instanceof HTMLElement)) {
+        console.error(
+            "Gemini Local History: Sidebar ITEM template returned non-HTMLElement",
+        );
+        return null;
+    }
+
+    const itemTitle = item.querySelector(".conversation-title");
+
+    if (itemTitle) itemTitle.textContent = record.title;
+
+    item.setAttribute("data-glh-sidebar-url", record.url);
+
+    if (record.url === window.location.href) {
+        item.classList.add("active");
+    }
+
+    return item;
+}
+
+/**
+ * Purges all extension-injected sidebar elements
+ * Simple and robust: if it has the class, it goes.
+ * @returns {void}
+ */
+export function removeSidebarElements() {
+    document.querySelectorAll(".glh-sidebar").forEach((n) => n.remove());
+}
+
+/**
+ * Global click delegator for the sidebar scroller.
+ * Dispatches a 'glh-view-switch' event to update the current view
+ * depending on the item clicked.
+ *
+ * @param {Event} e - The click event object.
+ */
+async function handleSidebarClick(e) {
+    if (!(e.target instanceof HTMLElement)) return;
+
+    const item = e.target.closest("[data-glh-sidebar-url]");
+    if (!(item instanceof HTMLElement)) return;
+
+    e.preventDefault();
+
+    const clickedUrl = item.getAttribute("data-glh-sidebar-url");
+    if (!clickedUrl) {
+        console.warn(
+            "Gemini Local History: Sidebar item missing URL attribute.",
+        );
+        return;
+    }
+
+    setSidebarItemAsSelected(item); // this is purposefully before the clickedUrl guard.
+
+    // Guard: Prevent re-rendering what is already active
+    if (clickedUrl === previousClickedUrl) {
+        console.log("ClickedUrl === previousClickedUrl");
+        return;
+    }
+
+    const mode =
+        clickedUrl === window.location.href
+            ? Events.Mode.LIVE
+            : Events.Mode.ARCHIVE;
+
+    Events.dispatch(
+        Events.Type.APP_VIEW_SWITCH,
+        /** @type {import("content/modules/views.js").ViewSwitchEvent} */
+        { mode, url: clickedUrl },
+    );
+
+    previousClickedUrl = clickedUrl;
+}
+
+/**
+ * Manages the visual 'selected' state in the UI.
+ * Ensures only one history item is highlighted at a time.
+ * @param {HTMLElement} item - The history item element to be highlighted.
+ */
+export function setSidebarItemAsSelected(item) {
+    // Remove highlight from whichever item currently has it
+    const currentlySelected = document.querySelector(".glh-sidebar.selected");
+    if (currentlySelected) {
+        currentlySelected.classList.remove("selected");
+    }
+    if (!(item instanceof HTMLElement)) return;
+
+    // Add highlight to the new item if one was provided
+    item.classList.add("selected");
+}

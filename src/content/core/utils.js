@@ -1,0 +1,148 @@
+/**
+ * @param {HTMLElement} targetNode - The element to observe
+ * @param {Object} options - Configuration and handlers
+ * @param {onAddedHandler} [options.onAdded]
+ * @param {onRemovedHandler} [options.onRemoved]
+ * @param {onAttributeHandler} [options.onAttribute]
+ * @param {string} [options.msg]
+ * @param {MutationObserverInit} [options.config] - Standard MutationObserver options
+ * @returns {void}
+ */
+export function watchElement(
+    targetNode,
+    {
+        onAdded = null,
+        onRemoved = null,
+        onAttribute = null,
+        config = {},
+        msg = "",
+    } = {},
+) {
+    if (!(targetNode instanceof HTMLElement)) {
+        console.error("watchElement: targetNode must be an HTMLElement");
+        return;
+    }
+
+    // Merge defaults with user-provided config
+    const mutationConfig = {
+        attributes: true,
+        childList: true,
+        subtree: true,
+        ...config,
+    };
+
+    const observer = new MutationWatcher(targetNode, mutationConfig);
+
+    observer.watch({
+        onAdded: onAdded,
+        onRemoved: onRemoved,
+        onAttribute: onAttribute,
+    });
+    console.log(msg);
+}
+
+/**
+ * Polls until finderFn returns a truthy value, then resolves with that value.
+ * @param {function(): any} finderFn - Logic to locate the target.
+ * @param {number} [intervalMs=100] - Polling frequency.
+ * @returns {Promise<Object|HTMLElement>} Resolves with the result of finderFn.
+ */
+export async function waitForElement(finderFn, intervalMs = 100) {
+    return new Promise((resolve) => {
+        const interval = setInterval(() => {
+            const result = finderFn();
+            if (result) {
+                clearInterval(interval);
+                resolve(result);
+            }
+        }, intervalMs);
+    });
+}
+
+/**
+ * Converts an HTML string into a single HTMLElement.
+ * @param {string} html - The HTML string to parse.
+ * @returns {HTMLElement} The parsed DOM element.
+ * @throws {Error} If the template string results in no valid HTMLElement.
+ */
+export function createElementFromTemplate(html) {
+    const template = document.createElement("template");
+    template.innerHTML = html.trim();
+
+    const element = template.content.firstElementChild;
+
+    if (!(element instanceof HTMLElement)) return null;
+
+    return element;
+}
+
+/**
+ * @callback onAddedHandler
+ * @param {HTMLElement} element
+ * @returns {void}
+ */
+
+/**
+ * @callback onRemovedHandler
+ * @param {HTMLElement} element
+ * @returns {void}
+ */
+
+/**
+ * @callback onAttributeHandler
+ * @param {HTMLElement} element
+ * @returns {void}
+ */
+
+/**
+ * @typedef {Object} MutationCallbacks
+ * @property {onAddedHandler} [onAdded] - Called for every individual HTMLElement added.
+ * @property {onRemovedHandler} [onRemoved]
+ * @property {onAttributeHandler} [onAttribute] - Called when attributes change.
+ */
+
+export class MutationWatcher {
+    /**
+     * @param {Node} targetNode
+     * @param {MutationObserverInit} options
+     */
+    constructor(targetNode, options = { childList: true, subtree: true }) {
+        this.targetNode = targetNode;
+        this.options = options;
+        this.observer = null;
+    }
+
+    /** @param {MutationCallbacks} callbacks */
+    watch({ onAdded, onRemoved, onAttribute }) {
+        this.observer = new MutationObserver((mutations) => {
+            for (const mutation of mutations) {
+                // 1. Handle Added Nodes
+                if (onAdded && mutation.type === "childList") {
+                    mutation.addedNodes.forEach((node) => {
+                        if (node instanceof HTMLElement) onAdded(node);
+                    });
+                }
+
+                // 2. Handle Removed Nodes
+                if (onRemoved && mutation.type === "childList") {
+                    mutation.removedNodes.forEach((node) => {
+                        if (node instanceof HTMLElement) onRemoved(node);
+                    });
+                }
+
+                // 3. Handle Attribute changes
+                if (onAttribute && mutation.type === "attributes") {
+                    if (mutation.target instanceof HTMLElement) {
+                        onAttribute(mutation.target);
+                    }
+                }
+            }
+        });
+
+        this.observer.observe(this.targetNode, this.options);
+    }
+
+    stop() {
+        this.observer?.disconnect();
+    }
+}

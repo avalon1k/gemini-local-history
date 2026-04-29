@@ -3,7 +3,7 @@
    ========================= */
 
 /* the Big Container that holds all items, h1, and item/h1 wrappers */
-conversations-list.glh-conversations-host {
+conversations-list .glh-sidebar {
     margin-top: 12px;
     display: grid;
     grid-template-rows: auto 1fr;
@@ -13,12 +13,12 @@ conversations-list.glh-conversations-host {
 }
 
 /* applies to everything injected. this is probably not needed */
-.local-history-node {
+.glh-sidebar {
     box-sizing: border-box;
 }
 
 /* big container that holds all Items. Does not hold the title. Direct child to */
-.local-history-node.conversations-container {
+.glh-sidebar.conversations-container {
     display: block;
     position: relative;
     min-width: 0;
@@ -27,15 +27,15 @@ conversations-list.glh-conversations-host {
 }
 
 /* Item & h1 wrapper */
-.local-history-node .conversation-container {
+.glh-sidebar .conversation-container {
 }
 
 /* "Local History" h1 wrapper */
-.local-history-node.title-container {
+.glh-sidebar.title-container {
 }
 
 /* "Local History" title (h1) */
-.local-history-node .title.gds-label-l {
+.glh-sidebar .title.gds-label-l {
     margin: 0;
     display: block;
     padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
@@ -54,7 +54,7 @@ conversations-list.glh-conversations-host {
 }
 
 /* Item */
-.local-history-node.conversation-items-container {
+.glh-sidebar.conversation-items-container {
     position: relative; /* Essential for absolute children */
     overflow: hidden; /* Keeps the effect inside the button corners */
     user-select: none;
@@ -76,20 +76,20 @@ conversations-list.glh-conversations-host {
 }
 
 /* Item Hover */
-.local-history-node.conversation-items-container:hover {
+.glh-sidebar.conversation-items-container:hover {
     background-color: color(
         from var(--sidenav-button-default-text-color, #c4c7c5) srgb r g b / 0.08
     );
 }
 
 /* Item selected */
-.local-history-node.conversation-items-container.selected {
+.glh-sidebar.conversation-items-container.selected {
     background-color: #1f3760;
     color: var(--sidenav-button-selected-text-color, #d3e3fd);
 }
 
 /* Item Active */
-.local-history-node.local-active-border.conversation-items-container {
+.glh-sidebar.active.conversation-items-container {
     /* background-color: var(--sidenav-button-selected-background-color, #1f3760); */
     color: var(--sidenav-button-selected-text-color, #d3e3fd);
     border-left: 4px solid #00ff7f;
@@ -99,8 +99,7 @@ conversations-list.glh-conversations-host {
 }
 
 /* Item Title text */
-.local-history-node.conversation-title.gds-label-l,
-.local-history-title-node {
+.glh-sidebar .conversation-title.gds-label-l {
     display: flex;
     align-items: center;
     flex: 1 1 auto;
@@ -128,7 +127,7 @@ a.conversation[role="button"] {
 }
 
 /* (Unused) this will be the delete button eventually (checkbox most likely) */
-.local-history-node .glh-trailing-spacer {
+.glh-sidebar .glh-trailing-spacer {
     flex: 0 0 24px;
     width: 24px;
     height: 24px;

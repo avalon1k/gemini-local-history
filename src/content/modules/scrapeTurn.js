@@ -1,54 +1,86 @@
-import { extractStyles } from "./extractStyles.js";
-import { saveStyleBundle, getChat, saveChatTurn } from "../db.js";
+/* scrapeTurn.js */
+import * as Styles from "content/modules/extractStyles.js";
+import * as Db from "content/db.js";
+import * as Events from "content/core/customEvents.js";
+import * as RelativeFind from "content/dom/relativeFinder.js";
+
+/**
+ * @typedef {Object} TurnCompletedEvent
+ * @property {HTMLElement} turnContainer
+ * @property {string} url
+ */
+
+/**
+ * Initializes the scraper by listening for completed DOM turns.
+ * @returns {void}
+ */
+export function initScrapeTurn() {
+    Events.listen(Events.Type.DOM_TURN_COMPLETED, (event) => {
+        const { turnContainer } = /** @type {TurnCompletedEvent} */ (
+            /** @type {any} */ (event).detail
+        );
+        if (turnContainer instanceof HTMLElement) {
+            scrapeAndSave(turnContainer);
+        } else {
+            console.warn(
+                "Gemini Local History: initScraper() > DOM_TURN_COMPLETED listener() > turnContainer is not an HTMLElement",
+            );
+            console.log(turnContainer);
+        }
+    });
+    console.log("Gemini Local History: initScraper() initialized");
+}
 
 /**
  * Extracts a completed turn from the conversation container and saves it.
- *
- * @param {Element} turnContainer
+ * @param {HTMLElement} turnContainer
  */
 export async function scrapeAndSave(turnContainer) {
-    const userQueryNode = turnContainer.querySelector("user-query");
-    const modelResponseNode = turnContainer.querySelector("model-response");
+    const { userQuery, modelResponse } =
+        RelativeFind.turnComponents(turnContainer);
 
-    if (!userQueryNode || !modelResponseNode) {
-        console.warn("Gemini Local History: Missing turn nodes.");
+    if (!userQuery || !modelResponse) {
+        console.warn(
+            "Gemini Local History: Missing turn elements inside container.",
+        );
         return;
     }
-
     // ---- CLONE FULL TURN ----
     const clonedTurn = turnContainer.cloneNode(true);
     if (!(clonedTurn instanceof Element)) return;
 
-    // cleanClonedTurn(clonedTurn);
-
     try {
         const { title, turnData } = buildTurnData(
-            userQueryNode,
-            modelResponseNode,
+            userQuery,
+            modelResponse,
             clonedTurn,
         );
         let fingerprint = null;
-        const existingChat = await getChat(window.location.href);
+        const existingChat = await Db.getChat(window.location.href);
 
         // URL doesn't exist in DB (first turn of new chat)
         if (!existingChat) {
             fingerprint = await computeFingerprint(turnContainer);
-            const { cssText } = extractStyles(turnContainer);
+            const { cssText } = Styles.extract(turnContainer);
 
             if (cssText) {
-                await saveStyleBundle(fingerprint, cssText);
+                await Db.saveStyleBundle(fingerprint, cssText);
             }
         }
-        await saveChatTurn(window.location.href, title, turnData, fingerprint);
-
-        window.dispatchEvent(
-            new CustomEvent("gemini-history-real-url-updated", {
-                detail: { url: window.location.href },
-            }),
+        await Db.saveChatTurn(
+            window.location.href,
+            title,
+            turnData,
+            fingerprint,
         );
 
-        const bc = new BroadcastChannel("gemini_local_history");
-        bc.postMessage({ type: "SYNC_HISTORY", url: window.location.href });
+        Events.dispatch(Events.Type.APP_URL_UPDATE, {}); // this should maybe pass the URL instead of sidebar getting it itself. it's more effort though.
+
+        const bc = new BroadcastChannel(Events.Type.BROADCAST);
+        bc.postMessage({
+            mode: Events.Mode.BROADCAST_SYNC_HISTORY,
+            url: window.location.href,
+        });
         bc.close();
 
         console.log("Gemini Local History: Turn saved successfully.");
@@ -58,37 +90,10 @@ export async function scrapeAndSave(turnContainer) {
 }
 
 /**
- * Cleans a cloned turn by hiding interactive/action elements
- * while preserving layout.
- *
- * @param {Element} clonedTurn
- */
-// function cleanClonedTurn(clonedTurn) {
-// Hide user query actions
-// clonedTurn
-// .querySelectorAll("user-query .action-button-container")
-// .forEach((el) => {
-// el.style.visibility = "hidden";
-// el.style.pointerEvents = "none";
-// });
-// Hide model response actions
-// clonedTurn.querySelectorAll("message-actions").forEach((el) => {
-// el.style.visibility = "hidden";
-// el.style.pointerEvents = "none";
-// });
-// Hide response headers
-// clonedTurn.querySelectorAll(".response-container-header").forEach((el) => {
-// el.style.visibility = "hidden";
-// el.style.pointerEvents = "none";
-// });
-// }
-
-/**
  * Builds normalized turn data from the live user/model nodes
  * plus the cleaned cloned turn HTML.
- *
- * @param {Element} userQueryNode
- * @param {Element} modelResponseNode
+ * @param {Element} userQuery
+ * @param {Element} modelResponse
  * @param {Element} clonedTurn
  * @returns {{ title: string, turnData: {
  *   prompt: string,
@@ -97,20 +102,20 @@ export async function scrapeAndSave(turnContainer) {
  *   plaintext: string
  * }}}
  */
-function buildTurnData(userQueryNode, modelResponseNode, clonedTurn) {
-    const queryLines = userQueryNode.querySelectorAll(".query-text-line");
+function buildTurnData(userQuery, modelResponse, clonedTurn) {
+    const queryLines = userQuery.querySelectorAll(".query-text-line");
 
     let promptText = Array.from(queryLines)
         .map((line) =>
-            line instanceof HTMLElement ? line.innerText.trim() : "",
+            line instanceof HTMLElement ? line.textContent.trim() : "",
         )
         .join("\n")
         .trim();
 
     const responseText =
-        modelResponseNode instanceof HTMLElement
-            ? modelResponseNode.innerText.trim()
-            : modelResponseNode.textContent?.trim() || "";
+        modelResponse instanceof HTMLElement
+            ? modelResponse.innerText.trim()
+            : "";
 
     const title =
         promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
@@ -127,7 +132,6 @@ function buildTurnData(userQueryNode, modelResponseNode, clonedTurn) {
 
 /**
  * Computes a stable fingerprint for the current Gemini DOM/CSS build.
- *
  * @param {Element} turnContainer
  * @returns {Promise<string>}
  * */
@@ -167,7 +171,7 @@ async function computeFingerprint(turnContainer) {
         const el = walker.currentNode;
         if (!(el instanceof Element)) continue;
 
-        for (const attr of el.attributes) {
+        for (const attr of Array.from(el.attributes)) {
             if (
                 attr.name.startsWith("_ngcontent") ||
                 attr.name.startsWith("_nghost")

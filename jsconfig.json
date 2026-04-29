@@ -4,7 +4,20 @@
     "target": "ESNext",
     "checkJs": true,
     "allowJs": true,
-    "lib": ["DOM", "ESNext"]
+    "baseUrl": "./src",
+    "lib": ["DOM", "ESNext"],
+    "moduleResolution": "Bundler",
+    "paths": {
+      "*": ["*"]
+    },
+    "strict": false
   },
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".git"
+  ]
 }

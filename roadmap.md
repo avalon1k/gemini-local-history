@@ -22,7 +22,7 @@
 - [ ] Verify behavior with Gemini Activity ON
 
 # Future
-
+- [ ] token counter (there are only chatgpt ones rn, there is a market gap)
 - [ ] Search bar over plaintext DB content
 - [ ] Vertical timeline jumping to each <user-query>
 - [ ] Folder organization
