@@ -4,8 +4,8 @@ import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
 import { initSidebar } from "content/modules/sidebar.js";
 import { initViews } from "content/modules/views.js";
-import { initScrapeTurn } from "content/modules/scrapeTurn";
-import { initNewChat } from "content/modules/newChat";
+import { initScrapeTurn } from "content/modules/scrapeTurn.js";
+import { initNewChat } from "content/modules/newChat.js";
 
 /**
  * Initializes all observers required for app functionality

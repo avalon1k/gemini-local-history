@@ -1,10 +1,7 @@
 /* detector.js */
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Events from "content/core/customEvents.js";
-
-// Track processed turn containers so the same completed turn is not saved twice.
-let processedTurns = new WeakSet(); // needs to reset on NewChat
-let processedConfirmButtons = new WeakSet(); // guards dupes on New Chat onAdded
+import { State } from "content/core/state";
 
 /**
  * Detecs <model-response> completion via the "thumb-up-button" as a signal.
@@ -19,8 +16,8 @@ export function responseCompletion(element) {
     const turnContainer = RelativeFind.turnContainer(thumbUpButton);
     if (!turnContainer) return;
 
-    if (processedTurns.has(turnContainer)) return;
-    processedTurns.add(turnContainer);
+    if (State.processedTurns.has(turnContainer)) return;
+    State.processedTurns.add(turnContainer);
 
     const msg = "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
 
@@ -30,12 +27,6 @@ export function responseCompletion(element) {
         { turnContainer, url: window.location.href }, // pass turnContainer for scrapeAndSave()
         msg,
     );
-
-    /* TODO: this should not be here.
-     * I should make a dedicated module for Weak Sets, and import it here instead. */
-    Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
-        processedTurns = new WeakSet(); // not strictly required, but good practice.
-    });
 }
 
 /**
@@ -64,8 +55,8 @@ export function newChatDialogFound(overlayContainer) {
     const confirmButton = RelativeFind.confirmButton(overlayContainer);
     if (!confirmButton) return;
 
-    if (processedConfirmButtons.has(confirmButton)) return;
-    processedConfirmButtons.add(confirmButton);
+    if (State.processedConfirmButtons.has(confirmButton)) return;
+    State.processedConfirmButtons.add(confirmButton);
 
     const msg = "Gemini Local History: NEW_CHAT_DIALOG_EVENT_FOUND Dispatched";
 

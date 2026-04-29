@@ -5,11 +5,9 @@ import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
+import { State } from "content/core/state";
 
-// start at #liveView URL
-let previousClickedUrl = window.location.href;
-
-const bc = new BroadcastChannel(Events.Type.BROADCAST);
+const bc = new BroadcastChannel(Events.Type.BROADCAST); // this can stay here, because it's immutable.
 
 /**
  * @typedef {Object} ChatListRecord
@@ -46,7 +44,6 @@ export function initSidebar(infiniteScroller) {
         removeSidebarElements(); // dupe guard (may be optional)
     });
     Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
-        previousClickedUrl = window.location.href; // new chat
         setSidebarItemAsSelected(null); // this is safe.
     });
 
@@ -215,7 +212,7 @@ async function handleSidebarClick(e) {
     setSidebarItemAsSelected(item); // this is purposefully before the clickedUrl guard.
 
     // Guard: Prevent re-rendering what is already active
-    if (clickedUrl === previousClickedUrl) {
+    if (clickedUrl === State.previousClickedUrl) {
         console.log("ClickedUrl === previousClickedUrl");
         return;
     }
@@ -231,7 +228,7 @@ async function handleSidebarClick(e) {
         { mode, url: clickedUrl },
     );
 
-    previousClickedUrl = clickedUrl;
+    State.previousClickedUrl = clickedUrl;
 }
 
 /**

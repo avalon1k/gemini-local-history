@@ -1,193 +1,5 @@
 
 
-FILE_START: ./src/content/db.js
-/* db.js */
-import Dexie from "dexie";
-
-/**
- * @typedef {Object} ChatRecord
- * @property {string} url
- * @property {string} title
- * @property {number} timestamp
- * @property {string|null} fingerprint
- */
-
-/**
- * @typedef {Object} ChatEntry
- * @property {number=} id
- * @property {string} chatUrl
- * @property {number} timestamp
- * @property {string} prompt
- * @property {string} response
- * @property {string} outerHtml
- * @property {string} plaintext
- */
-
-/**
- * @typedef {Object} StyleBundle
- * @property {string} fingerprint
- * @property {string} cssText
- */
-
-/**
- * @typedef {Object} TurnData
- * @property {string} prompt
- * @property {string} response
- * @property {string} outerHtml
- * @property {string=} plaintext
- */
-
-/**
- * @typedef {Dexie & {
- *   chats: Dexie.Table<ChatRecord, string>,
- *   entries: Dexie.Table<ChatEntry, number>,
- *   styleBundles: Dexie.Table<StyleBundle, string>
- * }} GeminiLocalHistoryDB
- */
-
-/** @type {GeminiLocalHistoryDB} */
-const db = /** @type {GeminiLocalHistoryDB} */ (
-    new Dexie("GeminiLocalHistory")
-);
-
-/**
- * SCHEMA DEFINITION
- * chats: Primary key is the URL. Indexed by timestamp and fingerprint.
- * entries: Auto-incrementing ID. Indexed by chatUrl (Foreign Key) and timestamp.
- * styleBundles: Primary key is fingerprint.
- */
-db.version(1).stores({
-    // LAW: 1st is Primary, others are Indexes
-    chats: "url, timestamp, fingerprint",
-    entries: "++id, chatUrl, timestamp",
-    styleBundles: "fingerprint",
-});
-
-/**
- * Ensures the database is open before we start querying.
- */
-export async function initDB() {
-    if (!db.isOpen()) {
-        return await db.open();
-    }
-}
-
-/**
- * HELPER: Save a new Turn
- * Updates the chat metadata (title/timestamp/fingerprint) and adds a new entry record.
- * @param {string} url - current window.location.href
- * @param {string} title - First 15-30 chars of the prompt
- * @param {TurnData} data - { prompt, response, outerHtml, plaintext }
- * @param {string|null} fingerprint
- */
-export async function saveChatTurn(url, title, data, fingerprint = null) {
-    const now = Date.now();
-
-    return await db.transaction("rw", [db.chats, db.entries], async () => {
-        const existingChat = await db.chats.get(url);
-
-        await db.chats.put({
-            url,
-            title: existingChat?.title || title,
-            timestamp: now,
-            fingerprint: existingChat?.fingerprint || fingerprint || null,
-        });
-
-        await db.entries.add({
-            /* ++id is automatically added by dexie. */
-            chatUrl: url, // index
-            timestamp: now, // index
-
-            /* actual data */
-            prompt: data.prompt,
-            response: data.response,
-            outerHtml: data.outerHtml,
-            plaintext: data.plaintext || "",
-        });
-    });
-}
-
-/**
- * HELPER: Save Style Bundle if Missing
- * @param {string} fingerprint
- * @param {string} cssText
- * @returns {Promise<StyleBundle>}
- */
-export async function saveStyleBundle(fingerprint, cssText) {
-    const existing = await db.styleBundles.get(fingerprint);
-    if (existing) return existing;
-
-    const record = { fingerprint, cssText };
-    await db.styleBundles.put(record);
-    return record;
-}
-
-/**
- * HELPER: Get Fingerprint by URL
- * Keeps fingerprint access abstracted behind the DB layer.
- * @param {string} url
- * @returns {Promise<string|null>}
- */
-async function getChatFingerprint(url) {
-    const chat = await db.chats.get(url);
-    return chat?.fingerprint || null;
-}
-
-/**
- * HELPER: Get Style Bundle by Fingerprint
- * @param {string} url
- * @returns {Promise<StyleBundle|undefined|null>}
- */
-export async function getStyleBundle(url) {
-    const fingerprint = await getChatFingerprint(url);
-    if (!fingerprint) return null;
-
-    return await db.styleBundles.get(fingerprint);
-}
-
-/**
- * HELPER: Get Sidebar Records
- * Fetches only the metadata for the sidebar list.
- * @param {number} limit
- * @returns {Promise<ChatRecord[]>}
- */
-export async function getRecentChatList(limit = 25) {
-    return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
-}
-
-/**
- * HELPER: Get Full Conversation
- * Fetches all entries linked to a specific URL for the Archive View.
- * @param {string} url
- * @returns {Promise<ChatEntry[]>}
- */
-export async function getChatEntries(url) {
-    return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
-}
-
-/**
- * HELPER: Get Chat Metadata by URL
- * @param {string} url
- * @returns {Promise<ChatRecord|undefined>}
- */
-export async function getChat(url) {
-    return await db.chats.get(url);
-}
-
-/**
- * HELPER: Delete Entire Chat
- * @param {string} url
- */
-export async function deleteFullChat(url) {
-    return await db.transaction("rw", [db.chats, db.entries], async () => {
-        await db.entries.where("chatUrl").equals(url).delete();
-        await db.chats.delete(url);
-    });
-}
-
-FILE_END: ./src/content/db.js
-
-
 FILE_START: ./src/content/core/customEvents.js
 /* events.js */
 
@@ -210,7 +22,8 @@ export const Type = Object.freeze({
     DOM_TURN_COMPLETED: "DOM_TURN_COMPLETED",
 
     DOM_NEW_CHAT_DIALOG_FOUND: "DOM_NEW_CHAT_DIALOG_FOUND",
-    DOM_NEW_CHAT_DIALOG_REMOVED: "DOM_NEW_CHAT_DIALOG_REMOVED",
+
+    NEW_CHAT_RESET_STATE: "NEW_CHAT_RESET_STATE",
 
     DOM_SIDEBAR_OPENED: "DOM_SIDEBAR_OPENED",
     DOM_SIDEBAR_CLOSED: "DOM_SIDEBAR_CLOSED",
@@ -263,6 +76,57 @@ export function listen(eventName, callback) {
 }
 
 FILE_END: ./src/content/core/customEvents.js
+
+
+FILE_START: ./src/content/core/selectors.js
+/**
+ * @typedef {keyof typeof Gemini} GeminiSelector
+ */
+
+/**
+ * @typedef {keyof typeof Custom} CustomSelector
+ */
+
+/**
+ * Enum for unstable Gemini selectors.
+ * @readonly
+ * @enum {string}
+ */
+export const Gemini = Object.freeze({
+    CONVERSATION_LIST: "conversations-list",
+    NAG_BOX: '[data-test-id="bard-activity-disabled-message"]',
+    SIDEBAR_SCROLLER:
+        'infinite-scroller:not([data-test-id="chat-history-container"])',
+
+    OVERLAY_CONTAINER: ".cdk-overlay-container",
+    NEW_CHAT_DIALOG_CONTAINER: 'mat-dialog-container[role="dialog"]',
+    NEW_CHAT_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
+
+    CHAT_STAGE_SCROLLER:
+        'infinite-scroller[data-test-id="chat-history-container"]',
+    CHAT_HISTORY: "#chat-history",
+    THUMB_UP_BUTTON: "thumb-up-button",
+    TURN_CONTAINER: ".conversation-container",
+    AUTOSUGGEST_SCRIM: ".autosuggest-scrim",
+});
+
+/**
+ * WARN: DO NOT USE! (REFERENCE ONLY)
+ * @readonly
+ * @enum {Event}
+ */
+export const Custom = Object.freeze({
+    SIDEBAR: "glh-sidebar",
+    SIDEBAR_SELECTED: ".glh-sidebar.selected",
+    SIDEBAR_URL: "data-glh-sidebar-url",
+    ACTIVE: "active",
+
+    ARCHIVE_VIEW: "#archiveView",
+    ARCHIVE_SCROLLER: "#archiveScroller",
+    ARCHIVE_CHAT_HISTORY: "#archiveChatHistory",
+});
+
+FILE_END: ./src/content/core/selectors.js
 
 
 FILE_START: ./src/content/core/templates.js
@@ -461,55 +325,482 @@ export class MutationWatcher {
 FILE_END: ./src/content/core/utils.js
 
 
-FILE_START: ./src/content/core/selectors.js
+FILE_START: ./src/content/db.js
+/* db.js */
+import Dexie from "dexie";
+
 /**
- * @typedef {keyof typeof Gemini} GeminiSelector
+ * @typedef {Object} ChatRecord
+ * @property {string} url
+ * @property {string} title
+ * @property {number} timestamp
+ * @property {string|null} fingerprint
  */
 
 /**
- * @typedef {keyof typeof Custom} CustomSelector
+ * @typedef {Object} ChatEntry
+ * @property {number=} id
+ * @property {string} chatUrl
+ * @property {number} timestamp
+ * @property {string} prompt
+ * @property {string} response
+ * @property {string} outerHtml
+ * @property {string} plaintext
  */
 
 /**
- * Enum for unstable Gemini selectors.
- * @readonly
- * @enum {Event}
+ * @typedef {Object} StyleBundle
+ * @property {string} fingerprint
+ * @property {string} cssText
  */
-export const Gemini = Object.freeze({
-    CONVERSATION_LIST: "conversations-list",
-    NAG_BOX: '[data-test-id="bard-activity-disabled-message"]',
-    CHAT_HISTORY: "#chat-history",
-    CHAT_STAGE_SCROLLER:
-        'infinite-scroller[data-test-id="chat-history-container"]',
-    SIDEBAR_SCROLLER:
-        'infinite-scroller:not([data-test-id="chat-history-container"])',
-    ACTIVITY_OFF_MESSAGE: '[data-test-id="bard-activity-disabled-message"]',
-    OVERLAY_CONTAINER: ".cdk-overlay-container",
-    NEW_CHAT_DIALOG:
-        'mat-dialog-container[role="dialog"][aria-label="New chat"]',
-    NEW_CHAT_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
-    THUMB_UP_BUTTON: "thumb-up-button",
-    TURN_CONTAINER: ".conversation-container",
-    AUTOSUGGEST_SCRIM: ".autosuggest-scrim",
+
+/**
+ * @typedef {Object} TurnData
+ * @property {string} prompt
+ * @property {string} response
+ * @property {string} outerHtml
+ * @property {string=} plaintext
+ */
+
+/**
+ * @typedef {Dexie & {
+ *   chats: Dexie.Table<ChatRecord, string>,
+ *   entries: Dexie.Table<ChatEntry, number>,
+ *   styleBundles: Dexie.Table<StyleBundle, string>
+ * }} GeminiLocalHistoryDB
+ */
+
+/** @type {GeminiLocalHistoryDB} */
+const db = /** @type {GeminiLocalHistoryDB} */ (
+    new Dexie("GeminiLocalHistory")
+);
+
+/**
+ * SCHEMA DEFINITION
+ * chats: Primary key is the URL. Indexed by timestamp and fingerprint.
+ * entries: Auto-incrementing ID. Indexed by chatUrl (Foreign Key) and timestamp.
+ * styleBundles: Primary key is fingerprint.
+ */
+db.version(1).stores({
+    // LAW: 1st is Primary, others are Indexes
+    chats: "url, timestamp, fingerprint",
+    entries: "++id, chatUrl, timestamp",
+    styleBundles: "fingerprint",
 });
 
 /**
- * WARN: DO NOT USE! (REFERENCE ONLY)
- * @readonly
- * @enum {Event}
+ * Ensures the database is open before we start querying.
  */
-export const Custom = Object.freeze({
-    SIDEBAR: "glh-sidebar",
-    SIDEBAR_SELECTED: ".glh-sidebar.selected",
-    SIDEBAR_URL: "data-glh-sidebar-url",
-    ACTIVE: "active",
+export async function initDB() {
+    if (!db.isOpen()) {
+        return await db.open();
+    }
+}
 
-    ARCHIVE_VIEW: "#archiveView",
-    ARCHIVE_SCROLLER: "#archiveScroller",
-    ARCHIVE_CHAT_HISTORY: "#archiveChatHistory",
-});
+/**
+ * HELPER: Save a new Turn
+ * Updates the chat metadata (title/timestamp/fingerprint) and adds a new entry record.
+ * @param {string} url - current window.location.href
+ * @param {string} title - First 15-30 chars of the prompt
+ * @param {TurnData} data - { prompt, response, outerHtml, plaintext }
+ * @param {string|null} fingerprint
+ */
+export async function saveChatTurn(url, title, data, fingerprint = null) {
+    const now = Date.now();
 
-FILE_END: ./src/content/core/selectors.js
+    return await db.transaction("rw", [db.chats, db.entries], async () => {
+        const existingChat = await db.chats.get(url);
+
+        await db.chats.put({
+            url,
+            title: existingChat?.title || title,
+            timestamp: now,
+            fingerprint: existingChat?.fingerprint || fingerprint || null,
+        });
+
+        await db.entries.add({
+            /* ++id is automatically added by dexie. */
+            chatUrl: url, // index
+            timestamp: now, // index
+
+            /* actual data */
+            prompt: data.prompt,
+            response: data.response,
+            outerHtml: data.outerHtml,
+            plaintext: data.plaintext || "",
+        });
+    });
+}
+
+/**
+ * HELPER: Save Style Bundle if Missing
+ * @param {string} fingerprint
+ * @param {string} cssText
+ * @returns {Promise<StyleBundle>}
+ */
+export async function saveStyleBundle(fingerprint, cssText) {
+    const existing = await db.styleBundles.get(fingerprint);
+    if (existing) return existing;
+
+    const record = { fingerprint, cssText };
+    await db.styleBundles.put(record);
+    return record;
+}
+
+/**
+ * HELPER: Get Fingerprint by URL
+ * Keeps fingerprint access abstracted behind the DB layer.
+ * @param {string} url
+ * @returns {Promise<string|null>}
+ */
+async function getChatFingerprint(url) {
+    const chat = await db.chats.get(url);
+    return chat?.fingerprint || null;
+}
+
+/**
+ * HELPER: Get Style Bundle by Fingerprint
+ * @param {string} url
+ * @returns {Promise<StyleBundle|undefined|null>}
+ */
+export async function getStyleBundle(url) {
+    const fingerprint = await getChatFingerprint(url);
+    if (!fingerprint) return null;
+
+    return await db.styleBundles.get(fingerprint);
+}
+
+/**
+ * HELPER: Get Sidebar Records
+ * Fetches only the metadata for the sidebar list.
+ * @param {number} limit
+ * @returns {Promise<ChatRecord[]>}
+ */
+export async function getRecentChatList(limit = 25) {
+    return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
+}
+
+/**
+ * HELPER: Get Full Conversation
+ * Fetches all entries linked to a specific URL for the Archive View.
+ * @param {string} url
+ * @returns {Promise<ChatEntry[]>}
+ */
+export async function getChatEntries(url) {
+    return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
+}
+
+/**
+ * HELPER: Get Chat Metadata by URL
+ * @param {string} url
+ * @returns {Promise<ChatRecord|undefined>}
+ */
+export async function getChat(url) {
+    return await db.chats.get(url);
+}
+
+/**
+ * HELPER: Delete Entire Chat
+ * @param {string} url
+ */
+export async function deleteFullChat(url) {
+    return await db.transaction("rw", [db.chats, db.entries], async () => {
+        await db.entries.where("chatUrl").equals(url).delete();
+        await db.chats.delete(url);
+    });
+}
+
+FILE_END: ./src/content/db.js
+
+
+FILE_START: ./src/content/dom/finder.js
+/* finder.js */
+import * as Selectors from "content/core/selectors.js";
+
+/**
+ * Finds the main chat container and its internal scroller.
+ * @returns {{ chatHistory: HTMLElement, infiniteScroller: HTMLElement } | null}
+ */
+export function chatStage() {
+    const chatHistory = document.querySelector(Selectors.Gemini.CHAT_HISTORY);
+
+    if (!(chatHistory instanceof HTMLElement)) {
+        console.error(
+            "Gemini Local History: Critical Error - CHAT_HISTORY container not found.",
+        );
+        return null;
+    }
+
+    const infiniteScroller = chatHistory.querySelector(
+        Selectors.Gemini.CHAT_STAGE_SCROLLER,
+    );
+
+    if (!(infiniteScroller instanceof HTMLElement)) {
+        console.error(
+            "Gemini Local History: Critical Error - CHAT_STAGE_SCROLLER not found inside history.",
+        );
+        return null;
+    }
+
+    return { chatHistory, infiniteScroller };
+}
+
+/**
+ * Finds the native Gemini sidebar scroller.
+ * @returns {HTMLElement | null}
+ */
+export function sidebarScroller() {
+    const scroller = document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER);
+
+    if (!(scroller instanceof HTMLElement)) {
+        console.warn(
+            "Gemini Local History: SIDEBAR_SCROLLER not found in document.",
+        );
+        return null;
+    }
+
+    return scroller;
+}
+
+/**
+ * Finds the global overlay container used for dialogs and menus.
+ * @returns {HTMLElement | null}
+ */
+export function overlayContainer() {
+    const container = document.querySelector(
+        Selectors.Gemini.OVERLAY_CONTAINER,
+    );
+
+    if (!(container instanceof HTMLElement)) {
+        console.warn("Gemini Local History: OVERLAY_CONTAINER not found.");
+        return null;
+    }
+
+    return container;
+}
+
+FILE_END: ./src/content/dom/finder.js
+
+
+FILE_START: ./src/content/dom/relativeFinder.js
+/* relativeFinder.js */
+import * as Selectors from "content/core/selectors.js";
+
+/**
+ * @param {HTMLElement | null} element - The element to check or search within.
+ * @returns {HTMLElement | null} The button element if found, otherwise null.
+ */
+export function thumbUpButton(element) {
+    if (!(element instanceof HTMLElement)) return null;
+
+    if (element.matches(Selectors.Gemini.THUMB_UP_BUTTON)) {
+        return element;
+    }
+
+    const btn = element.querySelector(Selectors.Gemini.THUMB_UP_BUTTON);
+
+    if (!(btn instanceof HTMLElement)) return null;
+
+    return btn;
+}
+
+/**
+ * @param {HTMLElement | null} button - The anchor element (e.g., thumb-up-button).
+ * @returns {HTMLElement | null} The closest .conversation-container ancestor.
+ */
+export function turnContainer(button) {
+    if (!(button instanceof HTMLElement)) return null;
+
+    const container = button.closest(Selectors.Gemini.TURN_CONTAINER);
+
+    if (!(container instanceof HTMLElement)) return null;
+
+    return container;
+}
+
+/**
+ * @param {HTMLElement | null} overlayContainer - The anchor element (e.g., thumb-up-button).
+ * @returns {HTMLElement | null} The closest .conversation-container ancestor.
+ */
+export function newChatDialog(overlayContainer) {
+    if (!(overlayContainer instanceof HTMLElement)) return null;
+
+    const dialog = overlayContainer.querySelector(
+        Selectors.Gemini.NEW_CHAT_DIALOG_CONTAINER,
+    );
+
+    if (!(dialog instanceof HTMLElement)) return null;
+
+    return dialog;
+}
+
+/**
+ * Determines if the Gemini sidebar is currently visible.
+ * @param {HTMLElement | null} infiniteScroller
+ * @returns {boolean} True if the sidebar is expanded.
+ */
+export function isSidebarOpen(infiniteScroller) {
+    if (!(infiniteScroller instanceof HTMLElement)) return false;
+
+    // Gemini locks scrolling on the main content when the sidebar is open on some viewports,
+    // or uses this class to manage layout state.
+    return !infiniteScroller.classList.contains("disable-scroll");
+}
+
+/**
+ * Finds the core child components within a turn container.
+ * @param {HTMLElement | null} turnContainer
+ * @returns {{ userQuery: HTMLElement | null, modelResponse: HTMLElement | null }}
+ */
+export function turnComponents(turnContainer) {
+    if (!(turnContainer instanceof HTMLElement)) {
+        return { userQuery: null, modelResponse: null };
+    }
+
+    const userQuery = turnContainer.querySelector("user-query");
+    const modelResponse = turnContainer.querySelector("model-response");
+
+    const components = {
+        userQuery: userQuery instanceof HTMLElement ? userQuery : null,
+        modelResponse:
+            modelResponse instanceof HTMLElement ? modelResponse : null,
+    };
+
+    return components;
+}
+
+/**
+ * Finds the "Confirm" button within the overlayContainer.
+ * Scopes the search using the unique Activity link to remain language-agnostic.
+ * @param {HTMLElement | null} overlayContainer
+ * @returns {HTMLElement | null}
+ */
+export function confirmButton(overlayContainer) {
+    if (!(overlayContainer instanceof HTMLElement)) return null;
+
+    // 1. Structural Check: Does this overlay contain the New Chat "Activity" link?
+    // This URL is universal across all languages.
+    const activityLink = overlayContainer.querySelector(
+        'a[href*="myactivity.google.com/product/gemini"]',
+    );
+
+    if (!activityLink) {
+        return null;
+    }
+
+    // 2. Find the specific confirm button within the same overlay.
+    const btn = overlayContainer.querySelector(
+        Selectors.Gemini.NEW_CHAT_CONFIRM_BUTTON,
+    );
+
+    if (!(btn instanceof HTMLElement)) return null;
+
+    return btn;
+}
+
+FILE_END: ./src/content/dom/relativeFinder.js
+
+
+FILE_START: ./src/content/dom/detector.js
+/* detector.js */
+import * as RelativeFind from "content/dom/relativeFinder.js";
+import * as Events from "content/core/customEvents.js";
+
+// Track processed turn containers so the same completed turn is not saved twice.
+/* TODO: these need to be moved. */
+let processedTurns = new WeakSet(); // needs to reset on NewChat
+let processedConfirmButtons = new WeakSet(); // guards dupes on New Chat onAdded
+
+/**
+ * Detecs <model-response> completion via the "thumb-up-button" as a signal.
+ * Uses a WeakSet (processedTurns) to avoid dupe entries in the DB
+ * @param {HTMLElement} element
+ * @returns {void}
+ */
+export function responseCompletion(element) {
+    const thumbUpButton = RelativeFind.thumbUpButton(element);
+    if (!thumbUpButton) return;
+
+    const turnContainer = RelativeFind.turnContainer(thumbUpButton);
+    if (!turnContainer) return;
+
+    if (processedTurns.has(turnContainer)) return;
+    processedTurns.add(turnContainer);
+
+    const msg = "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
+
+    Events.dispatch(
+        Events.Type.DOM_TURN_COMPLETED,
+        /** @type {import("content/modules/scrapeTurn.js").TurnCompletedEvent} */
+        { turnContainer, url: window.location.href }, // pass turnContainer for scrapeAndSave()
+        msg,
+    );
+
+    /* TODO: this should not be here. It causes a memory leak
+     * I should put in the new state.js, or wherever I move the WeakSets to.
+     * */
+    Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
+        processedTurns = new WeakSet(); // not strictly required, but good practice.
+    });
+}
+
+/**
+ * @param {HTMLElement} infiniteScroller
+ * @returns {void}
+ */
+export function sidebarToggle(infiniteScroller) {
+    let event;
+    let msg = "Gemini Local History: ";
+
+    if (!RelativeFind.isSidebarOpen(infiniteScroller)) {
+        event = Events.Type.DOM_SIDEBAR_CLOSED;
+        msg += "DOM_SIDEBAR_CLOSED Event Dispatched";
+    } else {
+        event = Events.Type.DOM_SIDEBAR_OPENED;
+        msg += "DOM_SIDEBAR_OPENED Event Dispatched";
+    }
+    Events.dispatch(event, { infiniteScroller: infiniteScroller }, msg);
+}
+
+/**
+ * @param {HTMLElement} overlayContainer
+ * @returns {void}
+ */
+export function newChatDialogFound(overlayContainer) {
+    const confirmButton = RelativeFind.confirmButton(overlayContainer);
+    if (!confirmButton) return;
+
+    if (processedConfirmButtons.has(confirmButton)) return;
+    processedConfirmButtons.add(confirmButton);
+
+    const msg = "Gemini Local History: NEW_CHAT_DIALOG_EVENT_FOUND Dispatched";
+
+    Events.dispatch(Events.Type.DOM_NEW_CHAT_DIALOG_FOUND, confirmButton, msg);
+}
+
+FILE_END: ./src/content/dom/detector.js
+
+
+FILE_START: ./src/content/main.js
+import { initDB } from "content/db.js";
+import { initObservers } from "content/observers.js";
+
+// src/content/main.js
+console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!");
+
+async function bootstrap() {
+    try {
+        await initDB();
+        initObservers();
+        console.log("Gemini Local History: Bootstrapped successfully.");
+    } catch (e) {
+        console.error("Bootstrap failed:", e);
+    }
+}
+
+bootstrap();
+
+FILE_END: ./src/content/main.js
 
 
 FILE_START: ./src/content/modules/extractStyles.js
@@ -754,6 +1045,242 @@ export function toggleInputArea(inputArea, show) {
 FILE_END: ./src/content/modules/extractStyles.js
 
 
+FILE_START: ./src/content/modules/newChat.js
+/* src/content/modules/newChat.js */
+import * as Events from "content/core/customEvents.js";
+import { setSidebarItemAsSelected } from "./sidebar";
+
+/**
+ * Handles logic for the "New Chat" confirmation dialog.
+ * Ensures the extension switches back to the Live view when a new chat is started.
+ * @returns {void}
+ */
+export function initNewChat() {
+    Events.listen(Events.Type.DOM_NEW_CHAT_DIALOG_FOUND, (event) => {
+        if (!(event instanceof CustomEvent)) return;
+        const confirmBtn = event.detail;
+        if (!(confirmBtn instanceof HTMLElement)) return;
+
+        confirmBtn.addEventListener("click", () => {
+            Events.dispatch(
+                Events.Type.APP_VIEW_SWITCH,
+                {
+                    mode: Events.Mode.RESET_TO_LIVE,
+                    url: window.location.href,
+                },
+                "Gemini Local History: New Chat confirmed. Resetting to Live view.",
+            );
+            Events.dispatch(Events.Type.NEW_CHAT_RESET_STATE, {}); // fixes broken state
+        });
+    });
+
+    console.log("Gemini Local History: initNewChat() initialized.");
+}
+
+FILE_END: ./src/content/modules/newChat.js
+
+
+FILE_START: ./src/content/modules/scrapeTurn.js
+/* scrapeTurn.js */
+import * as Styles from "content/modules/extractStyles.js";
+import * as Db from "content/db.js";
+import * as Events from "content/core/customEvents.js";
+import * as RelativeFind from "content/dom/relativeFinder.js";
+
+/**
+ * @typedef {Object} TurnCompletedEvent
+ * @property {HTMLElement} turnContainer
+ * @property {string} url
+ */
+
+/**
+ * Initializes the scraper by listening for completed DOM turns.
+ * @returns {void}
+ */
+export function initScrapeTurn() {
+    Events.listen(Events.Type.DOM_TURN_COMPLETED, (event) => {
+        const { turnContainer } = /** @type {TurnCompletedEvent} */ (
+            /** @type {any} */ (event).detail
+        );
+        if (turnContainer instanceof HTMLElement) {
+            scrapeAndSave(turnContainer);
+        } else {
+            console.warn(
+                "Gemini Local History: initScraper() > DOM_TURN_COMPLETED listener() > turnContainer is not an HTMLElement",
+            );
+            console.log(turnContainer);
+        }
+    });
+    console.log("Gemini Local History: initScraper() initialized");
+}
+
+/**
+ * Extracts a completed turn from the conversation container and saves it.
+ * @param {HTMLElement} turnContainer
+ */
+export async function scrapeAndSave(turnContainer) {
+    const { userQuery, modelResponse } =
+        RelativeFind.turnComponents(turnContainer);
+
+    if (!userQuery || !modelResponse) {
+        console.warn(
+            "Gemini Local History: Missing turn elements inside container.",
+        );
+        return;
+    }
+    // ---- CLONE FULL TURN ----
+    const clonedTurn = turnContainer.cloneNode(true);
+    if (!(clonedTurn instanceof Element)) return;
+
+    try {
+        const { title, turnData } = buildTurnData(
+            userQuery,
+            modelResponse,
+            clonedTurn,
+        );
+        let fingerprint = null;
+        const existingChat = await Db.getChat(window.location.href);
+
+        // URL doesn't exist in DB (first turn of new chat)
+        if (!existingChat) {
+            fingerprint = await computeFingerprint(turnContainer);
+            const { cssText } = Styles.extract(turnContainer);
+
+            if (cssText) {
+                await Db.saveStyleBundle(fingerprint, cssText);
+            }
+        }
+        await Db.saveChatTurn(
+            window.location.href,
+            title,
+            turnData,
+            fingerprint,
+        );
+
+        Events.dispatch(Events.Type.APP_URL_UPDATE, {}); // this should maybe pass the URL instead of sidebar getting it itself. it's more effort though.
+
+        const bc = new BroadcastChannel(Events.Type.BROADCAST);
+        bc.postMessage({
+            mode: Events.Mode.BROADCAST_SYNC_HISTORY,
+            url: window.location.href,
+        });
+        bc.close();
+
+        console.log("Gemini Local History: Turn saved successfully.");
+    } catch (err) {
+        console.error("Gemini Local History: Failed to save turn:", err);
+    }
+}
+
+/**
+ * Builds normalized turn data from the live user/model nodes
+ * plus the cleaned cloned turn HTML.
+ * @param {Element} userQuery
+ * @param {Element} modelResponse
+ * @param {Element} clonedTurn
+ * @returns {{ title: string, turnData: {
+ *   prompt: string,
+ *   response: string,
+ *   outerHtml: string,
+ *   plaintext: string
+ * }}}
+ */
+function buildTurnData(userQuery, modelResponse, clonedTurn) {
+    const queryLines = userQuery.querySelectorAll(".query-text-line");
+
+    let promptText = Array.from(queryLines)
+        .map((line) =>
+            line instanceof HTMLElement ? line.textContent.trim() : "",
+        )
+        .join("\n")
+        .trim();
+
+    const responseText =
+        modelResponse instanceof HTMLElement
+            ? modelResponse.innerText.trim()
+            : "";
+
+    const title =
+        promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
+
+    const turnData = {
+        prompt: promptText,
+        response: responseText,
+        outerHtml: clonedTurn.outerHTML,
+        plaintext: `${promptText}\n\n${responseText}`,
+    };
+
+    return { title, turnData };
+}
+
+/**
+ * Computes a stable fingerprint for the current Gemini DOM/CSS build.
+ * @param {Element} turnContainer
+ * @returns {Promise<string>}
+ * */
+async function computeFingerprint(turnContainer) {
+    // gets all content hash file names
+    const assetSet = new Set(
+        Array.from(
+            document.querySelectorAll(
+                'script[src], link[rel="stylesheet"][href]',
+            ),
+        )
+            .map((el) => {
+                let url = "";
+
+                if (el instanceof HTMLScriptElement) {
+                    url = el.src;
+                } else if (el instanceof HTMLLinkElement) {
+                    url = el.href;
+                }
+
+                // Strip query params and get the filename
+                return url.split("/").pop()?.split("?")[0] || "";
+            })
+            .filter((name) => /[.-][a-f0-9]{8,32}\./i.test(name)), // look for content hashes ONLY
+    );
+    // Now sort the UNIQUE names from that set and join
+    const assetString = Array.from(assetSet).sort().join("|");
+
+    const ngAttributes = new Set();
+    const walker = document.createTreeWalker(
+        turnContainer,
+        NodeFilter.SHOW_ELEMENT,
+    );
+
+    // gets 20 unique angular component IDs
+    while (walker.nextNode() && ngAttributes.size < 20) {
+        const el = walker.currentNode;
+        if (!(el instanceof Element)) continue;
+
+        for (const attr of Array.from(el.attributes)) {
+            if (
+                attr.name.startsWith("_ngcontent") ||
+                attr.name.startsWith("_nghost")
+            ) {
+                ngAttributes.add(attr.name);
+            }
+        }
+    }
+
+    // builds the hash from those two strings
+    const domString = Array.from(ngAttributes).sort().join(",");
+    const combined = `${assetString}::${domString}`;
+    const msgUint8 = new TextEncoder().encode(combined);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+
+    return (
+        Array.from(new Uint8Array(hashBuffer))
+            // "%02x" equivalent
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("")
+    );
+}
+
+FILE_END: ./src/content/modules/scrapeTurn.js
+
+
 FILE_START: ./src/content/modules/sidebar.js
 /* sidebar.js */
 import * as Db from "content/db.js";
@@ -766,7 +1293,7 @@ import * as Selectors from "content/core/selectors.js";
 // start at #liveView URL
 let previousClickedUrl = window.location.href;
 
-const bc = new BroadcastChannel(Events.Mode.BROADCAST_SYNC_HISTORY);
+const bc = new BroadcastChannel(Events.Type.BROADCAST);
 
 /**
  * @typedef {Object} ChatListRecord
@@ -801,6 +1328,10 @@ export function initSidebar(infiniteScroller) {
     });
     Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
         removeSidebarElements(); // dupe guard (may be optional)
+    });
+    Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
+        previousClickedUrl = window.location.href; // new chat
+        setSidebarItemAsSelected(null); // this is safe.
     });
 
     // Sync from other tabs
@@ -920,7 +1451,7 @@ function createSidebarItem(record) {
         return null;
     }
 
-    const itemTitle = item.querySelector(Selectors.Gemini.CONVERSATION_LIST);
+    const itemTitle = item.querySelector(".conversation-title");
 
     if (itemTitle) itemTitle.textContent = record.title;
 
@@ -950,7 +1481,7 @@ export function removeSidebarElements() {
  * @param {Event} e - The click event object.
  */
 async function handleSidebarClick(e) {
-    if (!(e.target instanceof Element)) return;
+    if (!(e.target instanceof HTMLElement)) return;
 
     const item = e.target.closest("[data-glh-sidebar-url]");
     if (!(item instanceof HTMLElement)) return;
@@ -965,10 +1496,13 @@ async function handleSidebarClick(e) {
         return;
     }
 
-    // Guard: Prevent re-rendering what is already active
-    if (clickedUrl === previousClickedUrl) return;
+    setSidebarItemAsSelected(item); // this is purposefully before the clickedUrl guard.
 
-    setSidebarItemAsSelected(item);
+    // Guard: Prevent re-rendering what is already active
+    if (clickedUrl === previousClickedUrl) {
+        console.log("ClickedUrl === previousClickedUrl");
+        return;
+    }
 
     const mode =
         clickedUrl === window.location.href
@@ -989,12 +1523,13 @@ async function handleSidebarClick(e) {
  * Ensures only one history item is highlighted at a time.
  * @param {HTMLElement} item - The history item element to be highlighted.
  */
-function setSidebarItemAsSelected(item) {
+export function setSidebarItemAsSelected(item) {
     // Remove highlight from whichever item currently has it
     const currentlySelected = document.querySelector(".glh-sidebar.selected");
     if (currentlySelected) {
         currentlySelected.classList.remove("selected");
     }
+    if (!(item instanceof HTMLElement)) return;
 
     // Add highlight to the new item if one was provided
     item.classList.add("selected");
@@ -1030,7 +1565,7 @@ import * as Styles from "content/modules/extractStyles.js";
  * @param {HTMLElement} infiniteScroller
  * @returns {HTMLElement | null}
  */
-export function initChatStage(chatHistory, infiniteScroller) {
+export function initViews(chatHistory, infiniteScroller) {
     const liveView = createLiveView(chatHistory);
     if (!liveView) {
         console.error(
@@ -1067,7 +1602,7 @@ export function initChatStage(chatHistory, infiniteScroller) {
 
     Events.listen(Events.Type.APP_VIEW_SWITCH, (e) => {
         handleViewSwitch(
-            /** @type {ViewSwitchEvent} */ (/** @type {any} */ (e)),
+            /** @type {ViewSwitchEvent} */ (/** @type {any} */ (e).detail),
             refs,
         );
     });
@@ -1097,6 +1632,7 @@ function createLiveView(chatHistory) {
     liveView.id = "liveView";
 
     parent.insertBefore(liveView, chatHistory);
+    liveView.appendChild(chatHistory);
 
     if (autosuggestScrim instanceof HTMLElement) {
         liveView.appendChild(autosuggestScrim);
@@ -1214,496 +1750,15 @@ function switchToLive(refs) {
 FILE_END: ./src/content/modules/views.js
 
 
-FILE_START: ./src/content/modules/scrapeTurn.js
-/* scrapeTurn.js */
-import * as Styles from "content/modules/extractStyles.js";
-import * as Db from "content/db.js";
-import * as Events from "content/core/customEvents.js";
-import * as RelativeFind from "content/dom/relativeFinder.js";
-
-/**
- * @typedef {Object} TurnCompletedEvent
- * @property {HTMLElement} turnContainer
- * @property {string} url
- */
-
-/**
- * Initializes the scraper by listening for completed DOM turns.
- * @returns {void}
- */
-export function initScraper() {
-    Events.listen(Events.Type.DOM_TURN_COMPLETED, (event) => {
-        const { turnContainer } = /** @type {TurnCompletedEvent} */ (
-            /** @type {any} */ (event)
-        );
-        if (turnContainer instanceof HTMLElement) {
-            scrapeAndSave(turnContainer);
-        }
-    });
-    console.log("Gemini Local History: initScraper() initialized");
-}
-
-/**
- * Extracts a completed turn from the conversation container and saves it.
- * @param {HTMLElement} turnContainer
- */
-export async function scrapeAndSave(turnContainer) {
-    const { userQuery, modelResponse } =
-        RelativeFind.turnComponents(turnContainer);
-
-    if (!userQuery || !modelResponse) {
-        console.warn(
-            "Gemini Local History: Missing turn elements inside container.",
-        );
-        return;
-    }
-    // ---- CLONE FULL TURN ----
-    const clonedTurn = turnContainer.cloneNode(true);
-    if (!(clonedTurn instanceof Element)) return;
-
-    try {
-        const { title, turnData } = buildTurnData(
-            userQuery,
-            modelResponse,
-            clonedTurn,
-        );
-        let fingerprint = null;
-        const existingChat = await Db.getChat(window.location.href);
-
-        // URL doesn't exist in DB (first turn of new chat)
-        if (!existingChat) {
-            fingerprint = await computeFingerprint(turnContainer);
-            const { cssText } = Styles.extract(turnContainer);
-
-            if (cssText) {
-                await Db.saveStyleBundle(fingerprint, cssText);
-            }
-        }
-        await Db.saveChatTurn(
-            window.location.href,
-            title,
-            turnData,
-            fingerprint,
-        );
-
-        Events.dispatch(Events.Type.APP_URL_UPDATE, {}); // this should maybe pass the URL instead of sidebar getting it itself. it's more effort though.
-
-        const bc = new BroadcastChannel(Events.Type.BROADCAST);
-        bc.postMessage({
-            mode: Events.Mode.BROADCAST_SYNC_HISTORY,
-            url: window.location.href,
-        });
-        bc.close();
-
-        console.log("Gemini Local History: Turn saved successfully.");
-    } catch (err) {
-        console.error("Gemini Local History: Failed to save turn:", err);
-    }
-}
-
-/**
- * Builds normalized turn data from the live user/model nodes
- * plus the cleaned cloned turn HTML.
- * @param {Element} userQuery
- * @param {Element} modelResponse
- * @param {Element} clonedTurn
- * @returns {{ title: string, turnData: {
- *   prompt: string,
- *   response: string,
- *   outerHtml: string,
- *   plaintext: string
- * }}}
- */
-function buildTurnData(userQuery, modelResponse, clonedTurn) {
-    const queryLines = userQuery.querySelectorAll(".query-text-line");
-
-    let promptText = Array.from(queryLines)
-        .map((line) =>
-            line instanceof HTMLElement ? line.textContent.trim() : "",
-        )
-        .join("\n")
-        .trim();
-
-    const responseText =
-        modelResponse instanceof HTMLElement
-            ? modelResponse.textContent.trim()
-            : "";
-
-    const title =
-        promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
-
-    const turnData = {
-        prompt: promptText,
-        response: responseText,
-        outerHtml: clonedTurn.outerHTML,
-        plaintext: `${promptText}\n\n${responseText}`,
-    };
-
-    return { title, turnData };
-}
-
-/**
- * Computes a stable fingerprint for the current Gemini DOM/CSS build.
- * @param {Element} turnContainer
- * @returns {Promise<string>}
- * */
-async function computeFingerprint(turnContainer) {
-    // gets all content hash file names
-    const assetSet = new Set(
-        Array.from(
-            document.querySelectorAll(
-                'script[src], link[rel="stylesheet"][href]',
-            ),
-        )
-            .map((el) => {
-                let url = "";
-
-                if (el instanceof HTMLScriptElement) {
-                    url = el.src;
-                } else if (el instanceof HTMLLinkElement) {
-                    url = el.href;
-                }
-
-                // Strip query params and get the filename
-                return url.split("/").pop()?.split("?")[0] || "";
-            })
-            .filter((name) => /[.-][a-f0-9]{8,32}\./i.test(name)), // look for content hashes ONLY
-    );
-    // Now sort the UNIQUE names from that set and join
-    const assetString = Array.from(assetSet).sort().join("|");
-
-    const ngAttributes = new Set();
-    const walker = document.createTreeWalker(
-        turnContainer,
-        NodeFilter.SHOW_ELEMENT,
-    );
-
-    // gets 20 unique angular component IDs
-    while (walker.nextNode() && ngAttributes.size < 20) {
-        const el = walker.currentNode;
-        if (!(el instanceof Element)) continue;
-
-        for (const attr of Array.from(el.attributes)) {
-            if (
-                attr.name.startsWith("_ngcontent") ||
-                attr.name.startsWith("_nghost")
-            ) {
-                ngAttributes.add(attr.name);
-            }
-        }
-    }
-
-    // builds the hash from those two strings
-    const domString = Array.from(ngAttributes).sort().join(",");
-    const combined = `${assetString}::${domString}`;
-    const msgUint8 = new TextEncoder().encode(combined);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-
-    return (
-        Array.from(new Uint8Array(hashBuffer))
-            // "%02x" equivalent
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("")
-    );
-}
-
-FILE_END: ./src/content/modules/scrapeTurn.js
-
-
-FILE_START: ./src/content/dom/detector.js
-/* detector.js */
-import * as RelativeFind from "content/dom/relativeFinder.js";
-import * as Events from "content/core/customEvents.js";
-
-// Track processed turn containers so the same completed turn is not saved twice.
-const processedTurns = new WeakSet();
-
-/**
- * Detecs <model-response> completion via the "thumb-up-button" as a signal.
- * Uses a WeakSet (processedTurns) to avoid dupe entries in the DB
- * @param {HTMLElement} element
- * @returns {void}
- */
-export function responseCompletion(element) {
-    const thumbUpButton = RelativeFind.thumbUpButton(element);
-    if (!thumbUpButton) return;
-
-    const turnContainer = RelativeFind.turnContainer(thumbUpButton);
-    if (!turnContainer) return;
-
-    processedTurns.add(turnContainer);
-    const msg = "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
-
-    Events.dispatch(
-        Events.Type.DOM_TURN_COMPLETED,
-        /** @type {import("content/modules/scrapeTurn.js").TurnCompletedEvent} */
-        { turnContainer, url: window.location.href }, // pass turnContainer for scrapeAndSave()
-        msg,
-    );
-}
-
-/**
- * @param {HTMLElement} infiniteScroller
- * @returns {void}
- */
-export function sidebarToggle(infiniteScroller) {
-    let event;
-    let msg = "Gemini Local History: ";
-
-    if (!RelativeFind.isSidebarOpen(infiniteScroller)) {
-        event = Events.Type.DOM_SIDEBAR_CLOSED;
-        msg += "DOM_SIDEBAR_CLOSED Event Triggered";
-    } else {
-        event = Events.Type.DOM_SIDEBAR_OPENED;
-        msg += "DOM_SIDEBAR_OPENED Event Dispatched";
-    }
-    Events.dispatch(event, { infiniteScroller: infiniteScroller }, msg);
-}
-
-/**
- * @param {HTMLElement} overlayContainer
- * @returns {void}
- */
-export function newChatDialogOpened(overlayContainer) {
-    const newChatButton = RelativeFind.newChatDialog(overlayContainer);
-    if (!newChatButton) return;
-
-    const msg = "Gemini Local History: NEW_CHAT_DIALOG_EVENT_FOUND Dispatched";
-
-    Events.dispatch(Events.Type.DOM_NEW_CHAT_DIALOG_FOUND, newChatButton, msg);
-}
-
-/**
- * @param {HTMLElement} overlayContainer
- * @returns {void}
- */
-export function newChatDialogClosed(overlayContainer) {
-    if (!RelativeFind.newChatDialog(overlayContainer)) return;
-    const msg =
-        "Gemini Local History: DOM_NEW_CHAT_DIALOG_REMOVED Event Dispatched";
-
-    Events.dispatch(Events.Type.DOM_NEW_CHAT_DIALOG_REMOVED, {}, msg);
-}
-
-FILE_END: ./src/content/dom/detector.js
-
-
-FILE_START: ./src/content/dom/relativeFinder.js
-/* relativeFinder.js */
-import * as Selectors from "content/core/selectors.js";
-
-/**
- * @param {HTMLElement | null} element - The element to check or search within.
- * @returns {HTMLElement | null} The button element if found, otherwise null.
- */
-export function thumbUpButton(element) {
-    if (!(element instanceof HTMLElement)) return null;
-
-    if (element.matches(Selectors.Gemini.THUMB_UP_BUTTON)) {
-        return element;
-    }
-
-    const btn = element.querySelector(Selectors.Gemini.THUMB_UP_BUTTON);
-
-    if (!(btn instanceof HTMLElement)) {
-        console.warn(
-            "Gemini Local History: Thumb up button not found relative to element.",
-        );
-        return null;
-    }
-
-    return btn;
-}
-
-/**
- * @param {HTMLElement | null} button - The anchor element (e.g., thumb-up-button).
- * @returns {HTMLElement | null} The closest .conversation-container ancestor.
- */
-export function turnContainer(button) {
-    if (!(button instanceof HTMLElement)) return null;
-
-    const container = button.closest(Selectors.Gemini.TURN_CONTAINER);
-
-    if (!(container instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: Could not find turn container relative to button.",
-        );
-        return null;
-    }
-
-    return container;
-}
-
-/**
- * @param {HTMLElement | null} overlayContainer - The anchor element (e.g., thumb-up-button).
- * @returns {HTMLElement | null} The closest .conversation-container ancestor.
- */
-export function newChatDialog(overlayContainer) {
-    if (!(overlayContainer instanceof HTMLElement)) return null;
-
-    const dialog = overlayContainer.querySelector(
-        Selectors.Gemini.NEW_CHAT_DIALOG,
-    );
-
-    if (!(dialog instanceof HTMLElement)) {
-        console.warn(
-            "Gemini Local History: New Chat Dialog not found in overlay container.",
-        );
-        return null;
-    }
-
-    return dialog;
-}
-
-/**
- * Determines if the Gemini sidebar is currently visible.
- * @param {HTMLElement | null} infiniteScroller
- * @returns {boolean} True if the sidebar is expanded.
- */
-export function isSidebarOpen(infiniteScroller) {
-    if (!(infiniteScroller instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: isSidebarOpen failed - infiniteScroller is invalid.",
-        );
-        return false;
-    }
-
-    // Gemini locks scrolling on the main content when the sidebar is open on some viewports,
-    // or uses this class to manage layout state.
-    return !infiniteScroller.classList.contains("disable-scroll");
-}
-
-/**
- * Finds the core child components within a turn container.
- * @param {HTMLElement | null} turnContainer
- * @returns {{ userQuery: HTMLElement | null, modelResponse: HTMLElement | null }}
- */
-export function turnComponents(turnContainer) {
-    if (!(turnContainer instanceof HTMLElement)) {
-        return { userQuery: null, modelResponse: null };
-    }
-
-    const userQuery = turnContainer.querySelector("user-query");
-    const modelResponse = turnContainer.querySelector("model-response");
-
-    const components = {
-        userQuery: userQuery instanceof HTMLElement ? userQuery : null,
-        modelResponse:
-            modelResponse instanceof HTMLElement ? modelResponse : null,
-    };
-
-    if (!components.userQuery || !components.modelResponse) {
-        console.warn(
-            "Gemini Local History: Partial turn components found.",
-            components,
-        );
-    }
-
-    return components;
-}
-
-FILE_END: ./src/content/dom/relativeFinder.js
-
-
-FILE_START: ./src/content/dom/finder.js
-/* finder.js */
-import * as Selectors from "content/core/selectors.js";
-
-/**
- * Finds the main chat container and its internal scroller.
- * @returns {{ chatHistory: HTMLElement, infiniteScroller: HTMLElement } | null}
- */
-export function chatStage() {
-    const chatHistory = document.querySelector(Selectors.Gemini.CHAT_HISTORY);
-
-    if (!(chatHistory instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: Critical Error - CHAT_HISTORY container not found.",
-        );
-        return null;
-    }
-
-    const infiniteScroller = chatHistory.querySelector(
-        Selectors.Gemini.CHAT_STAGE_SCROLLER,
-    );
-
-    if (!(infiniteScroller instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: Critical Error - CHAT_STAGE_SCROLLER not found inside history.",
-        );
-        return null;
-    }
-
-    return { chatHistory, infiniteScroller };
-}
-
-/**
- * Finds the native Gemini sidebar scroller.
- * @returns {HTMLElement | null}
- */
-export function sidebarScroller() {
-    const scroller = document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER);
-
-    if (!(scroller instanceof HTMLElement)) {
-        console.warn(
-            "Gemini Local History: SIDEBAR_SCROLLER not found in document.",
-        );
-        return null;
-    }
-
-    return scroller;
-}
-
-/**
- * Finds the global overlay container used for dialogs and menus.
- * @returns {HTMLElement | null}
- */
-export function overlayContainer() {
-    const container = document.querySelector(
-        Selectors.Gemini.OVERLAY_CONTAINER,
-    );
-
-    if (!(container instanceof HTMLElement)) {
-        console.warn("Gemini Local History: OVERLAY_CONTAINER not found.");
-        return null;
-    }
-
-    return container;
-}
-
-FILE_END: ./src/content/dom/finder.js
-
-
-FILE_START: ./src/content/main.js
-import { initDB } from "content/db.js";
-import { initObservers } from "content/observers.js";
-
-// src/content/main.js
-console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!");
-
-async function bootstrap() {
-    try {
-        await initDB();
-        initObservers();
-        console.log("Gemini Local History: Bootstrapped successfully.");
-    } catch (e) {
-        console.error("Bootstrap failed:", e);
-    }
-}
-
-bootstrap();
-
-FILE_END: ./src/content/main.js
-
-
 FILE_START: ./src/content/observers.js
 /* observers.js */
 import * as Find from "content/dom/finder.js";
 import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
 import { initSidebar } from "content/modules/sidebar.js";
-import { initChatStage } from "content/modules/views.js";
-import { initScraper } from "content/modules/scrapeTurn";
+import { initViews } from "content/modules/views.js";
+import { initScrapeTurn } from "content/modules/scrapeTurn.js";
+import { initNewChat } from "content/modules/newChat.js";
 
 /**
  * Initializes all observers required for app functionality
@@ -1713,8 +1768,8 @@ export async function initObservers() {
     // Chat Stage
     Utils.waitForElement(Find.chatStage).then(
         ({ chatHistory, infiniteScroller }) => {
-            const liveView = initChatStage(chatHistory, infiniteScroller); // builds wrapper DOM
-            initScraper(); // listens for responseCompletion
+            const liveView = initViews(chatHistory, infiniteScroller); // builds wrapper DOM
+            initScrapeTurn(); // listens for responseCompletion
             Utils.watchElement(liveView, {
                 onAdded: Detect.responseCompletion, // dispatches responseCompletion
                 config: {
@@ -1734,25 +1789,31 @@ export async function initObservers() {
             config: {
                 attributes: true,
                 childList: false,
+                subtree: false,
                 attributeFilter: ["class"], // "disable-scroll"
             },
             msg: "Gemini Local History: Sidebar Observer Initialized",
         });
     });
     // New Chat dialog
-    Utils.waitForElement(Find.overlayContainer).then((overlayContainer) => {
-        Utils.watchElement(overlayContainer, {
-            // these have to be functions because we need to pass overlayContainer
-            onAdded: () => Detect.newChatDialogOpened(overlayContainer), // adds listener to NewChat btn
-            onRemoved: () => Detect.newChatDialogClosed(overlayContainer), // removes listener to NewChat btn
-            config: {
-                attributes: false,
-                childList: true,
-                subtree: true,
-            },
-            msg: "Gemini Local History: New Chat Observer Initialized",
-        });
-    });
+    Utils.waitForElement(Find.overlayContainer, 1000).then(
+        /* NOTE: Interesting. So you actually have to hover over the sidebar expand btn
+         * for the overlayContainer to be added to the DOM. So I need to do more work, or just deal with it.
+         * It's fine how it is, it's just slightly inefficient. */
+        (overlayContainer) => {
+            initNewChat();
+            Utils.watchElement(overlayContainer, {
+                // has to be a function because we need to pass overlayContainer
+                onAdded: () => Detect.newChatDialogFound(overlayContainer),
+                config: {
+                    attributes: false,
+                    childList: true,
+                    subtree: true,
+                },
+                msg: "Gemini Local History: New Chat Observer Initialized",
+            });
+        },
+    );
 }
 
 FILE_END: ./src/content/observers.js
@@ -2002,30 +2063,6 @@ FILE_START: ./package.json
 FILE_END: ./package.json
 
 
-FILE_START: ./vite.config.js
-import { defineConfig } from "vite";
-import { resolve } from "path";
-
-export default defineConfig({
-    build: {
-        outDir: "dist",
-        emptyOutDir: true,
-        rollupOptions: {
-            input: resolve(__dirname, "src/content/main.js"),
-            output: {
-                // This is the critical part for Content Scripts
-                format: "iife",
-                entryFileNames: "content.js",
-                // This ensures all your imports (Dexie, etc.) are bundled into this one file
-                inlineDynamicImports: true,
-            },
-        },
-    },
-});
-
-FILE_END: ./vite.config.js
-
-
 FILE_START: ./manifest.json
 {
     "manifest_version": 3,
@@ -2071,3 +2108,33 @@ FILE_START: ./jsconfig.json
 }
 
 FILE_END: ./jsconfig.json
+
+
+FILE_START: ./vite.config.js
+import { defineConfig } from "vite";
+import { resolve } from "path";
+
+export default defineConfig({
+    build: {
+        outDir: "dist",
+        emptyOutDir: true,
+        rollupOptions: {
+            input: resolve(__dirname, "src/content/main.js"),
+            output: {
+                // This is the critical part for Content Scripts
+                format: "iife",
+                entryFileNames: "content.js",
+                // This ensures all your imports (Dexie, etc.) are bundled into this one file
+                inlineDynamicImports: true,
+            },
+        },
+    },
+    resolve: {
+        alias: {
+            // Use the function you imported directly
+            content: resolve(__dirname, "./src/content"),
+        },
+    },
+});
+
+FILE_END: ./vite.config.js

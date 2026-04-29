@@ -1,6 +1,6 @@
 /* src/content/modules/newChat.js */
 import * as Events from "content/core/customEvents.js";
-import { setSidebarItemAsSelected } from "./sidebar";
+import { State } from "content/core/state.js";
 
 /**
  * Handles logic for the "New Chat" confirmation dialog.
@@ -22,6 +22,9 @@ export function initNewChat() {
                 },
                 "Gemini Local History: New Chat confirmed. Resetting to Live view.",
             );
+            State.processedConfirmButtons = new WeakSet();
+            State.processedTurns = new WeakSet();
+            State.previousClickedUrl = window.location.href;
             Events.dispatch(Events.Type.NEW_CHAT_RESET_STATE, {}); // fixes broken state
         });
     });
