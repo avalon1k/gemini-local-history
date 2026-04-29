@@ -8,12 +8,13 @@ export const Sidebar = {
 
     ITEM: `
 <div class="conversation-items-container glh-sidebar side-nav-opened">
-  <a class="conversation" role="button">
-    <div class="conversation-title gds-label-l"></div>
-    <div class="glh-trailing-spacer" aria-hidden="true"></div>
+  <a class="conversation glh-sidebar" role="button">
+    <div class="conversation-title gds-label-l glh-sidebar"></div>
+    <div class="glh-trailing-spacer glh-sidebar" aria-hidden="true"></div>
   </a>
 </div>`,
 
+    // do not put glh-sidebar on anything in this shim.
     SHIMMED_CONVERSATION_LIST: `
 <div class="chat-history-list">
     <conversations-list 
@@ -23,7 +24,7 @@ export const Sidebar = {
 </div>`,
 
     CONVERSATION_CONTAINER: `
-<div role="region" class="conversations-container" id="conversations-list-0"></div>`,
+<div role="region" class="glh-sidebar conversations-container" id="conversations-list-0"></div>`,
 };
 
 export const Views = {

@@ -89,9 +89,9 @@ export async function initObservers() {
                 );
             };
 
-            const absoluteTimer = setTimeout(finish, 3000);
+            const absoluteTimer = setTimeout(finish, 5000); // 3000 was too short (race condiiton)
 
-            const quietTimer = Utils.createTimer(300, finish);
+            const quietTimer = Utils.createTimer(1000, finish); // 300 was too short. (race condition)
 
             const cleanupObserver = Utils.watchElement(turnContainer, {
                 onAdded: () => quietTimer.restart(300),

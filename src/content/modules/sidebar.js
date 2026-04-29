@@ -70,6 +70,10 @@ export function initSidebar(infiniteScroller) {
 export async function refreshLocalHistorySidebar(infiniteScroller) {
     removeSidebarElements();
 
+    /* TODO:
+     * eventually this needs to be dynamic. Meaning, more records and items are fetched as you scroll.
+     * this is hardcoded at 25.
+     */
     const records = await Db.getRecentChatList(25);
     if (records.length === 0) return;
 

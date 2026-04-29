@@ -2,137 +2,368 @@
    Local History only
    ========================= */
 
-/* the Big Container that holds all items, h1, and item/h1 wrappers */
-conversations-list .glh-sidebar {
-    margin-top: 12px;
+/* ----------------conversations-list-------------------------- */
+conversations-list {
+    -webkit-margin-before: var(--gem-sys-spacing--m);
+    margin-block-start: var(--gem-sys-spacing--m);
+    -webkit-margin-before: var(--gem-sys-spacing--l);
+    margin-block-start: var(--gem-sys-spacing--l);
+    -webkit-padding-end: 2px;
+    -moz-padding-end: 2px;
+    padding-inline-end: 2px;
+}
+@media only screen and (min-width: 960px) {
+    conversations-list {
+        margin-top: var(--gem-sys-spacing--l);
+    }
+}
+conversations-list {
+    --button-ripple-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g b/0.08
+    );
+    --sidenav-button-default-text-color: var(
+        --gem-sys-color--on-surface-variant
+    );
+    --sidenav-button-selected-background-color: var(
+        --gem-sys-color--primary-container
+    );
+    --sidenav-button-selected-text-color: var(
+        --gem-sys-color--on-primary-container
+    );
+    --sidenav-button-hover-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--hover-state-layer-opacity)
+    );
+    --sidenav-button-focus-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--focus-state-layer-opacity)
+    );
+    --sidenav-button-pressed-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--pressed-state-layer-opacity)
+    );
     display: grid;
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr);
-    padding-left: 15px;
+    /* padding-inline: 12px; */
+    /* padding-inline-end: 12px; */
+    padding-left: 12px;
     padding-bottom: 8px;
+
+    @media (pointer: fine) {
+        @supports not (selector(::-webkit-scrollbar)) {
+            * {
+                scrollbar-color: transparent transparent;
+                scrollbar-gutter: auto;
+                scrollbar-width: thin;
+            }
+        }
+    }
+}
+/* ----------header----------------------- */
+conversations-list .title-container {
+    visibility: visible;
 }
 
-/* applies to everything injected. this is probably not needed */
-.glh-sidebar {
-    box-sizing: border-box;
-}
-
-/* big container that holds all Items. Does not hold the title. Direct child to */
-.glh-sidebar.conversations-container {
-    display: block;
-    position: relative;
-    min-width: 0;
-    padding: 0;
-    margin: 0;
-}
-
-/* Item & h1 wrapper */
-.glh-sidebar .conversation-container {
-}
-
-/* "Local History" h1 wrapper */
-.glh-sidebar.title-container {
-}
-
-/* "Local History" title (h1) */
-.glh-sidebar .title.gds-label-l {
-    margin: 0;
-    display: block;
+/* ----------Header1/title---------------- */
+conversations-list h1.title.gds-label-l {
+    color: var(--gem-sys-color--on-surface);
     padding: var(--gem-sys-spacing--s) var(--gem-sys-spacing--s)
         var(--gem-sys-spacing--s) var(--gem-sys-spacing--m);
-    color: var(--gem-sys-color--on-surface, #e3e3e3);
-    font-family:
-        "Google Sans Flex", "Google Sans", "Helvetica Neue", sans-serif;
-    font-size: 0.9rem;
-    font-weight: 500;
-    line-height: var(--gem-sys-spacing--xxl), 24px;
-    letter-spacing: 0;
-    font-variation-settings:
-        "wdth" 95,
-        "ROND" 0;
-    text-transform: none;
-}
-
-/* Item */
-.glh-sidebar.conversation-items-container {
-    position: relative; /* Essential for absolute children */
-    overflow: hidden; /* Keeps the effect inside the button corners */
-    user-select: none;
-    overflow: hidden; /* Critical for the ::after shadow to respect border-radius */
-
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    height: 40px;
     margin: 0;
-    padding: 0 0px 0 12px;
-    border-radius: 30px;
-    box-sizing: border-box;
-    text-decoration: none;
-    cursor: pointer;
-    background: transparent;
-    color: var(--sidenav-button-default-text-color, #c4c7c5);
-    transition: background-color 120ms ease;
-}
-
-/* Item Hover */
-.glh-sidebar.conversation-items-container:hover {
-    background-color: color(
-        from var(--sidenav-button-default-text-color, #c4c7c5) srgb r g b / 0.08
+    line-height: var(--gem-sys-spacing--xxl);
+    -webkit-padding-start: 12px;
+    -moz-padding-start: 12px;
+    padding-inline-start: 12px;
+    --gds-type-scale-default-rond: var(
+        --gem-sys-typography-type-scale--label-l-font-rond
     );
-}
-
-/* Item selected */
-.glh-sidebar.conversation-items-container.selected {
-    background-color: #1f3760;
-    color: var(--sidenav-button-selected-text-color, #d3e3fd);
-}
-
-/* Item Active */
-.glh-sidebar.active.conversation-items-container {
-    /* background-color: var(--sidenav-button-selected-background-color, #1f3760); */
-    color: var(--sidenav-button-selected-text-color, #d3e3fd);
-    border-left: 4px solid #00ff7f;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    padding-left: 4px;
-}
-
-/* Item Title text */
-.glh-sidebar .conversation-title.gds-label-l {
-    display: flex;
-    align-items: center;
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: inherit;
     font-family:
-        "Google Sans Flex", "Google Sans", "Helvetica Neue", sans-serif;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.25rem;
-    letter-spacing: 0;
+        Google Sans Flex,
+        Google Sans,
+        Helvetica Neue,
+        sans-serif;
+    font-size: var(--gem-sys-typography-type-scale--label-l-font-size);
+    font-weight: var(--gem-sys-typography-type-scale--label-l-font-weight);
+    letter-spacing: var(--gem-sys-typography-type-scale--label-l-font-tracking);
+    line-height: var(--gem-sys-typography-type-scale--label-l-line-height);
+    --gds-type-scale-default-wdth: var(
+        --gem-sys-typography-type-scale--label-l-font-width
+    );
     font-variation-settings:
-        "wdth" 95,
-        "ROND" 0;
-    text-align: left;
+        var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
+        var(--gds-type-scale-default-rond);
+
+    @media (pointer: fine) {
+        @supports not (selector(::-webkit-scrollbar)) {
+            * {
+                scrollbar-color: transparent transparent;
+                scrollbar-gutter: auto;
+                scrollbar-width: thin;
+            }
+        }
+    }
+    @media (pointer: fine) {
+        @supports not (selector(::-webkit-scrollbar)) {
+            :hover {
+                scrollbar-color: var(--gem-sys-color--surface-container-highest)
+                    transparent;
+            }
+        }
+    }
+}
+/* ----------------CONVERSATION_CONTAINER  conversations-list#0------------------------- */
+conversations-list .conversations-list-0 {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: column;
+    -moz-box-orient: vertical;
+    -moz-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
 }
 
-a.conversation[role="button"] {
+/* ------------------( sidebar chat item)conversation-items-container-------------------- */
+conversations-list .conversation-items-container {
+    --padding-inline-end: var(--gem-sys-spacing--m);
+    --menu-button-padding: 2px;
+    --actions-container-end: calc(
+        var(--gem-sys-spacing--s) - var(--menu-button-padding)
+    );
+    position: relative;
+}
+
+/* -----------Sidebar inner item------------- */
+conversations-list a.conversation,
+conversations-list .conversations-container .conversation,
+conversations-list .conversations-container .show-more-button {
+    padding-block: var(--gem-sys-spacing--s);
+    padding-inline: var(--gem-sys-spacing--m) var(--padding-inline-end);
+    text-decoration: none;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+    height: 40px;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
     display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    gap: 12px;
+    border-radius: 30px;
+    cursor: pointer;
+    border: none;
+    background-color: inherit;
+    color: var(--sidenav-button-default-text-color);
+    transform: translateZ(0);
+    overflow: hidden;
+    position: relative;
+}
+conversations-list a.conversation:hover:not(.selected):not(.pending) {
+    background-color: var(--sidenav-button-hover-background-color);
+}
+@media only screen and (min-width: 960px) {
+    .conversations-container .conversation,
+    .conversations-container .show-more-button {
+        height: 36px;
+        padding-inline: 11px 6px;
+    }
+}
+
+/* -----------------------conversation-title gds-label-l--------------------------- */
+conversations-list .conversation-title.gds-label-l {
+    position: relative;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1 1 0;
+    -moz-box-flex: 1;
+    -ms-flex: 1 1 0px;
+    flex: 1 1 0;
+    text-align: start;
+    unicode-bidi: -moz-plaintext;
+    unicode-bidi: plaintext;
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+    --gds-type-scale-default-rond: var(
+        --gem-sys-typography-type-scale--label-l-font-rond
+    );
+    font-family:
+        Google Sans Flex,
+        Google Sans,
+        Helvetica Neue,
+        sans-serif;
+    font-size: var(--gem-sys-typography-type-scale--label-l-font-size);
+    font-weight: var(--gem-sys-typography-type-scale--label-l-font-weight);
+    letter-spacing: var(--gem-sys-typography-type-scale--label-l-font-tracking);
+    line-height: var(--gem-sys-typography-type-scale--label-l-line-height);
+    --gds-type-scale-default-wdth: var(
+        --gem-sys-typography-type-scale--label-l-font-width
+    );
+    font-variation-settings:
+        var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
+        var(--gds-type-scale-default-rond);
+}
+
+/* ----------------------trailing-icon-container---------------------- */
+conversations-list .trailing-icon-container {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
     justify-content: center;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    height: var(--gem-sys-typography-icon-scale--icon-xl-font-size);
+    width: var(--gem-sys-typography-icon-scale--icon-xl-font-size);
+    line-height: var(--gem-sys-typography-icon-scale--icon-xl-font-size);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    margin: auto 0;
+    inset-inline-end: var(--gem-sys-spacing--s);
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+
+/* --------------(inside trailing spacer)conversation-actions-container--------------------------------- */
+conversations-list .conversation-actions-container {
+    padding: 0;
+    -webkit-margin-end: var(--actions-container-end);
+    -moz-margin-end: var(--actions-container-end);
+    margin-inline-end: var(--actions-container-end);
+    position: absolute;
+    inset-inline-end: 0;
+    height: 100%;
+    top: 0;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    padding: 4px;
+    gap: 4px;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+    --mat-icon-button-touch-target-display: none;
+}
+
+/* ---------------(inside trailing spacer)-conversation-actions-menu-button----------------------------- */
+conversations-list .conversation-actions-menu-button {
+    padding: var(--menu-button-padding);
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+    visibility: hidden;
+    height: 28px;
+    width: 28px;
+    cursor: pointer;
+    border: none;
+    border-radius: 50%;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    background-color: inherit;
+    color: var(--gem-sys-color--on-surface);
+}
+/* ------------(inside trailing spacer)data-test-id="actions-menu-icon gds-icon-l"---------- */
+conversations-list [data-test-id="actions-menu-icon gds-icon-l"] {
+    display: -webkit-inline-box;
+    display: -webkit-inline-flex;
+    display: -moz-inline-box;
+    display: -ms-inline-flexbox;
+    display: inline-flex;
+    vertical-align: middle;
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -moz-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -moz-box-align: center;
+    -ms-flex-align: center;
     align-items: center;
 }
-
-/* (Unused) this will be the delete button eventually (checkbox most likely) */
-.glh-sidebar .glh-trailing-spacer {
-    flex: 0 0 24px;
-    width: 24px;
+/* -------------(inside trailing spacer)[data-test-id="actions-menu-icon gds-icon-l"]:only-child------*/
+conversations-list [data-test-id="actions-menu-icon gds-icon-l"]:only-child {
+    display: -moz-inline-box;
+    display: inline-flex;
+    -moz-box-pack: center;
+    justify-content: center;
+    -moz-box-align: center;
+    align-items: center;
+    font-size: var(--gem-sys-typography-icon-scale--icon-l-font-size);
+    width: var(--gem-sys-typography-icon-scale--icon-l-font-size);
+    height: var(--gem-sys-typography-icon-scale--icon-l-font-size);
+    --mat-menu-item-icon-size: var(
+        --gem-sys-typography-icon-scale--icon-l-font-size
+    );
+    line-height: 1;
+    -webkit-user-select: none;
+    user-select: none;
+    background-repeat: no-repeat;
+    display: inline-block;
+    fill: currentColor;
     height: 24px;
-    margin-left: 8px;
+    width: 24px;
+    overflow: hidden;
+    font-family: "Google Symbols";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -moz-font-feature-settings: "liga";
+    -moz-osx-font-smoothing: grayscale;
+    color: var(--mat-icon-color, inherit);
 }
+/* -------------------------------------------------------------- */
 
 /* --- Renderer Stage Styles --- */
 
