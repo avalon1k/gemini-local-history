@@ -1,7 +1,7 @@
 /* detector.js */
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Events from "content/core/customEvents.js";
-import { State } from "content/core/state";
+import { State } from "content/core/state.js";
 
 /**
  * Detecs <model-response> completion via the "thumb-up-button" as a signal.
@@ -11,20 +11,20 @@ import { State } from "content/core/state";
  */
 export function responseCompletion(element) {
     const thumbUpButton = RelativeFind.thumbUpButton(element);
-    if (!thumbUpButton) return;
+    if (!(thumbUpButton instanceof HTMLElement)) return;
 
     const turnContainer = RelativeFind.turnContainer(thumbUpButton);
-    if (!turnContainer) return;
+    if (!(turnContainer instanceof HTMLElement)) return;
 
     if (State.processedTurns.has(turnContainer)) return;
     State.processedTurns.add(turnContainer);
 
-    const msg = "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
+    const msg =
+        "Gemini Local History: DOM_TURN_COMPLETED_SIGNAL Event Dispatched";
 
     Events.dispatch(
-        Events.Type.DOM_TURN_COMPLETED,
-        /** @type {import("content/modules/scrapeTurn.js").TurnCompletedEvent} */
-        { turnContainer, url: window.location.href }, // pass turnContainer for scrapeAndSave()
+        Events.Type.DOM_TURN_COMPLETED_SIGNAL,
+        turnContainer, // pass turnContainer for observers.js, which will dispatch an event for scrapeAndSave() when DOM is ready.
         msg,
     );
 }

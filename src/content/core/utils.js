@@ -1,3 +1,5 @@
+/* utils.js */
+
 /**
  * @param {HTMLElement} targetNode - The element to observe
  * @param {Object} options - Configuration and handlers
@@ -6,7 +8,7 @@
  * @param {onAttributeHandler} [options.onAttribute]
  * @param {string} [options.msg]
  * @param {MutationObserverInit} [options.config] - Standard MutationObserver options
- * @returns {void}
+ * @returns {function(): void}
  */
 export function watchElement(
     targetNode,
@@ -39,6 +41,8 @@ export function watchElement(
         onAttribute: onAttribute,
     });
     console.log(msg);
+
+    return () => observer.stop(); // cleanup for model-response completion observer
 }
 
 /**
@@ -145,4 +149,23 @@ export class MutationWatcher {
     stop() {
         this.observer?.disconnect();
     }
+}
+
+/**
+ * @param {number} ms
+ * @param {Function} cb
+ */
+export function createTimer(ms, cb) {
+    let timeoutId = setTimeout(cb, ms);
+
+    return {
+        /** @param {number}extraMs */
+        restart(extraMs) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(cb, extraMs);
+        },
+        cancel() {
+            clearTimeout(timeoutId);
+        },
+    };
 }

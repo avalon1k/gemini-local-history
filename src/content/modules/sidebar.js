@@ -5,7 +5,7 @@ import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
-import { State } from "content/core/state";
+import { State } from "content/core/state.js";
 
 const bc = new BroadcastChannel(Events.Type.BROADCAST); // this can stay here, because it's immutable.
 

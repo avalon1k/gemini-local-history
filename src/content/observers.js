@@ -2,6 +2,7 @@
 import * as Find from "content/dom/finder.js";
 import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
+import * as Events from "content/core/customEvents.js";
 import { initSidebar } from "content/modules/sidebar.js";
 import { initViews } from "content/modules/views.js";
 import { initScrapeTurn } from "content/modules/scrapeTurn.js";
@@ -58,6 +59,47 @@ export async function initObservers() {
                     subtree: true,
                 },
                 msg: "Gemini Local History: New Chat Observer Initialized",
+            });
+        },
+    );
+    // model-response completion finish (codeblock fix)
+    Events.listen(
+        Events.Type.DOM_TURN_COMPLETED_SIGNAL,
+        (/** @type {CustomEvent} */ { detail }) => {
+            const turnContainer = detail;
+            if (!(turnContainer instanceof HTMLElement)) return;
+
+            const msg =
+                "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
+
+            let done = false;
+            const finish = () => {
+                if (done) return;
+                done = true;
+
+                quietTimer.cancel();
+                clearTimeout(absoluteTimer);
+                cleanupObserver();
+
+                Events.dispatch(
+                    Events.Type.DOM_TURN_COMPLETED,
+                    turnContainer,
+                    msg,
+                );
+            };
+
+            const absoluteTimer = setTimeout(finish, 3000);
+
+            const quietTimer = Utils.createTimer(300, finish);
+
+            const cleanupObserver = Utils.watchElement(turnContainer, {
+                onAdded: () => quietTimer.restart(300),
+                onAttribute: () => quietTimer.restart(300),
+                config: {
+                    attributes: true,
+                    childList: true,
+                    subtree: true,
+                },
             });
         },
     );

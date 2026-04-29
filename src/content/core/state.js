@@ -1,6 +1,13 @@
 /* state.js */
 
 /**
+ * @typedef {Object} State
+ * @property {WeakSet} processedTurns
+ * @property {WeakSet} processedConfirmButtons
+ * @property {string} previousClickedUrl
+ */
+
+/**
  * Global mutable state shared across modules.
  * Keep this minimal and focused on cross-module concerns only.
  */

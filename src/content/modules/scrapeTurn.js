@@ -45,6 +45,13 @@ export async function scrapeAndSave(turnContainer) {
         );
         return;
     }
+    // right before cloneNode(true)
+    console.log(
+        "live code blocks at scrape time:",
+        turnContainer.querySelectorAll("code-block").length,
+        turnContainer.querySelectorAll('[data-test-id="code-content"]').length,
+    );
+
     // ---- CLONE FULL TURN ----
     const clonedTurn = turnContainer.cloneNode(true);
     if (!(clonedTurn instanceof Element)) return;
@@ -114,7 +121,7 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
 
     const responseText =
         modelResponse instanceof HTMLElement
-            ? modelResponse.innerText.trim()
+            ? modelResponse.textContent.trim()
             : "";
 
     const title =
