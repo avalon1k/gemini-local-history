@@ -94,8 +94,8 @@ export async function initObservers() {
             const quietTimer = Utils.createTimer(1000, finish); // 300 was too short. (race condition)
 
             const cleanupObserver = Utils.watchElement(turnContainer, {
-                onAdded: () => quietTimer.restart(300),
-                onAttribute: () => quietTimer.restart(300),
+                onAdded: () => quietTimer.restart(1000),
+                onAttribute: () => quietTimer.restart(1000),
                 config: {
                     attributes: true,
                     childList: true,

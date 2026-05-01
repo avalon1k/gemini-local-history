@@ -3,6 +3,7 @@ import * as Db from "content/db.js";
 import * as Events from "content/core/customEvents.js";
 import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
+import * as Find from "content/dom/finder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
@@ -35,6 +36,12 @@ export function initSidebar(infiniteScroller) {
 
     /* ------- Sidebar Event Listeners ------- */
     Events.listen(Events.Type.APP_URL_UPDATE, () => {
+        /* TODO: getting dupes on:
+         * - sidebar open, fresh chat,
+         *   - first turn
+         *   It shows the new chat selected in both. (means refreshLocalHistorySidebar() is being called twice.)
+         *   Need to make sure this event only fires once per URL update.
+         */
         refreshLocalHistorySidebar(infiniteScroller);
     });
     Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
@@ -87,10 +94,12 @@ export async function refreshLocalHistorySidebar(infiniteScroller) {
 
     // Try to find the native Gemini list
     let convList = infiniteScroller.querySelector(
-        Selectors.Gemini.CONVERSATION_LIST,
+        Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
     );
 
-    const nagBox = infiniteScroller.querySelector(Selectors.Gemini.NAG_BOX);
+    const nagBox = infiniteScroller.querySelector(
+        Selectors.Gemini.SIDEBAR_NAG_BOX,
+    );
 
     // Impure condition (convList will exist on subsequent toggles)
     if (nagBox) {
@@ -100,7 +109,9 @@ export async function refreshLocalHistorySidebar(infiniteScroller) {
         );
 
         if (shim instanceof HTMLElement) {
-            convList = shim.querySelector(Selectors.Gemini.CONVERSATION_LIST);
+            convList = shim.querySelector(
+                Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
+            );
             nagBox.insertAdjacentElement("beforebegin", shim);
             nagBox.remove();
         } else {
@@ -175,7 +186,8 @@ function createSidebarItem(record) {
     item.setAttribute("data-glh-sidebar-url", record.url);
 
     if (record.url === window.location.href) {
-        item.classList.add("active");
+        const itemLink = item.querySelector("a");
+        itemLink.classList.add("glh-selected"); // TODO: not working | also needs to be removed on NewChat
     }
 
     return item;
@@ -199,11 +211,19 @@ export function removeSidebarElements() {
  */
 async function handleSidebarClick(e) {
     if (!(e.target instanceof HTMLElement)) return;
+    e.preventDefault();
+
+    const menuBtn = e.target.closest(
+        Selectors.Gemini.SIDEBAR_CONVERSATION_ACTIONS_MENU_BUTTON,
+    );
+    if (menuBtn instanceof HTMLElement) {
+        const menuBtnContainer = menuBtn.parentElement;
+        initItemActionMenu(menuBtnContainer);
+        return;
+    }
 
     const item = e.target.closest("[data-glh-sidebar-url]");
     if (!(item instanceof HTMLElement)) return;
-
-    e.preventDefault();
 
     const clickedUrl = item.getAttribute("data-glh-sidebar-url");
     if (!clickedUrl) {
@@ -236,18 +256,151 @@ async function handleSidebarClick(e) {
 }
 
 /**
+ * Creates a fragment of the item action menu
+ * @param {HTMLElement} menuBtnContainer - The container of the button that triggered the menu
+ */
+function initItemActionMenu(menuBtnContainer) {
+    const rect = menuBtnContainer.getBoundingClientRect();
+
+    const fragment = Utils.createFragmentFromTemplate(
+        Templates.Sidebar.ITEM_MENU,
+    );
+
+    // 1. Grab references while in the fragment
+    const boundingBox = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_CDK_OVERLAY_CONNECTED_POSITION_BOUNDING_BOX,
+    );
+    const backdrop = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_CDK_OVERLAY_BACKDROP,
+    );
+    const menuPanel = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_MAT_MDC_MENU_PANEL,
+    );
+    if (
+        !(menuPanel instanceof HTMLElement) ||
+        !(backdrop instanceof HTMLElement) ||
+        !(boundingBox instanceof HTMLElement)
+    ) {
+        console.warn(
+            `Failed to find menu items in initItemActionMenu: ${menuPanel}, ${backdrop}, ${backdrop}`,
+        );
+        return;
+    }
+
+    // 2. Style the Bounding Box
+    if (boundingBox instanceof HTMLElement) {
+        Object.assign(boundingBox.style, {
+            position: "fixed",
+            inset: "0",
+            top: `${rect.top}px`,
+            left: `${rect.right + 8}px`,
+            width: "auto",
+            height: "auto",
+            zIndex: "1000",
+            display: "flex",
+        });
+    }
+    /* TODO:
+     * refactor all listeners to be individual functions. (take the logic out of here)
+     * them just use their callback here.
+     */
+
+    // 3. Define the Cleanup Function
+    const closeMenu = () => {
+        document.removeEventListener("keydown", handleEsc);
+        overlayContainer.innerHTML = "";
+    };
+
+    /** @param {KeyboardEvent}e */
+    const handleEsc = (e) => {
+        if (e.key === "Escape") closeMenu();
+    };
+
+    // 4. Attach Listeners
+    backdrop?.addEventListener("click", closeMenu);
+
+    // Handle Menu Item Clicks (Event Delegation)
+    menuPanel?.addEventListener("click", (e) => {
+        if (!(e.target instanceof HTMLElement)) return;
+
+        const actionBtn = e.target.closest(
+            Selectors.Gemini.OVERLAY_MAT_MDC_MENU_ITEM,
+        );
+        if (!actionBtn) return;
+
+        const actionId = actionBtn.getAttribute("data-test-id");
+        console.log(`Action triggered: ${actionId}`);
+
+        const item = RelativeFind.sidebarItem(menuBtnContainer);
+        console.log(item);
+        const url = item.getAttribute("[data-glh-sidebar-url]");
+
+        switch (actionId) {
+            case "download-button":
+                downloadItem(url);
+                break;
+            case "pin-button":
+                pinItem(url);
+                break;
+            case "rename-button":
+                renameItem(url);
+                break;
+            case "delete-button":
+                deleteItem(url);
+                break;
+            default:
+                return;
+        }
+        closeMenu(); // maybe move this up before the switch?
+    });
+
+    // Handle Escape key
+    document.addEventListener("keydown", handleEsc);
+
+    const overlayContainer = Find.overlayContainer();
+    if (!(overlayContainer instanceof HTMLElement)) return;
+    overlayContainer.innerHTML = "";
+    overlayContainer.appendChild(fragment);
+}
+
+/**
  * Manages the visual 'selected' state in the UI.
  * Ensures only one history item is highlighted at a time.
  * @param {HTMLElement} item - The history item element to be highlighted.
  */
 export function setSidebarItemAsSelected(item) {
     // Remove highlight from whichever item currently has it
-    const currentlySelected = document.querySelector(".glh-sidebar.selected");
+    const currentlySelected = document.querySelector(".glh-selected");
     if (currentlySelected) {
-        currentlySelected.classList.remove("selected");
+        currentlySelected.classList.remove("glh-selected");
     }
     if (!(item instanceof HTMLElement)) return;
+    const itemLink = item.querySelector("a.conversation");
 
     // Add highlight to the new item if one was provided
-    item.classList.add("selected");
+    itemLink.classList.add("glh-selected");
 }
+
+/**
+ * @param {string} url
+ * @returns {Void}
+ */
+function downloadItem(url) {}
+
+/**
+ * @param {string} url
+ * @returns {Void}
+ */
+function pinItem(url) {}
+
+/**
+ * @param {string} url
+ * @returns {Void}
+ */
+function renameItem(url) {}
+
+/**
+ * @param {string} url
+ * @returns {Void}
+ */
+function deleteItem(url) {}

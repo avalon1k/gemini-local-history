@@ -9,7 +9,6 @@ import * as Styles from "content/modules/extractStyles.js";
  * @property {HTMLElement} liveView
  * @property {HTMLElement} archiveView
  * @property {HTMLElement} archiveScroller
- * @property {HTMLElement | null} inputArea
  */
 
 /**
@@ -44,19 +43,10 @@ export function initViews(chatHistory, infiniteScroller) {
     const { archiveView, archiveScroller } = archiveRefs;
     liveView.insertAdjacentElement("afterend", archiveView);
 
-    /** @type {HTMLElement | null} */
-    const inputArea = document.querySelector(".input-area-container");
-    if (!inputArea) {
-        console.warn(
-            "Gemini Local History: .input-area-container not found. Input hiding will be disabled.",
-        );
-    }
-
     const refs = {
         liveView,
         archiveView,
         archiveScroller,
-        inputArea,
     };
 
     Events.listen(Events.Type.APP_VIEW_SWITCH, (e) => {
@@ -84,7 +74,7 @@ function createLiveView(chatHistory) {
     }
 
     const autosuggestScrim = parent.querySelector(
-        Selectors.Gemini.AUTOSUGGEST_SCRIM,
+        Selectors.Gemini.CHAT_STAGE_AUTOSUGGEST_SCRIM,
     );
 
     const liveView = document.createElement("div");
@@ -168,24 +158,27 @@ async function handleViewSwitch(event, refs) {
  * @returns {Promise<void>}
  */
 async function switchToArchive(refs, url) {
-    const { liveView, archiveView, archiveScroller, inputArea } = refs;
+    const { liveView, archiveView, archiveScroller } = refs;
+
+    // Start the loading bar
+    Styles.toggleLoadingBar(liveView);
 
     const [entries, styleBundle] = await Promise.all([
         Db.getChatEntries(url),
         Db.getStyleBundle(url),
     ]);
 
-    Styles.injectArchiveStyles(styleBundle?.cssText || "");
+    archiveScroller.innerHTML = "";
+    archiveView.classList.remove("glh-visible");
 
+    Styles.injectArchiveStyles(styleBundle?.cssText || "");
     archiveScroller.innerHTML = entries.map((e) => e.outerHtml).join("");
 
+    void archiveView.offsetWidth;
     Styles.showArchiveView(liveView, archiveView);
+    Styles.toggleInputArea(false);
 
-    if (inputArea) {
-        Styles.toggleInputArea(inputArea, false);
-    }
-
-    window.scrollTo(0, document.body.scrollHeight);
+    archiveView.scrollTo(0, archiveView.scrollHeight);
 }
 
 /**
@@ -194,14 +187,12 @@ async function switchToArchive(refs, url) {
  * @returns {void}
  */
 function switchToLive(refs) {
-    const { liveView, archiveView, archiveScroller, inputArea } = refs;
+    const { liveView, archiveView, archiveScroller } = refs;
 
     Styles.showLiveView(liveView, archiveView);
 
     archiveScroller.innerHTML = "";
     Styles.removeArchiveStyles();
 
-    if (inputArea) {
-        Styles.toggleInputArea(inputArea, true);
-    }
+    Styles.toggleInputArea(true);
 }

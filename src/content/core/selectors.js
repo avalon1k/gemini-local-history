@@ -12,21 +12,30 @@
  * @enum {string}
  */
 export const Gemini = Object.freeze({
-    CONVERSATION_LIST: "conversations-list",
-    NAG_BOX: '[data-test-id="bard-activity-disabled-message"]',
+    SIDEBAR_CONVERSATION_LIST: "conversations-list",
+    SIDEBAR_NAG_BOX: '[data-test-id="bard-activity-disabled-message"]',
     SIDEBAR_SCROLLER:
         'infinite-scroller:not([data-test-id="chat-history-container"])',
+    SIDEBAR_CONVERSATION_ITEMS_CONTAINER: ".conversation-items-container",
+    SIDEBAR_CONVERSATION_ACTIONS_CONTAINER: ".conversation-actions-container",
+    SIDEBAR_CONVERSATION_ACTIONS_MENU_BUTTON:
+        ".conversation-actions-menu-button",
 
+    OVERLAY_CDK_OVERLAY_CONNECTED_POSITION_BOUNDING_BOX:
+        ".cdk-overlay-connected-position-bounding-box",
+    OVERLAY_CDK_OVERLAY_BACKDROP: ".cdk-overlay-backdrop",
+    OVERLAY_MAT_MDC_MENU_PANEL: ".mat-mdc-menu-panel",
+    OVERLAY_MAT_MDC_MENU_ITEM: ".mat-mdc-menu-item",
     OVERLAY_CONTAINER: ".cdk-overlay-container",
-    NEW_CHAT_DIALOG_CONTAINER: 'mat-dialog-container[role="dialog"]',
-    NEW_CHAT_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
+    OVERLAY_NEW_CHAT_DIALOG_CONTAINER: 'mat-dialog-container[role="dialog"]',
+    OVERLAY_NEW_CHAT_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
 
     CHAT_STAGE_SCROLLER:
         'infinite-scroller[data-test-id="chat-history-container"]',
-    CHAT_HISTORY: "#chat-history",
-    THUMB_UP_BUTTON: "thumb-up-button",
-    TURN_CONTAINER: ".conversation-container",
-    AUTOSUGGEST_SCRIM: ".autosuggest-scrim",
+    CHAT_STAGE_HISTORY: "#chat-history",
+    CHAT_STAGE_THUMB_UP_BUTTON: "thumb-up-button",
+    CHAT_STAGE_TURN_CONTAINER: ".conversation-container",
+    CHAT_STAGE_AUTOSUGGEST_SCRIM: ".autosuggest-scrim",
 });
 
 /**

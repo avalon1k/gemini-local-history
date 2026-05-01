@@ -12,6 +12,9 @@ export function initNewChat() {
         if (!(event instanceof CustomEvent)) return;
         const confirmBtn = event.detail;
         if (!(confirmBtn instanceof HTMLElement)) return;
+        /* TODO:
+         * "Gems" and "My Stuff" also need to be reset, just like this.
+         */
 
         confirmBtn.addEventListener("click", () => {
             Events.dispatch(

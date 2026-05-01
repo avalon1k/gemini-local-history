@@ -71,13 +71,29 @@ export async function waitForElement(finderFn, intervalMs = 100) {
  */
 export function createElementFromTemplate(html) {
     const template = document.createElement("template");
-    template.innerHTML = html.trim();
+    template.innerHTML = html; // doesn't work with .trim() either.
 
     const element = template.content.firstElementChild;
 
     if (!(element instanceof HTMLElement)) return null;
 
     return element;
+}
+
+/**
+ * Converts an HTML string into a DocumentFragment containing all siblings.
+ * @param {string} html - The HTML string to parse.
+ * @returns {DocumentFragment} The parsed DOM fragment.
+ */
+export function createFragmentFromTemplate(html) {
+    const template = document.createElement("template");
+    template.innerHTML = html.trim();
+
+    const fragment = template.content;
+
+    if (fragment.childNodes.length === 0) return null;
+
+    return fragment;
 }
 
 /**

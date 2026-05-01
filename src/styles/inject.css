@@ -130,12 +130,12 @@ conversations-list .conversations-list-0 {
 
 /* ------------------( sidebar chat item)conversation-items-container-------------------- */
 conversations-list .conversation-items-container {
+    position: relative;
     --padding-inline-end: var(--gem-sys-spacing--m);
     --menu-button-padding: 2px;
     --actions-container-end: calc(
         var(--gem-sys-spacing--s) - var(--menu-button-padding)
     );
-    position: relative;
 }
 
 /* -----------Sidebar inner item------------- */
@@ -147,6 +147,7 @@ conversations-list .conversations-container .show-more-button {
     text-decoration: none;
     -moz-box-sizing: border-box;
     box-sizing: border-box;
+    user-select: none;
     height: 40px;
     display: -webkit-box;
     display: -webkit-flex;
@@ -167,9 +168,6 @@ conversations-list .conversations-container .show-more-button {
     transform: translateZ(0);
     overflow: hidden;
     position: relative;
-}
-conversations-list a.conversation:hover:not(.selected):not(.pending) {
-    background-color: var(--sidenav-button-hover-background-color);
 }
 @media only screen and (min-width: 960px) {
     .conversations-container .conversation,
@@ -245,18 +243,28 @@ conversations-list .trailing-icon-container {
     -webkit-flex-shrink: 0;
     -ms-flex-negative: 0;
     flex-shrink: 0;
+
+    @media (pointer: fine) {
+        @supports not (selector(::-webkit-scrollbar)) {
+            * {
+                scrollbar-color: transparent transparent;
+                scrollbar-gutter: auto;
+                scrollbar-width: thin;
+            }
+        }
+    }
 }
 
 /* --------------(inside trailing spacer)conversation-actions-container--------------------------------- */
 conversations-list .conversation-actions-container {
-    padding: 0;
-    -webkit-margin-end: var(--actions-container-end);
-    -moz-margin-end: var(--actions-container-end);
-    margin-inline-end: var(--actions-container-end);
+    pointer-events: none !important; /* Patch: to register clicks correctly */
     position: absolute;
     inset-inline-end: 0;
     height: 100%;
     top: 0;
+    padding-left: 0;
+    margin-right: 6px; /* patched */
+    gap: 4px;
     display: -webkit-box;
     display: -webkit-flex;
     display: -moz-box;
@@ -267,15 +275,35 @@ conversations-list .conversation-actions-container {
     -moz-box-align: center;
     -ms-flex-align: center;
     align-items: center;
-    padding: 4px;
-    gap: 4px;
     -moz-box-sizing: border-box;
     box-sizing: border-box;
     --mat-icon-button-touch-target-display: none;
+
+    @media (pointer: fine) {
+        @supports not (selector(::-webkit-scrollbar)) {
+            :hover {
+                scrollbar-color: var(--gem-sys-color--surface-container-highest)
+                    transparent;
+            }
+        }
+    }
+
+    @media (pointer: fine) {
+        @supports not (selector(::-webkit-scrollbar)) {
+            * {
+                scrollbar-color: transparent transparent;
+                scrollbar-gutter: auto;
+                scrollbar-width: thin;
+            }
+        }
+    }
 }
 
 /* ---------------(inside trailing spacer)-conversation-actions-menu-button----------------------------- */
 conversations-list .conversation-actions-menu-button {
+    pointer-events: auto !important; /* PATCH: register clicks */
+    cursor: pointer; /* PATCH: register clicks */
+
     padding: var(--menu-button-padding);
     -moz-box-sizing: border-box;
     box-sizing: border-box;
@@ -303,6 +331,63 @@ conversations-list .conversation-actions-menu-button {
     background-color: inherit;
     color: var(--gem-sys-color--on-surface);
 }
+/* PATCH: click register */
+conversations-list .conversation-actions-menu-button * {
+    pointer-events: none;
+}
+
+/* Show the button when the parent item is hovered or focused */
+conversations-list
+    .conversation-items-container:focus-within
+    .conversation-actions-menu-button,
+conversations-list
+    .conversation-items-container:hover
+    .conversation-actions-menu-button {
+    visibility: visible;
+}
+
+/* 1. Ensure the link stays highlighted when the button is interacted with */
+conversations-list
+    .conversation-items-container:has(
+        .conversation-actions-menu-button:is(:hover, :focus, .menu-opened)
+    )
+    a.conversation:not(.selected):not(.pending),
+conversations-list a.conversation:hover:not(.selected):not(.pending) {
+    background-color: var(--sidenav-button-hover-background-color);
+}
+
+/* 2. Apply the specific metadata color ONLY to the button itself when hovered */
+conversations-list .conversation-actions-menu-button:hover,
+conversations-list .conversation-actions-menu-button:focus,
+conversations-list .menu-opened.conversation-actions-menu-button {
+    background-color: var(--bard-color-onhover-conversation-metadata-button-v2);
+    color: var(--gem-sys-color--on-surface) important;
+}
+
+/* Adjust padding when the item is hovered, focused, or has a visible icon */
+conversations-list
+    .conversation-actions-container
+    .conversation-items-container.has-visible-icon,
+conversations-list
+    .conversation-actions-container
+    .conversation-items-container:focus-within,
+conversations-list
+    .conversation-actions-container
+    .conversation-items-container:hover {
+    --padding-inline-end: calc(
+        var(--gem-sys-spacing--s) + 28px + var(--gem-sys-spacing--s)
+    );
+}
+
+@media (pointer: fine) {
+    @supports not (selector(::-webkit-scrollbar)) {
+        :hover {
+            scrollbar-color: var(--gem-sys-color--surface-container-highest)
+                transparent;
+        }
+    }
+}
+
 /* ------------(inside trailing spacer)data-test-id="actions-menu-icon gds-icon-l"---------- */
 conversations-list [data-test-id="actions-menu-icon gds-icon-l"] {
     display: -webkit-inline-box;
@@ -325,6 +410,7 @@ conversations-list [data-test-id="actions-menu-icon gds-icon-l"] {
     -ms-flex-align: center;
     align-items: center;
 }
+
 /* -------------(inside trailing spacer)[data-test-id="actions-menu-icon gds-icon-l"]:only-child------*/
 conversations-list [data-test-id="actions-menu-icon gds-icon-l"]:only-child {
     display: -moz-inline-box;
@@ -362,19 +448,65 @@ conversations-list [data-test-id="actions-menu-icon gds-icon-l"]:only-child {
     -moz-font-feature-settings: "liga";
     -moz-osx-font-smoothing: grayscale;
     color: var(--mat-icon-color, inherit);
+
+    @media (pointer: fine) {
+        @supports not (selector(::-webkit-scrollbar)) {
+            * {
+                scrollbar-color: transparent transparent;
+                scrollbar-gutter: auto;
+                scrollbar-width: thin;
+            }
+        }
+    }
 }
 /* -------------------------------------------------------------- */
 
-/* --- Renderer Stage Styles --- */
+/* --- Custom Styles --- */
+
+/* toggled on click of an item */
+a.conversation.glh-selected {
+    background-color: #1f3760 !important;
+    color: white !important;
+}
+a.conversation.glh-selected
+    ~ .conversation-actions-container
+    .conversation-actions-menu-button {
+    visibility: visible;
+}
+
+/* hides the input area */
+.glh-hidden {
+    display: none !important;
+}
 
 #liveView {
     display: contents;
 }
 
+@keyframes glhFadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(4px); /* subtle "lift" effect */
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 #archiveView {
-    display: contents;
+    display: none;
+    opacity: 0;
     overflow: scroll; /* this is needed to scroll */
 }
+
+#archiveView.glh-visible {
+    display: block !important;
+    /* We apply the animation here */
+    animation: glhFadeIn 0.4s ease-out forwards;
+}
+
+/* Chat Stage styles */
 
 #archiveChatHistory {
     height: 100%;
@@ -445,4 +577,423 @@ conversations-list [data-test-id="actions-menu-icon gds-icon-l"]:only-child {
         -moz-padding-start: 28px;
         padding-inline-start: 28px;
     }
+}
+/* -------------------overlayContainer lazy load patch---------------------------------- */
+/* 1. The Magic Bullet: Map the attribute to the content */
+mat-icon[fonticon]::before,
+.mat-icon[fonticon]::before {
+    content: attr(fonticon) !important;
+    font-family: "Google Symbols" !important;
+    text-transform: none !important;
+    /* Ensure it doesn't inherit weird styles */
+    display: inline-block !important;
+    font-feature-settings: "liga" 1 !important;
+}
+
+img.gds-icon-l,
+mat-icon.gds-icon-l {
+    font-size: var(--gem-sys-typography-icon-scale--icon-l-font-size);
+    width: var(--gem-sys-typography-icon-scale--icon-l-font-size);
+    height: var(--gem-sys-typography-icon-scale--icon-l-font-size);
+    --mat-menu-item-icon-size: var(
+        --gem-sys-typography-icon-scale--icon-l-font-size
+    );
+    line-height: 1;
+}
+.gds-body-m {
+    --gds-type-scale-default-rond: var(
+        --gem-sys-typography-type-scale--body-m-font-rond
+    );
+    font-family:
+        Google Sans Flex,
+        Google Sans,
+        Helvetica Neue,
+        sans-serif;
+    font-size: var(--gem-sys-typography-type-scale--body-m-font-size);
+    font-weight: var(--gem-sys-typography-type-scale--body-m-font-weight);
+    letter-spacing: var(--gem-sys-typography-type-scale--body-m-font-tracking);
+    line-height: var(--gem-sys-typography-type-scale--body-m-line-height);
+    --gds-type-scale-default-wdth: var(
+        --gem-sys-typography-type-scale--body-m-font-width
+    );
+    font-variation-settings:
+        var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
+        var(--gds-type-scale-default-rond);
+}
+
+@media (pointer: fine) {
+    @supports not (selector(::-webkit-scrollbar)) {
+        * {
+            scrollbar-color: transparent transparent;
+            scrollbar-gutter: auto;
+            scrollbar-width: thin;
+        }
+    }
+}
+
+:where(.theme-host) .mat-mdc-menu-panel {
+    --mat-menu-container-shape: var(--gem-sys-shape--corner-large);
+    --mat-menu-container-color: var(--gem-sys-color--surface-container);
+}
+
+:where(.theme-host):where(.dark-theme) .mat-mdc-menu-panel {
+    --mat-menu-container-shape: var(--gem-sys-shape--corner-large);
+    --mat-menu-container-color: var(--gem-sys-color--surface-container);
+}
+
+.google-symbols {
+    font-family: "Google Symbols";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    direction: ltr;
+    font-feature-settings: "liga";
+}
+
+.mat-mdc-menu-item-text {
+    display: flex;
+}
+
+.mat-focus-indicator {
+    position: relative;
+}
+
+.mat-focus-indicator::before {
+    inset: 0px;
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: none;
+    display: var(--mat-focus-indicator-display, none);
+    border-width: var(--mat-focus-indicator-border-width, 3px);
+    border-style: var(--mat-focus-indicator-border-style, solid);
+    border-color: var(--mat-focus-indicator-border-color, transparent);
+    border-radius: var(--mat-focus-indicator-border-radius, 4px);
+}
+
+.mat-focus-indicator:focus-visible::before {
+    content: "";
+}
+
+mat-icon,
+mat-icon.mat-primary,
+mat-icon.mat-accent,
+mat-icon.mat-warn {
+    color: var(--mat-icon-color, inherit);
+}
+
+.mat-icon {
+    user-select: none;
+    background-repeat: no-repeat;
+    display: inline-block;
+    fill: currentcolor;
+    height: 24px;
+    width: 24px;
+    overflow: hidden;
+}
+
+.mat-icon.mat-ligature-font[fontIcon]::before {
+    content: attr(fontIcon);
+}
+
+.mat-ripple {
+    overflow: hidden;
+    position: relative;
+}
+
+.mat-ripple:not(:empty) {
+    transform: translateZ(0px);
+}
+
+[_nghost-ng-c273105911] {
+    display: inline-flex;
+    vertical-align: middle;
+    flex-shrink: 0;
+    -moz-box-pack: center;
+    justify-content: center;
+    -moz-box-align: center;
+    align-items: center;
+}
+
+.mat-mdc-menu-content {
+    margin: 0px;
+    padding: 8px 0px;
+    outline: 0px;
+}
+
+.mat-mdc-menu-content,
+.mat-mdc-menu-content .mat-mdc-menu-item .mat-mdc-menu-item-text {
+    flex: 1 1 0%;
+    white-space: normal;
+    font-family: var(
+        --mat-menu-item-label-text-font,
+        var(--mat-sys-label-large-font)
+    );
+    line-height: var(
+        --mat-menu-item-label-text-line-height,
+        var(--mat-sys-label-large-line-height)
+    );
+    font-size: var(
+        --mat-menu-item-label-text-size,
+        var(--mat-sys-label-large-size)
+    );
+    letter-spacing: var(
+        --mat-menu-item-label-text-tracking,
+        var(--mat-sys-label-large-tracking)
+    );
+    font-weight: var(
+        --mat-menu-item-label-text-weight,
+        var(--mat-sys-label-large-weight)
+    );
+}
+
+.mat-mdc-menu-panel {
+    min-width: 112px;
+    max-width: 280px;
+    overflow: auto;
+    box-sizing: border-box;
+    outline: 0px;
+    animation: 120ms cubic-bezier(0, 0, 0.2, 1) _mat-menu-enter;
+    border-radius: var(
+        --mat-menu-container-shape,
+        var(--mat-sys-corner-extra-small)
+    );
+    background-color: var(
+        --mat-menu-container-color,
+        var(--mat-sys-surface-container)
+    );
+    box-shadow: var(
+        --mat-menu-container-elevation-shadow,
+        0px 3px 1px -2px rgba(0, 0, 0, 0.2),
+        0px 2px 2px 0px rgba(0, 0, 0, 0.14),
+        0px 1px 5px 0px rgba(0, 0, 0, 0.12)
+    );
+    will-change: transform, opacity;
+}
+
+.mat-mdc-menu-panel.mat-menu-panel-animations-disabled {
+    animation: none;
+}
+
+@media (forced-colors: active) {
+    .mat-mdc-menu-panel {
+        outline: solid 1px;
+    }
+}
+
+.mat-mdc-menu-item {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding-top: 0px;
+    padding-bottom: 0px;
+    width: 100%;
+    text-align: left;
+    box-sizing: border-box;
+    color: inherit;
+    font-size: inherit;
+    background: none;
+    text-decoration: none;
+    margin: 0px;
+    min-height: 48px;
+    padding-left: var(--mat-menu-item-leading-spacing, 12px);
+    padding-right: var(--mat-menu-item-trailing-spacing, 12px);
+    user-select: none;
+    cursor: pointer;
+    outline: none;
+    border: medium;
+}
+
+.mat-mdc-menu-item:has(.material-icons, mat-icon, [matButtonIcon]) {
+    padding-left: var(--mat-menu-item-with-icon-leading-spacing, 12px);
+    padding-right: var(--mat-menu-item-with-icon-trailing-spacing, 12px);
+}
+
+[dir="rtl"] .mat-mdc-menu-item:has(.material-icons, mat-icon, [matButtonIcon]) {
+    padding-left: var(--mat-menu-item-with-icon-trailing-spacing, 12px);
+    padding-right: var(--mat-menu-item-with-icon-leading-spacing, 12px);
+}
+
+.mat-mdc-menu-item,
+.mat-mdc-menu-item:visited,
+.mat-mdc-menu-item:link {
+    color: var(--mat-menu-item-label-text-color, var(--mat-sys-on-surface));
+}
+
+.mat-mdc-menu-item .mat-icon-no-color,
+.mat-mdc-menu-item .mat-mdc-menu-submenu-icon {
+    color: var(--mat-menu-item-icon-color, var(--mat-sys-on-surface-variant));
+}
+
+.mat-mdc-menu-item:focus {
+    outline: 0px;
+}
+
+.mat-mdc-menu-item .mat-icon {
+    flex-shrink: 0;
+    margin-right: var(--mat-menu-item-spacing, 12px);
+    height: var(--mat-menu-item-icon-size, 24px);
+    width: var(--mat-menu-item-icon-size, 24px);
+}
+
+.mat-mdc-menu-item:not([disabled]):hover {
+    background-color: var(
+        --mat-menu-item-hover-state-layer-color,
+        color-mix(
+            in srgb,
+            var(--mat-sys-on-surface)
+                calc(var(--mat-sys-hover-state-layer-opacity) * 100%),
+            transparent
+        )
+    );
+}
+
+@media (forced-colors: active) {
+    .mat-mdc-menu-item {
+        margin-top: 1px;
+    }
+}
+
+.mat-mdc-menu-item .mat-mdc-menu-ripple {
+    inset: 0px;
+    position: absolute;
+    pointer-events: none;
+}
+
+.mat-mdc-button:has(.material-icons, mat-icon, [matButtonIcon]) {
+    padding: 0 var(--mat-button-text-with-icon-horizontal-padding, 16px);
+}
+
+.mat-mdc-menu-panel.conversation-actions-menu {
+    min-width: 150px;
+    border-radius: 8px;
+}
+
+.mat-mdc-menu-panel.conversation-actions-menu button {
+    height: 32px;
+    min-height: unset;
+}
+
+.mat-mdc-menu-panel.conversation-actions-menu button mat-icon {
+    margin-right: 10px;
+}
+
+.cdk-overlay-pane {
+    position: absolute;
+    pointer-events: auto;
+    box-sizing: border-box;
+    display: flex;
+    max-width: 100%;
+    max-height: 100%;
+    z-index: 1000;
+}
+
+.cdk-overlay-connected-position-bounding-box {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    min-width: 1px;
+    min-height: 1px;
+    z-index: 1000;
+}
+/* ------------------------ MAT_PROGRESS_BAR (DETERMINATE) ------------------------ */
+
+.glh-progress-bar-wrapper .mat-mdc-progress-bar {
+    position: absolute;
+}
+.mat-mdc-progress-bar {
+    --mat-progress-bar-animation-multiplier: 1;
+    display: block;
+    text-align: start;
+}
+
+.mdc-linear-progress {
+    position: relative;
+    width: 100%;
+    transform: translateZ(0);
+    outline: 1px solid rgba(0, 0, 0, 0);
+    overflow: hidden; /* Ensures the bar doesn't bleed out */
+    transition: opacity 250ms linear;
+    height: var(--mat-progress-bar-active-indicator-height, 4px);
+}
+
+/* The Background / Track */
+.mdc-linear-progress__buffer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: var(
+        --mat-progress-bar-track-color,
+        var(--mat-sys-surface-variant)
+    );
+}
+
+/* Hide the indeterminate dots and secondary bar entirely */
+.mdc-linear-progress__buffer-dots,
+.mdc-linear-progress__secondary-bar {
+    display: none !important;
+}
+
+/* The Active Progress Fill */
+.mdc-linear-progress__primary-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%; /* Full width container */
+    height: 100%;
+    transform-origin: left center;
+    /* This transition handles the "smoothness" of reaching 100% */
+    transition: transform 250ms cubic-bezier(0.4, 0, 0.6, 1);
+
+    /* Force initial state to 0 if no value is provided */
+    transform: scaleX(0);
+}
+
+[dir="rtl"] .mdc-linear-progress__primary-bar {
+    left: auto;
+    right: 0;
+    transform-origin: right center;
+}
+
+.mdc-linear-progress__bar-inner {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-top: var(--mat-progress-bar-active-indicator-height, 4px) solid
+        var(--mat-progress-bar-active-indicator-color, var(--mat-sys-primary));
+}
+
+/* Remove all indeterminate animations to prevent "jumping" */
+.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar,
+.mdc-linear-progress--indeterminate
+    .mdc-linear-progress__primary-bar
+    > .mdc-linear-progress__bar-inner {
+    animation: none !important;
+    left: 0 !important;
+}
+
+@keyframes fillAndFade {
+    0% {
+        transform: scaleX(0);
+        opacity: 1;
+    }
+    80% {
+        transform: scaleX(1);
+        opacity: 1; /* Stay solid until it hits the end */
+    }
+    100% {
+        transform: scaleX(1);
+        opacity: 0; /* Fade out at the very last millisecond */
+    }
+}
+
+.glh-progress-bar-wrapper .mdc-linear-progress__primary-bar {
+    animation: fillAndFade 0.4s linear forwards;
 }

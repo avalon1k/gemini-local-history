@@ -8,11 +8,13 @@ import * as Selectors from "content/core/selectors.js";
 export function thumbUpButton(element) {
     if (!(element instanceof HTMLElement)) return null;
 
-    if (element.matches(Selectors.Gemini.THUMB_UP_BUTTON)) {
+    if (element.matches(Selectors.Gemini.CHAT_STAGE_THUMB_UP_BUTTON)) {
         return element;
     }
 
-    const btn = element.querySelector(Selectors.Gemini.THUMB_UP_BUTTON);
+    const btn = element.querySelector(
+        Selectors.Gemini.CHAT_STAGE_THUMB_UP_BUTTON,
+    );
 
     if (!(btn instanceof HTMLElement)) return null;
 
@@ -26,7 +28,9 @@ export function thumbUpButton(element) {
 export function turnContainer(button) {
     if (!(button instanceof HTMLElement)) return null;
 
-    const container = button.closest(Selectors.Gemini.TURN_CONTAINER);
+    const container = button.closest(
+        Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER,
+    );
 
     if (!(container instanceof HTMLElement)) return null;
 
@@ -41,7 +45,7 @@ export function newChatDialog(overlayContainer) {
     if (!(overlayContainer instanceof HTMLElement)) return null;
 
     const dialog = overlayContainer.querySelector(
-        Selectors.Gemini.NEW_CHAT_DIALOG_CONTAINER,
+        Selectors.Gemini.OVERLAY_NEW_CHAT_DIALOG_CONTAINER,
     );
 
     if (!(dialog instanceof HTMLElement)) return null;
@@ -105,10 +109,25 @@ export function confirmButton(overlayContainer) {
 
     // 2. Find the specific confirm button within the same overlay.
     const btn = overlayContainer.querySelector(
-        Selectors.Gemini.NEW_CHAT_CONFIRM_BUTTON,
+        Selectors.Gemini.OVERLAY_NEW_CHAT_CONFIRM_BUTTON,
     );
 
     if (!(btn instanceof HTMLElement)) return null;
 
     return btn;
+}
+
+/**
+ * find the sibling of a menuBtn
+ * @param {HTMLElement | null} menuContainer
+ * @returns {HTMLElement | null}
+ */
+export function sidebarItem(menuContainer) {
+    if (!(menuContainer instanceof HTMLElement)) return null;
+
+    const item = menuContainer.previousElementSibling; // this is 100% safe. items are my custom elements.
+
+    if (!(item instanceof HTMLElement)) return null;
+
+    return item;
 }

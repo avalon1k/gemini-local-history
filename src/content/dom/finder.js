@@ -6,7 +6,9 @@ import * as Selectors from "content/core/selectors.js";
  * @returns {{ chatHistory: HTMLElement, infiniteScroller: HTMLElement } | null}
  */
 export function chatStage() {
-    const chatHistory = document.querySelector(Selectors.Gemini.CHAT_HISTORY);
+    const chatHistory = document.querySelector(
+        Selectors.Gemini.CHAT_STAGE_HISTORY,
+    );
 
     if (!(chatHistory instanceof HTMLElement)) {
         console.error(

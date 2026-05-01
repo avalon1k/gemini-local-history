@@ -1,4 +1,6 @@
 /* extractStyles.js */
+import { createElementFromTemplate } from "content/core/utils.js"; // for loading bar template
+import * as Templates from "content/core/templates.js";
 
 /**
  * Extracts CSS rules that match at least one element inside root.
@@ -200,7 +202,7 @@ export function removeArchiveStyles() {
  */
 export function showArchiveView(liveView, archiveView) {
     liveView.style.display = "none";
-    archiveView.style.display = "block";
+    archiveView.classList.add("glh-visible");
 }
 
 /**
@@ -210,19 +212,19 @@ export function showArchiveView(liveView, archiveView) {
  * @returns {void}
  */
 export function showLiveView(liveView, archiveView) {
+    archiveView.classList.remove("glh-visible");
     archiveView.style.display = "none";
     liveView.style.display = "contents";
 }
 
 /**
  * UI Helper: Toggles the visibility of the Gemini input container.
- * @param {HTMLElement} inputArea
  * @param {boolean} show
  * @returns {void}
  */
-export function toggleInputArea(inputArea, show) {
-    const inputParent = inputArea.closest("input-container");
-    if (!(inputParent instanceof HTMLElement)) {
+export function toggleInputArea(show) {
+    const inputAreaContainer = document.querySelector("input-container"); // maybe add a Selector for this?
+    if (!(inputAreaContainer instanceof HTMLElement)) {
         console.warn(
             "Gemini Local History: Could not find input-container to toggle.",
         );
@@ -230,8 +232,28 @@ export function toggleInputArea(inputArea, show) {
     }
 
     if (show) {
-        inputParent.style.setProperty("display", "", "important");
-    } else {
-        inputParent.style.setProperty("display", "none", "important");
+        inputAreaContainer.classList.remove("glh-hidden");
+    } else if (!show) {
+        inputAreaContainer.classList.add("glh-hidden");
+    }
+}
+
+/**
+ * @param {HTMLElement} liveView
+ */
+export function toggleLoadingBar(liveView) {
+    const existingBarWrapper = document.querySelector(
+        ".glh-progress-bar-wrapper",
+    );
+
+    if (!existingBarWrapper) {
+        const barWrapper = createElementFromTemplate(
+            Templates.Views.GLH_PROGRESS_BAR_WRAPPER,
+        );
+
+        liveView.insertAdjacentElement("beforebegin", barWrapper);
+        setTimeout(() => {
+            barWrapper.remove();
+        }, 400);
     }
 }
