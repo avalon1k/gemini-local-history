@@ -27,7 +27,7 @@ export function initNewChat() {
             );
             State.processedConfirmButtons = new WeakSet();
             State.processedTurns = new WeakSet();
-            State.previousClickedUrl = window.location.href;
+            State.previousClickedUrl = window.location.origin + "/app"; // avoids potential routing race condition
             Events.dispatch(Events.Type.NEW_CHAT_RESET_STATE, {}); // fixes broken state
         });
     });

@@ -201,8 +201,8 @@ export function removeArchiveStyles() {
  * @returns {void}
  */
 export function showArchiveView(liveView, archiveView) {
+    archiveView.style.display = "block";
     liveView.style.display = "none";
-    archiveView.classList.add("glh-visible");
 }
 
 /**
@@ -212,7 +212,6 @@ export function showArchiveView(liveView, archiveView) {
  * @returns {void}
  */
 export function showLiveView(liveView, archiveView) {
-    archiveView.classList.remove("glh-visible");
     archiveView.style.display = "none";
     liveView.style.display = "contents";
 }

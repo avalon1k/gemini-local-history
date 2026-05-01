@@ -40,7 +40,7 @@ export function watchElement(
         onRemoved: onRemoved,
         onAttribute: onAttribute,
     });
-    console.log(msg);
+    if (msg) console.log(msg);
 
     return () => observer.stop(); // cleanup for model-response completion observer
 }

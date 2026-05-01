@@ -41,6 +41,13 @@ export function initSidebar(infiniteScroller) {
          *   - first turn
          *   It shows the new chat selected in both. (means refreshLocalHistorySidebar() is being called twice.)
          *   Need to make sure this event only fires once per URL update.
+         *
+         *   NOTE: ALSO getting dupes on second turn of this. its a sidebar open problem, not a fresh chat.
+         */
+        console.log("APP_URL_UPDATE");
+        /* TODO:
+         * make the new chat ease-in into the sidebar, instead of just refreshing it.
+         * idk how to do it. Logics gonna be messy.
          */
         refreshLocalHistorySidebar(infiniteScroller);
     });
@@ -187,7 +194,7 @@ function createSidebarItem(record) {
 
     if (record.url === window.location.href) {
         const itemLink = item.querySelector("a");
-        itemLink.classList.add("glh-selected"); // TODO: not working | also needs to be removed on NewChat
+        itemLink.classList.add("glh-selected");
     }
 
     return item;
@@ -333,7 +340,7 @@ function initItemActionMenu(menuBtnContainer) {
 
         const item = RelativeFind.sidebarItem(menuBtnContainer);
         console.log(item);
-        const url = item.getAttribute("[data-glh-sidebar-url]");
+        const url = item.getAttribute("data-glh-sidebar-url");
 
         switch (actionId) {
             case "download-button":
@@ -403,4 +410,14 @@ function renameItem(url) {}
  * @param {string} url
  * @returns {Void}
  */
-function deleteItem(url) {}
+function deleteItem(url) {
+    // The Database Purge: Remove the entry from IndexedDB.
+    //
+    // The UI Cleanup: Remove the sidebar item from the DOM (or re-render the sidebar).
+    //
+    // The "Active View" Check: This is the most important for UX. If a user deletes the chat they are currently looking at, you should probably:
+    //
+    //     Switch the view back to Live mode.
+    //
+    //     Clear the previousClickedUrl state so they don't get stuck in a "ghost" view.
+}

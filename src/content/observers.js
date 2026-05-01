@@ -78,7 +78,7 @@ export async function initObservers() {
                 if (done) return;
                 done = true;
 
-                quietTimer.cancel();
+                quietTimer?.cancel();
                 clearTimeout(absoluteTimer);
                 cleanupObserver();
 
@@ -89,13 +89,23 @@ export async function initObservers() {
                 );
             };
 
-            const absoluteTimer = setTimeout(finish, 5000); // 3000 was too short (race condiiton)
+            const quietMs = 2000; // 1500 was too short
+            const absoluteMs = 3000;
 
-            const quietTimer = Utils.createTimer(1000, finish); // 300 was too short. (race condition)
+            const absoluteTimer = setTimeout(finish, absoluteMs);
+            let quietTimer = null;
+
+            function startQuietTimer() {
+                if (!quietTimer) {
+                    quietTimer = Utils.createTimer(quietMs, finish);
+                } else {
+                    quietTimer.restart(quietMs);
+                }
+            }
 
             const cleanupObserver = Utils.watchElement(turnContainer, {
-                onAdded: () => quietTimer.restart(1000),
-                onAttribute: () => quietTimer.restart(1000),
+                onAdded: startQuietTimer,
+                onAttribute: startQuietTimer,
                 config: {
                     attributes: true,
                     childList: true,
