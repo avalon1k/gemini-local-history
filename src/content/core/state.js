@@ -5,6 +5,7 @@
  * @property {WeakSet} processedTurns
  * @property {WeakSet} processedConfirmButtons
  * @property {string} previousClickedUrl
+ * @property {string} email
  */
 
 /**
@@ -20,4 +21,13 @@ export const State = {
 
     /** Tracks last clicked sidebar URL for selection guards */
     previousClickedUrl: window.location.href,
+
+    /** The Current email found in the google profile picture aria-label */
+    email: "",
+
+    /** The fingerprint found from computeFingerprint() on the first turn */
+    fingerprint: "",
+
+    /** If we already this chat's style bundle in the DB */
+    bundleExists: false,
 };

@@ -89,6 +89,10 @@ export async function initObservers() {
                 );
             };
 
+            /* NOTE:
+             * both of these are not the issue I don't think. Because it's still happening.
+             * codeblocks are sometimes not getting their styles scraped.
+             */
             const quietMs = 2000; // 1500 was too short
             const absoluteMs = 3000;
 

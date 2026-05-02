@@ -475,7 +475,9 @@ a.conversation.glh-selected
 }
 
 /* hides the input area */
-.glh-hidden {
+input-container.glh-hidden,
+input-container.glh-hidden * {
+    /* visibility: hidden !important; */
     display: none !important;
 }
 

@@ -30,12 +30,16 @@ export const Gemini = Object.freeze({
     OVERLAY_NEW_CHAT_DIALOG_CONTAINER: 'mat-dialog-container[role="dialog"]',
     OVERLAY_NEW_CHAT_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
 
+    INPUT_CONTAINER: "input-container.input-gradient",
+
     CHAT_STAGE_SCROLLER:
         'infinite-scroller[data-test-id="chat-history-container"]',
     CHAT_STAGE_HISTORY: "#chat-history",
     CHAT_STAGE_THUMB_UP_BUTTON: "thumb-up-button",
     CHAT_STAGE_TURN_CONTAINER: ".conversation-container",
     CHAT_STAGE_AUTOSUGGEST_SCRIM: ".autosuggest-scrim",
+
+    GOOGLE_ACCOUNT: 'a[href^="https://accounts.google.com/SignOutOptions"]',
 });
 
 /**

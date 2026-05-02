@@ -3,6 +3,7 @@ import * as Styles from "content/modules/extractStyles.js";
 import * as Db from "content/db.js";
 import * as Events from "content/core/customEvents.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
+import { State } from "content/core/state.js";
 
 /**
  * @typedef {Object} TurnCompletedEvent
@@ -55,7 +56,7 @@ export async function scrapeAndSave(turnContainer) {
 
     // ---- CLONE FULL TURN ----
     const clonedTurn = turnContainer.cloneNode(true);
-    if (!(clonedTurn instanceof Element)) return;
+    if (!(clonedTurn instanceof HTMLElement)) return;
 
     try {
         const { title, turnData } = buildTurnData(
@@ -63,23 +64,28 @@ export async function scrapeAndSave(turnContainer) {
             modelResponse,
             clonedTurn,
         );
-        let fingerprint = null;
-        const existingChat = await Db.getChat(window.location.href);
 
-        // URL doesn't exist in DB (first turn of new chat)
-        if (!existingChat) {
-            fingerprint = await computeFingerprint(turnContainer);
-            const { cssText } = Styles.extract(turnContainer);
+        // If chat is new
+        if (!State.fingerprint) {
+            State.fingerprint = await computeFingerprint(turnContainer);
+            State.bundleExists = await Db.styleBundleExists(State.fingerprint);
+        }
 
+        // If chat is new AND there was no style bundle found in the DB
+        if (!State.bundleExists) {
+            const cssText = Styles.extract(turnContainer);
             if (cssText) {
-                await Db.saveStyleBundle(fingerprint, cssText);
+                await Db.saveStyleBundle(State.fingerprint, cssText);
+                State.bundleExists = true;
             }
         }
+
         await Db.saveChatTurn(
             window.location.href,
+            State.email,
             title,
             turnData,
-            fingerprint,
+            State.fingerprint,
         );
 
         Events.dispatch(Events.Type.APP_URL_UPDATE, {}); // this should maybe pass the URL instead of sidebar getting it itself. it's more effort though.

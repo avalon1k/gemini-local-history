@@ -5,6 +5,7 @@ import Dexie from "dexie";
  * @typedef {Object} ChatRecord
  * @property {string} url
  * @property {string} title
+ * @property {string} email
  * @property {number} timestamp
  * @property {string|null} fingerprint
  */
@@ -12,7 +13,7 @@ import Dexie from "dexie";
 /**
  * @typedef {Object} ChatEntry
  * @property {number=} id
- * @property {string} chatUrl
+ * @property {string} url
  * @property {number} timestamp
  * @property {string} prompt
  * @property {string} response
@@ -50,13 +51,13 @@ const db = /** @type {GeminiLocalHistoryDB} */ (
 /**
  * SCHEMA DEFINITION
  * chats: Primary key is the URL. Indexed by timestamp and fingerprint.
- * entries: Auto-incrementing ID. Indexed by chatUrl (Foreign Key) and timestamp.
+ * entries: Auto-incrementing ID. Indexed by url (Foreign Key) and timestamp.
  * styleBundles: Primary key is fingerprint.
  */
 db.version(1).stores({
     // LAW: 1st is Primary, others are Indexes
-    chats: "url, timestamp, fingerprint",
-    entries: "++id, chatUrl, timestamp",
+    chats: "url, email, timestamp, fingerprint, title", // NOTE: title is for a future searching feature
+    entries: "++id, url, timestamp",
     styleBundles: "fingerprint",
 });
 
@@ -71,28 +72,36 @@ export async function initDB() {
 
 /**
  * HELPER: Save a new Turn
- * Updates the chat metadata (title/timestamp/fingerprint) and adds a new entry record.
+ * Updates the chat metadata and adds a new entry record.
  * @param {string} url - current window.location.href
  * @param {string} title - First 15-30 chars of the prompt
+ * @param {string} email - the current email found in the profilePic's aria-label
  * @param {TurnData} data - { prompt, response, outerHtml, plaintext }
  * @param {string|null} fingerprint
  */
-export async function saveChatTurn(url, title, data, fingerprint = null) {
+export async function saveChatTurn(
+    url,
+    email,
+    title,
+    data,
+    fingerprint = null,
+) {
     const now = Date.now();
 
     return await db.transaction("rw", [db.chats, db.entries], async () => {
         const existingChat = await db.chats.get(url);
 
         await db.chats.put({
-            url,
-            title: existingChat?.title || title,
-            timestamp: now,
-            fingerprint: existingChat?.fingerprint || fingerprint || null,
+            url, // index
+            timestamp: now, // index
+            fingerprint: existingChat?.fingerprint || fingerprint || null, // index
+            title: existingChat?.title || title, // index
+            email, // index
         });
 
         await db.entries.add({
             /* ++id is automatically added by dexie. */
-            chatUrl: url, // index
+            url, // index
             timestamp: now, // index
 
             /* actual data */
@@ -120,36 +129,41 @@ export async function saveStyleBundle(fingerprint, cssText) {
 }
 
 /**
- * HELPER: Get Fingerprint by URL
- * Keeps fingerprint access abstracted behind the DB layer.
- * @param {string} url
- * @returns {Promise<string|null>}
+ * Check if the current fingerprint's styleBundle exists in the DB
+ * @param {string} fingerprint
+ * @returns {Promise<boolean>}
  */
-async function getChatFingerprint(url) {
-    const chat = await db.chats.get(url);
-    return chat?.fingerprint || null;
+export async function styleBundleExists(fingerprint) {
+    // .count() is much faster than .get() for existence checks
+    const count = await db.styleBundles
+        .where("fingerprint")
+        .equals(fingerprint)
+        .count();
+    return count > 0;
 }
 
 /**
  * HELPER: Get Style Bundle by Fingerprint
- * @param {string} url
- * @returns {Promise<StyleBundle|undefined|null>}
+ * @param {string} fingerprint
+ * @returns {Promise<StyleBundle|undefined>}
  */
-export async function getStyleBundle(url) {
-    const fingerprint = await getChatFingerprint(url);
-    if (!fingerprint) return null;
-
+export async function getStyleBundle(fingerprint) {
     return await db.styleBundles.get(fingerprint);
 }
 
 /**
- * HELPER: Get Sidebar Records
- * Fetches only the metadata for the sidebar list.
+ * HELPER: Get most recent sidebar Records for a specific email
  * @param {number} limit
+ * @param {string} email
  * @returns {Promise<ChatRecord[]>}
  */
-export async function getRecentChatList(limit = 25) {
-    return await db.chats.orderBy("timestamp").reverse().limit(limit).toArray();
+export async function getRecentChatList(limit = 25, email) {
+    return await db.chats
+        .where("email")
+        .equals(email)
+        .reverse() // ascending order
+        .sortBy("timestamp") // sort by most recent
+        .then((chats) => chats.slice(0, limit)); // Limit the results
 }
 
 /**
@@ -159,7 +173,7 @@ export async function getRecentChatList(limit = 25) {
  * @returns {Promise<ChatEntry[]>}
  */
 export async function getChatEntries(url) {
-    return await db.entries.where("chatUrl").equals(url).sortBy("timestamp");
+    return await db.entries.where("url").equals(url).sortBy("timestamp");
 }
 
 /**
@@ -177,7 +191,7 @@ export async function getChat(url) {
  */
 export async function deleteFullChat(url) {
     return await db.transaction("rw", [db.chats, db.entries], async () => {
-        await db.entries.where("chatUrl").equals(url).delete();
+        await db.entries.where("url").equals(url).delete();
         await db.chats.delete(url);
     });
 }

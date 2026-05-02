@@ -49,6 +49,8 @@ export function initSidebar(infiniteScroller) {
          * make the new chat ease-in into the sidebar, instead of just refreshing it.
          * idk how to do it. Logics gonna be messy.
          */
+        // NOTE: url updates should be fine, but definitely needs testing.
+        // Should be fine because the email was found at page load.
         refreshLocalHistorySidebar(infiniteScroller);
     });
     Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
@@ -88,7 +90,7 @@ export async function refreshLocalHistorySidebar(infiniteScroller) {
      * eventually this needs to be dynamic. Meaning, more records and items are fetched as you scroll.
      * this is hardcoded at 25.
      */
-    const records = await Db.getRecentChatList(25);
+    const records = await Db.getRecentChatList(25, State.email);
     if (records.length === 0) return;
 
     const fragment = createFragmentFromRecords(records);

@@ -159,183 +159,45 @@ async function handleViewSwitch(event, refs) {
  */
 async function switchToArchive(refs, url) {
     const { liveView, archiveView, archiveScroller } = refs;
-    const profiler = createArchiveProfiler("template", archiveScroller);
+
     Styles.toggleLoadingBar(liveView);
 
-    profiler.mark("start");
-
     const [entries, styleBundle] = await Promise.all([
-        Db.getChatEntries(url),
+        Db.getChatEntries(url), // NOTE: This is safe. It does not need State.email
         Db.getStyleBundle(url),
     ]);
 
-    profiler.mark("data-ready");
-
     Styles.injectArchiveStyles(styleBundle?.cssText || "");
-
-    archiveScroller.scrollTop = 0;
+    Styles.showArchiveView(liveView, archiveView);
 
     const template = document.createElement("template");
     template.innerHTML = entries.map((e) => e.outerHtml).join("");
 
+    // let the DOM calculate everything while hidden
+    archiveView.style.display = "block";
+    archiveView.style.visibility = "hidden";
+    archiveView.style.pointerEvents = "none";
+
+    archiveScroller.scrollTop = 0;
     archiveScroller.replaceChildren(template.content);
 
-    Styles.showArchiveView(liveView, archiveView);
+    liveView.style.display = "none";
     Styles.toggleInputArea(false);
 
+    // 3 rAFs seems to be the magic number to reduce the jank
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
 
-    profiler.mark("before-scroll");
+    // now layouts have been calculated
+    archiveView.style.visibility = "";
+    archiveView.style.pointerEvents = "";
 
-    profiler.measure("data load", "start", "data-ready");
-    profiler.measure("time until scroll", "start", "before-scroll");
+    await new Promise(requestAnimationFrame);
 
-    await profiler.measureScrollJank(() => {
-        archiveScroller.scrollTo({
-            top: archiveScroller.scrollHeight,
-            behavior: "smooth",
-        });
-    });
-
-    profiler.measure("scroll duration", "scroll-start", "scroll-end");
-}
-
-/**
- * @param {HTMLElement} root
- */
-async function waitForArchiveLayoutToSettle(root) {
-    if (!(root instanceof HTMLElement)) return;
-    // Wait for web fonts, if relevant.
-    if (document.fonts?.ready) {
-        await document.fonts.ready;
-    }
-
-    // Wait for images already in DOM.
-    const nodeList = root.querySelectorAll("img");
-    if (!(nodeList instanceof Iterator)) return;
-    const images = [...nodeList];
-
-    await Promise.allSettled(
-        images.map((img) => {
-            if (img.complete) return Promise.resolve();
-
-            if (img.decode) {
-                return img.decode().catch(() => {});
-            }
-
-            return new Promise((resolve) => {
-                img.addEventListener("load", resolve, { once: true });
-                img.addEventListener("error", resolve, { once: true });
-            });
-        }),
-    );
-
-    // Force layout now that fonts/images are more likely stable.
-    void root.offsetHeight;
-
-    // Wait until size stops changing for a couple frames.
-    let lastHeight = -1;
-    let stableFrames = 0;
-
-    while (stableFrames < 2) {
-        await new Promise(requestAnimationFrame);
-
-        const height = root.scrollHeight;
-
-        if (height === lastHeight) {
-            stableFrames++;
-        } else {
-            stableFrames = 0;
-            lastHeight = height;
-        }
-    }
-}
-
-function createArchiveProfiler(label, scroller) {
-    const id = `${label}-${crypto.randomUUID()}`;
-
-    const mark = (name) => performance.mark(`${id}:${name}`);
-
-    const measure = (name, start, end) => {
-        performance.measure(
-            `${label}: ${name}`,
-            `${id}:${start}`,
-            `${id}:${end}`,
-        );
-
-        const entry = performance.getEntriesByName(`${label}: ${name}`).at(-1);
-        console.log(`[${label}] ${name}: ${entry.duration.toFixed(2)}ms`);
-    };
-
-    async function measureScrollJank(scrollFn) {
-        let frames = 0;
-        let slowFrames = 0;
-        let worstFrame = 0;
-        let last = performance.now();
-        let running = true;
-
-        function tick(now) {
-            if (!running) return;
-
-            const delta = now - last;
-            last = now;
-
-            frames++;
-            worstFrame = Math.max(worstFrame, delta);
-
-            // 60fps frame budget is ~16.67ms.
-            if (delta > 20) slowFrames++;
-
-            requestAnimationFrame(tick);
-        }
-
-        requestAnimationFrame(tick);
-
-        const startTop = scroller.scrollTop;
-
-        mark("scroll-start");
-        scrollFn();
-
-        await waitForScrollEnd(scroller, startTop);
-
-        running = false;
-        mark("scroll-end");
-
-        console.log(`[${label}] scroll frames:`, {
-            frames,
-            slowFrames,
-            worstFrame: `${worstFrame.toFixed(2)}ms`,
-        });
-    }
-
-    return { mark, measure, measureScrollJank };
-}
-
-function waitForScrollEnd(scroller, startTop) {
-    return new Promise((resolve) => {
-        let lastTop = startTop;
-        let stableFrames = 0;
-
-        function check() {
-            const currentTop = scroller.scrollTop;
-
-            if (currentTop === lastTop) {
-                stableFrames++;
-            } else {
-                stableFrames = 0;
-                lastTop = currentTop;
-            }
-
-            // Smooth scroll usually has ended once position is stable for a few frames.
-            if (stableFrames >= 4) {
-                resolve();
-            } else {
-                requestAnimationFrame(check);
-            }
-        }
-
-        requestAnimationFrame(check);
+    archiveScroller.scrollTo({
+        top: archiveScroller.scrollHeight,
+        behavior: "smooth",
     });
 }
 

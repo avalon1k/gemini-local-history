@@ -64,3 +64,21 @@ export function overlayContainer() {
 
     return container;
 }
+
+/**
+ * Finds the email from the profile picture <a> tag's aria-label
+ * @returns {string | null}
+ */
+export function email() {
+    const profilePic = document.querySelector(Selectors.Gemini.GOOGLE_ACCOUNT);
+    if (!(profilePic instanceof HTMLElement)) return null;
+
+    const label = profilePic.getAttribute("aria-label"); // Target the aria-label
+    if (!label) return null;
+
+    // Regex to capture content inside the first set of parentheses
+    const match = label.match(/\(([^)]+)\)/);
+
+    // match[1] is just the captured group: "user@gmail.com"
+    return match ? match[1] : null;
+}

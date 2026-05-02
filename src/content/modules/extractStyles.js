@@ -1,18 +1,19 @@
 /* extractStyles.js */
 import { createElementFromTemplate } from "content/core/utils.js"; // for loading bar template
 import * as Templates from "content/core/templates.js";
+import * as Selectors from "content/core/selectors.js";
 
 /**
  * Extracts CSS rules that match at least one element inside root.
  * @param {HTMLElement} root
- * @returns {{ cssText: string }}
+ * @returns {string}
  */
 export function extract(root) {
     if (!(root instanceof HTMLElement)) {
         console.error(
             "Gemini Local History: Extraction failed - root is not an HTMLElement.",
         );
-        return { cssText: "" };
+        return "";
     }
 
     /** @type {string[]} */
@@ -44,9 +45,7 @@ export function extract(root) {
         );
     }
 
-    return {
-        cssText: finalCss,
-    };
+    return finalCss;
 }
 
 /**
@@ -156,6 +155,10 @@ function getAtRuleName(rule) {
     return rule.cssText.split("{")[0].trim();
 }
 
+/* TODO:
+ * Move all of these view.js functions out into a separate file.
+ */
+
 /**
  * Injects CSS into the document head for the archive view.
  * @param {string} cssText
@@ -217,24 +220,23 @@ export function showLiveView(liveView, archiveView) {
 }
 
 /**
- * UI Helper: Toggles the visibility of the Gemini input container.
+ * UI Helper: Toggles the visibility of the Gemini input container and all its children.
  * @param {boolean} show
  * @returns {void}
  */
 export function toggleInputArea(show) {
-    const inputAreaContainer = document.querySelector("input-container"); // maybe add a Selector for this?
-    if (!(inputAreaContainer instanceof HTMLElement)) {
+    const inputContainer = document.querySelector(
+        Selectors.Gemini.INPUT_CONTAINER,
+    );
+
+    if (!(inputContainer instanceof HTMLElement)) {
         console.warn(
             "Gemini Local History: Could not find input-container to toggle.",
         );
         return;
     }
 
-    if (show) {
-        inputAreaContainer.classList.remove("glh-hidden");
-    } else if (!show) {
-        inputAreaContainer.classList.add("glh-hidden");
-    }
+    inputContainer.classList.toggle("glh-hidden", !show);
 }
 
 /**
