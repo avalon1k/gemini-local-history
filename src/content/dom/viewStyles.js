@@ -1,0 +1,107 @@
+/* viewStyles.js */
+import * as Selectors from "content/core/selectors.js";
+import * as Templates from "content/core/templates.js";
+import * as Utils from "content/core/utils.js";
+
+/**
+ * Injects CSS into the document head for the archive view.
+ * @param {string} cssText
+ * @returns {void}
+ */
+export function injectArchiveStyles(cssText) {
+    let style = document.querySelector("#archiveStyle");
+
+    if (!style) {
+        style = document.createElement("style");
+        style.id = "archiveStyle";
+        document.head.appendChild(style);
+    }
+
+    if (!cssText) {
+        console.warn(
+            "Gemini Local History: injectArchiveStyles called with empty text.",
+        );
+    }
+
+    style.textContent = cssText;
+}
+
+/**
+ * Clears the archive style block.
+ * @returns {void}
+ */
+export function removeArchiveStyles() {
+    const style = document.querySelector("#archiveStyle");
+    if (style) {
+        style.textContent = "";
+    } else {
+        console.warn(
+            "Gemini Local History: removeArchiveStyles() called but #archiveStyle not found.",
+        );
+    }
+}
+
+/**
+ * NOTE: unused
+ *
+ * UI Helper: Shows the archive view and hides the live view.
+ * @param {HTMLElement} liveView
+ * @param {HTMLElement} archiveView
+ * @returns {void}
+ */
+export function showArchiveView(liveView, archiveView) {
+    archiveView.style.display = "block";
+    liveView.style.display = "none";
+}
+
+/**
+ * UI Helper: Shows the live view and hides the archive view.
+ * @param {HTMLElement} liveView
+ * @param {HTMLElement} archiveView
+ * @returns {void}
+ */
+export function showLiveView(liveView, archiveView) {
+    archiveView.style.display = "none";
+    liveView.style.display = "contents";
+}
+
+/**
+ * UI Helper: Toggles the visibility of the Gemini input container and all its children.
+ * @param {boolean} show
+ * @returns {void}
+ */
+export function toggleInputArea(show) {
+    const inputContainer = document.querySelector(
+        Selectors.Gemini.INPUT_CONTAINER,
+    );
+
+    if (!(inputContainer instanceof HTMLElement)) {
+        console.warn(
+            "Gemini Local History: Could not find input-container to toggle.",
+        );
+        return;
+    }
+    console.log("toggleInputArea");
+
+    inputContainer.classList.toggle("glh-hidden", !show);
+}
+
+/**
+ * @param {HTMLElement} liveView
+ */
+export function toggleLoadingBar(liveView) {
+    const existingBarWrapper = document.querySelector(
+        ".glh-progress-bar-wrapper",
+    );
+
+    if (!existingBarWrapper) {
+        const barWrapper = Utils.createElementFromTemplate(
+            Templates.Views.GLH_PROGRESS_BAR_WRAPPER,
+        );
+
+        liveView.insertAdjacentElement("beforebegin", barWrapper);
+        setTimeout(() => {
+            barWrapper.remove();
+        }, 400);
+    }
+}

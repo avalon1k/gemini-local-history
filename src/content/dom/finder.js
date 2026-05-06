@@ -10,23 +10,13 @@ export function chatStage() {
         Selectors.Gemini.CHAT_STAGE_HISTORY,
     );
 
-    if (!(chatHistory instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: Critical Error - CHAT_HISTORY container not found.",
-        );
-        return null;
-    }
+    if (!(chatHistory instanceof HTMLElement)) return null;
 
     const infiniteScroller = chatHistory.querySelector(
         Selectors.Gemini.CHAT_STAGE_SCROLLER,
     );
 
-    if (!(infiniteScroller instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: Critical Error - CHAT_STAGE_SCROLLER not found inside history.",
-        );
-        return null;
-    }
+    if (!(infiniteScroller instanceof HTMLElement)) return null;
 
     return { chatHistory, infiniteScroller };
 }
@@ -37,15 +27,15 @@ export function chatStage() {
  */
 export function sidebarScroller() {
     const scroller = document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER);
+    if (!(scroller instanceof HTMLElement)) return null;
 
-    if (!(scroller instanceof HTMLElement)) {
-        console.warn(
-            "Gemini Local History: SIDEBAR_SCROLLER not found in document.",
-        );
-        return null;
-    }
+    const convList = scroller.querySelector(
+        Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
+    );
+    const nagBox = scroller.querySelector(Selectors.Gemini.SIDEBAR_NAG_BOX);
 
-    return scroller;
+    // these also need to exist at time of sidebar init
+    if (convList || nagBox) return scroller;
 }
 
 /**
@@ -57,10 +47,7 @@ export function overlayContainer() {
         Selectors.Gemini.OVERLAY_CONTAINER,
     );
 
-    if (!(container instanceof HTMLElement)) {
-        console.warn("Gemini Local History: OVERLAY_CONTAINER not found.");
-        return null;
-    }
+    if (!(container instanceof HTMLElement)) return null;
 
     return container;
 }
@@ -81,4 +68,16 @@ export function email() {
 
     // match[1] is just the captured group: "user@gmail.com"
     return match ? match[1] : null;
+}
+
+/**
+ * @returns {HTMLElement | null} The last .conversation-container
+ */
+export function turnContainer() {
+    const turns = Array.from(
+        document.querySelectorAll(Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER),
+    );
+    const last = turns[turns.length - 1];
+
+    return last instanceof HTMLElement ? last : null;
 }

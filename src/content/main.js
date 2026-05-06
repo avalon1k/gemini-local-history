@@ -4,15 +4,16 @@ import * as Find from "content/dom/finder.js";
 import { State } from "content/core/state.js";
 
 // src/content/main.js
-console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!");
+console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!", `${State.instanceId}`);
 
 async function bootstrap() {
     const email = Find.email();
     if (!email) {
-        console.error("CRITICAL ERROR: email not found.");
-        return;
+        console.error("Gemini Local History: email not found.");
+        return; // we have to end here.
     }
     State.email = email;
+    State.browserUrl.add(window.location.href);
 
     try {
         await initDB();

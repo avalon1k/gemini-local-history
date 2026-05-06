@@ -1,9 +1,10 @@
 /* scrapeTurn.js */
-import * as Styles from "content/modules/extractStyles.js";
 import * as Db from "content/db.js";
 import * as Events from "content/core/customEvents.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
+import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
+import { extractRelevantRules } from "content/dom/extractStyles.js";
 
 /**
  * @typedef {Object} TurnCompletedEvent
@@ -19,18 +20,18 @@ export function initScrapeTurn() {
     Events.listen(
         Events.Type.DOM_TURN_COMPLETED,
         (/** @type {CustomEvent} */ { detail }) => {
-            const turnContainer = detail;
+            const { turnContainer } = detail;
             if (turnContainer instanceof HTMLElement) {
                 scrapeAndSave(turnContainer);
             } else {
                 console.warn(
-                    "Gemini Local History: initScraper() > DOM_TURN_COMPLETED listener() > turnContainer is not an HTMLElement",
+                    "Gemini Local History: scrapeTurn.js(): turnContainer is not an HTMLElement.",
+                    turnContainer,
                 );
-                console.log(turnContainer);
             }
         },
     );
-    console.log("Gemini Local History: initScraper() initialized");
+    console.log("Gemini Local History: initScrapeTurn() initialized");
 }
 
 /**
@@ -40,81 +41,63 @@ export function initScrapeTurn() {
 export async function scrapeAndSave(turnContainer) {
     const { userQuery, modelResponse } =
         RelativeFind.turnComponents(turnContainer);
-
-    if (!userQuery || !modelResponse) {
-        console.warn(
-            "Gemini Local History: Missing turn elements inside container.",
-        );
-        return;
-    }
-    // right before cloneNode(true)
-    console.log(
-        "live code blocks at scrape time:",
-        turnContainer.querySelectorAll("code-block").length,
-        turnContainer.querySelectorAll('[data-test-id="code-content"]').length,
-    );
-
-    // ---- CLONE FULL TURN ----
-    const clonedTurn = turnContainer.cloneNode(true);
-    if (!(clonedTurn instanceof HTMLElement)) return;
-
     try {
+        if (!userQuery || !modelResponse) {
+            console.warn(
+                "Gemini Local History: Missing turn elements inside container.",
+            );
+            return;
+        }
+
+        // ---- CLONE FULL TURN ----
+        const clonedTurn = turnContainer.cloneNode(true);
+        if (!(clonedTurn instanceof HTMLElement)) return;
+
         const { title, turnData } = buildTurnData(
             userQuery,
             modelResponse,
             clonedTurn,
         );
-
-        // If chat is new
-        if (!State.fingerprint) {
-            State.fingerprint = await computeFingerprint(turnContainer);
-            State.bundleExists = await Db.styleBundleExists(State.fingerprint);
+        const url = window.location.href;
+        if (url === window.location.origin + "/app") {
+            console.error("scrapeAndSave(): /app case: ", url);
+            return;
         }
 
-        // If chat is new AND there was no style bundle found in the DB
-        if (!State.bundleExists) {
-            const cssText = Styles.extract(turnContainer);
-            if (cssText) {
-                await Db.saveStyleBundle(State.fingerprint, cssText);
-                State.bundleExists = true;
-            }
+        const chatData = {
+            url: url,
+            email: State.email,
+            title: title,
+        };
+
+        const styleData = await scrapeSheets(turnContainer);
+
+        await Db.saveChatTurn(chatData, turnData, styleData);
+
+        // This avoids sending unnecessary update events to sidebar.js
+        if (!State.browserUrl.has(url)) {
+            console.log("Unique URL change event in scrapeAndSave");
+            Events.dispatch(Events.Type.APP_URL_UPDATE, {});
+            State.browserUrl.add(url);
         }
 
-        await Db.saveChatTurn(
-            window.location.href,
-            State.email,
-            title,
-            turnData,
-            State.fingerprint,
-        );
-
-        Events.dispatch(Events.Type.APP_URL_UPDATE, {}); // this should maybe pass the URL instead of sidebar getting it itself. it's more effort though.
-
-        const bc = new BroadcastChannel(Events.Type.BROADCAST);
-        bc.postMessage({
-            mode: Events.Mode.BROADCAST_SYNC_HISTORY,
-            url: window.location.href,
-        });
-        bc.close();
+        // sync state to other tabs
+        Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
 
         console.log("Gemini Local History: Turn saved successfully.");
     } catch (err) {
-        console.error("Gemini Local History: Failed to save turn:", err);
+        console.error("Gemini Local History: Failed to save turn.", err);
     }
 }
 
 /**
  * Builds normalized turn data from the live user/model nodes
  * plus the cleaned cloned turn HTML.
- * @param {Element} userQuery
- * @param {Element} modelResponse
- * @param {Element} clonedTurn
- * @returns {{ title: string, turnData: {
- *   prompt: string,
- *   response: string,
- *   outerHtml: string,
- *   plaintext: string
- * }}}
+ * @param {HTMLElement} userQuery
+ * @param {HTMLElement} modelResponse
+ * @param {HTMLElement} clonedTurn
+ * @returns {{ title: string, turnData: {outerHtml: string, plaintext: string} }}
+ }}
  */
 function buildTurnData(userQuery, modelResponse, clonedTurn) {
     const queryLines = userQuery.querySelectorAll(".query-text-line");
@@ -131,12 +114,9 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
             ? modelResponse.textContent.trim()
             : "";
 
-    const title =
-        promptText.substring(0, 35) + (promptText.length > 35 ? "..." : "");
+    const title = promptText.substring(0, 35);
 
     const turnData = {
-        prompt: promptText,
-        response: responseText,
         outerHtml: clonedTurn.outerHTML,
         plaintext: `${promptText}\n\n${responseText}`,
     };
@@ -145,66 +125,39 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
 }
 
 /**
- * Computes a stable fingerprint for the current Gemini DOM/CSS build.
- * @param {Element} turnContainer
- * @returns {Promise<string>}
- * */
-async function computeFingerprint(turnContainer) {
-    // gets all content hash file names
-    const assetSet = new Set(
-        Array.from(
-            document.querySelectorAll(
-                'script[src], link[rel="stylesheet"][href]',
-            ),
-        )
-            .map((el) => {
-                let url = "";
+ * @param {HTMLElement} turnContainer
+ * @returns {Promise<import("content/db.js").StyleData>}
+ */
+async function scrapeSheets(turnContainer) {
+    const sheets = Array.from(document.styleSheets);
+    const newStyleIds = [];
+    const newStyles = [];
 
-                if (el instanceof HTMLScriptElement) {
-                    url = el.src;
-                } else if (el instanceof HTMLLinkElement) {
-                    url = el.href;
-                }
+    for (const sheet of sheets) {
+        if (State.processedSheets.has(sheet)) continue;
+        State.processedSheets.add(sheet);
 
-                // Strip query params and get the filename
-                return url.split("/").pop()?.split("?")[0] || "";
-            })
-            .filter((name) => /[.-][a-f0-9]{8,32}\./i.test(name)), // look for content hashes ONLY
-    );
-    // Now sort the UNIQUE names from that set and join
-    const assetString = Array.from(assetSet).sort().join("|");
+        const hash = await Utils.createHashFromSheet(sheet);
+        if (!hash) continue; // Fail fast on CORS/Inaccessible sheets
 
-    const ngAttributes = new Set();
-    const walker = document.createTreeWalker(
-        turnContainer,
-        NodeFilter.SHOW_ELEMENT,
-    );
-
-    // gets 20 unique angular component IDs
-    while (walker.nextNode() && ngAttributes.size < 20) {
-        const el = walker.currentNode;
-        if (!(el instanceof Element)) continue;
-
-        for (const attr of Array.from(el.attributes)) {
-            if (
-                attr.name.startsWith("_ngcontent") ||
-                attr.name.startsWith("_nghost")
-            ) {
-                ngAttributes.add(attr.name);
-            }
+        // If it's in IDB, we just need the ID to link to the Chat record
+        if (await Db.styleExists(hash)) {
+            newStyleIds.push(hash);
+            continue;
         }
+        // Await the idle period
+        await new Promise((resolve) => requestIdleCallback(resolve));
+
+        // Now run the heavy work.
+        const cssText = extractRelevantRules(sheet, turnContainer);
+        if (!cssText.length) continue;
+
+        newStyleIds.push(hash);
+        newStyles.push({
+            styleId: hash,
+            cssText: cssText,
+        });
     }
 
-    // builds the hash from those two strings
-    const domString = Array.from(ngAttributes).sort().join(",");
-    const combined = `${assetString}::${domString}`;
-    const msgUint8 = new TextEncoder().encode(combined);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-
-    return (
-        Array.from(new Uint8Array(hashBuffer))
-            // "%02x" equivalent
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("")
-    );
+    return { newStyleIds, newStyles };
 }

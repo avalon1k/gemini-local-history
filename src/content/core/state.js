@@ -1,4 +1,5 @@
 /* state.js */
+import * as Events from "content/core/customEvents.js";
 
 /**
  * @typedef {Object} State
@@ -13,21 +14,24 @@
  * Keep this minimal and focused on cross-module concerns only.
  */
 export const State = {
-    /** Tracks processed turn containers to prevent duplicate saves */
-    processedTurns: new WeakSet(),
+    // Tracks processed turn containers to prevent duplicate saves
+    processedTurns: new Set(),
 
-    /** Tracks processed confirm buttons to avoid duplicate bindings */
-    processedConfirmButtons: new WeakSet(),
+    // Tracks processed confirm buttons to avoid duplicate bindings
+    processedConfirmButtons: new Set(),
 
-    /** Tracks last clicked sidebar URL for selection guards */
+    // Persistent set to track processed stylesheets across function calls.
+    processedSheets: new Set(),
+
+    // Tracks last clicked sidebar URL for selection guards */
     previousClickedUrl: window.location.href,
 
-    /** The Current email found in the google profile picture aria-label */
+    // Email found in the google profile picture aria-label */
     email: "",
 
-    /** The fingerprint found from computeFingerprint() on the first turn */
-    fingerprint: "",
+    // Tracks unique urls found when scraping turn completion.
+    // (used to determine when to send APP_URL_UPDATE events)
+    browserUrl: new Set(),
 
-    /** If we already this chat's style bundle in the DB */
-    bundleExists: false,
+    instanceId: Math.random().toString(36).substr(2, 9),
 };

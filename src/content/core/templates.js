@@ -1,7 +1,5 @@
 /* src/content/core/templates.js */
 
-// TODO: "The Critique: You’ve focused 100% on the Visual 1:1. However, looking at templates.js, your custom elements likely lack the proper aria-labels, role="button", and keyboard tab-indexing that Google’s native elements have."
-
 export const Sidebar = {
     HEADER: `
 <div class="title-container glh-sidebar">

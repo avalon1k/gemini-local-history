@@ -8,49 +8,17 @@ import * as Selectors from "content/core/selectors.js";
 export function thumbUpButton(element) {
     if (!(element instanceof HTMLElement)) return null;
 
-    if (element.matches(Selectors.Gemini.CHAT_STAGE_THUMB_UP_BUTTON)) {
+    if (element.matches(Selectors.Gemini.MODEL_RESPONSE_THUMB_UP_BUTTON)) {
         return element;
     }
 
     const btn = element.querySelector(
-        Selectors.Gemini.CHAT_STAGE_THUMB_UP_BUTTON,
+        Selectors.Gemini.MODEL_RESPONSE_THUMB_UP_BUTTON,
     );
 
     if (!(btn instanceof HTMLElement)) return null;
 
     return btn;
-}
-
-/**
- * @param {HTMLElement | null} button - The anchor element (e.g., thumb-up-button).
- * @returns {HTMLElement | null} The closest .conversation-container ancestor.
- */
-export function turnContainer(button) {
-    if (!(button instanceof HTMLElement)) return null;
-
-    const container = button.closest(
-        Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER,
-    );
-
-    if (!(container instanceof HTMLElement)) return null;
-
-    return container;
-}
-
-/**
- * @param {HTMLElement | null} overlayContainer - The anchor element (e.g., thumb-up-button).
- * @returns {HTMLElement | null} The closest .conversation-container ancestor.
- */
-export function newChatDialog(overlayContainer) {
-    if (!(overlayContainer instanceof HTMLElement)) return null;
-
-    const dialog = overlayContainer.querySelector(
-        Selectors.Gemini.OVERLAY_NEW_CHAT_DIALOG_CONTAINER,
-    );
-
-    if (!(dialog instanceof HTMLElement)) return null;
-
-    return dialog;
 }
 
 /**
@@ -60,9 +28,6 @@ export function newChatDialog(overlayContainer) {
  */
 export function isSidebarOpen(infiniteScroller) {
     if (!(infiniteScroller instanceof HTMLElement)) return false;
-
-    // Gemini locks scrolling on the main content when the sidebar is open on some viewports,
-    // or uses this class to manage layout state.
     return !infiniteScroller.classList.contains("disable-scroll");
 }
 
@@ -130,4 +95,47 @@ export function sidebarItem(menuContainer) {
     if (!(item instanceof HTMLElement)) return null;
 
     return item;
+}
+
+/**
+ * @param {HTMLElement} turnContainer
+ * @returns {boolean}
+ */
+export function hasSource(turnContainer) {
+    return Boolean(
+        turnContainer.querySelector(
+            Selectors.Gemini.MODEL_RESPONSE_SOURCE_SIGNAL,
+        ),
+    );
+}
+
+/**
+ * @param {HTMLElement} turnContainer
+ * @returns {boolean}
+ */
+export function allCitationsFormatted(turnContainer) {
+    const sourcesList = turnContainer.querySelector(
+        Selectors.Gemini.MODEL_RESPONSE_SOURCES_LIST,
+    );
+    const citation = Array.from(
+        turnContainer.querySelectorAll(
+            Selectors.Gemini.MODEL_RESPONSE_CITATION,
+        ),
+    );
+    if (!citation.length) return false; // this is to avoid `[].every() === true`
+    return citation.every(
+        (s) =>
+            s.querySelector(Selectors.Gemini.MODEL_RESPONSE_CITATION_LINK) ||
+            s.querySelector(Selectors.Gemini.MODEL_RESPONSE_CITATION_IMG), // some citations get img icons
+    );
+}
+/**
+ * @param {HTMLElement} turnContainer
+ * @returns {HTMLElement | null}
+ */
+export function bardAvatarCompletion(turnContainer) {
+    const bardAvatar = turnContainer.querySelector(
+        'div.avatar_primary_animation[data-test-lottie-animation-status="completed"]',
+    );
+    return bardAvatar instanceof HTMLElement ? bardAvatar : null;
 }

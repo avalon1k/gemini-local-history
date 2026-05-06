@@ -1,45 +1,60 @@
 /* db.js */
 import Dexie from "dexie";
 
+/* ------------ Typedefs for Dexie -------------- */
 /**
- * @typedef {Object} ChatRecord
+ * @typedef {Object} Chat
+ * @property {number} timestamp
+ * ---------ChatData-----------
  * @property {string} url
  * @property {string} title
  * @property {string} email
- * @property {number} timestamp
- * @property {string|null} fingerprint
+ * @property {string[]} styleIds - Foreign keys -> styles.styleIds
  */
 
 /**
- * @typedef {Object} ChatEntry
+ * @typedef {Object} Turn
  * @property {number=} id
  * @property {string} url
  * @property {number} timestamp
- * @property {string} prompt
- * @property {string} response
+ * ---------TurnData-----------
  * @property {string} outerHtml
  * @property {string} plaintext
  */
 
 /**
- * @typedef {Object} StyleBundle
- * @property {string} fingerprint
+ * @typedef {Object} Style
+ * @property {string} styleId - primary key (content‑addressable)
  * @property {string} cssText
+ */
+
+/* ------------ Typedefs for Callers -------------- */
+/**
+ * @typedef {Object} ChatData
+ * @property {string} url
+ * @property {string} email
+ * @property {string} title
  */
 
 /**
  * @typedef {Object} TurnData
- * @property {string} prompt
- * @property {string} response
  * @property {string} outerHtml
- * @property {string=} plaintext
+ * @property {string} plaintext - <model-response> + <user-query>
  */
 
 /**
+ * @typedef {Object} StyleData
+ * @property {string[]} newStyleIds - Each hash for each sheet matched this turn
+ * @property {Style[]} newStyles - The new `Style`s to insert into IDB. Each object is one record.
+ */
+
+/*--------------------------------------------------*/
+
+/**
  * @typedef {Dexie & {
- *   chats: Dexie.Table<ChatRecord, string>,
- *   entries: Dexie.Table<ChatEntry, number>,
- *   styleBundles: Dexie.Table<StyleBundle, string>
+ *   chats: Dexie.Table<Chat, string>,
+ *   turns: Dexie.Table<Turn, number>,
+ *   styles: Dexie.Table<Style, string>,
  * }} GeminiLocalHistoryDB
  */
 
@@ -48,114 +63,77 @@ const db = /** @type {GeminiLocalHistoryDB} */ (
     new Dexie("GeminiLocalHistory")
 );
 
-/**
- * SCHEMA DEFINITION
- * chats: Primary key is the URL. Indexed by timestamp and fingerprint.
- * entries: Auto-incrementing ID. Indexed by url (Foreign Key) and timestamp.
- * styleBundles: Primary key is fingerprint.
- */
 db.version(1).stores({
-    // LAW: 1st is Primary, others are Indexes
-    chats: "url, email, timestamp, fingerprint, title", // NOTE: title is for a future searching feature
-    entries: "++id, url, timestamp",
-    styleBundles: "fingerprint",
+    chats: "url, email, timestamp",
+    turns: "++id, url, timestamp",
+    styles: "styleId",
 });
 
 /**
  * Ensures the database is open before we start querying.
+ * @returns {Promise<void>}
  */
 export async function initDB() {
     if (!db.isOpen()) {
-        return await db.open();
+        await db.open();
     }
 }
 
 /**
- * HELPER: Save a new Turn
- * Updates the chat metadata and adds a new entry record.
- * @param {string} url - current window.location.href
- * @param {string} title - First 15-30 chars of the prompt
- * @param {string} email - the current email found in the profilePic's aria-label
- * @param {TurnData} data - { prompt, response, outerHtml, plaintext }
- * @param {string|null} fingerprint
+ * @param {ChatData} chatData
+ * @param {TurnData} turnData
+ * @param {StyleData} styleData
+ * @returns {Promise<void>}
  */
-export async function saveChatTurn(
-    url,
-    email,
-    title,
-    data,
-    fingerprint = null,
-) {
+export async function saveChatTurn(chatData, turnData, styleData) {
     const now = Date.now();
 
-    return await db.transaction("rw", [db.chats, db.entries], async () => {
-        const existingChat = await db.chats.get(url);
+    return await db.transaction(
+        "rw",
+        [db.chats, db.turns, db.styles],
+        async () => {
+            // 1. Add new Styles (only the ones we haven't seen before)
+            if (styleData.newStyles.length > 0) {
+                await db.styles.bulkAdd(styleData.newStyles);
+            }
 
-        await db.chats.put({
-            url, // index
-            timestamp: now, // index
-            fingerprint: existingChat?.fingerprint || fingerprint || null, // index
-            title: existingChat?.title || title, // index
-            email, // index
-        });
+            // 2. Update/Create Chat Metadata
+            const existingChat = await db.chats.get(chatData.url);
 
-        await db.entries.add({
-            /* ++id is automatically added by dexie. */
-            url, // index
-            timestamp: now, // index
+            // Merge hashes: old ones from IDB + new ones from this scrape
+            const mergedStyleIds = existingChat
+                ? Array.from(
+                      new Set([
+                          ...existingChat.styleIds,
+                          ...styleData.newStyleIds,
+                      ]),
+                  )
+                : styleData.newStyleIds;
 
-            /* actual data */
-            prompt: data.prompt,
-            response: data.response,
-            outerHtml: data.outerHtml,
-            plaintext: data.plaintext || "",
-        });
-    });
-}
+            await db.chats.put({
+                url: chatData.url,
+                timestamp: now,
+                title: existingChat?.title || chatData.title,
+                email: chatData.email,
+                styleIds: mergedStyleIds,
+            });
 
-/**
- * HELPER: Save Style Bundle if Missing
- * @param {string} fingerprint
- * @param {string} cssText
- * @returns {Promise<StyleBundle>}
- */
-export async function saveStyleBundle(fingerprint, cssText) {
-    const existing = await db.styleBundles.get(fingerprint);
-    if (existing) return existing;
-
-    const record = { fingerprint, cssText };
-    await db.styleBundles.put(record);
-    return record;
-}
-
-/**
- * Check if the current fingerprint's styleBundle exists in the DB
- * @param {string} fingerprint
- * @returns {Promise<boolean>}
- */
-export async function styleBundleExists(fingerprint) {
-    // .count() is much faster than .get() for existence checks
-    const count = await db.styleBundles
-        .where("fingerprint")
-        .equals(fingerprint)
-        .count();
-    return count > 0;
-}
-
-/**
- * HELPER: Get Style Bundle by Fingerprint
- * @param {string} fingerprint
- * @returns {Promise<StyleBundle|undefined>}
- */
-export async function getStyleBundle(fingerprint) {
-    return await db.styleBundles.get(fingerprint);
+            // 3. Add the Turn
+            await db.turns.add({
+                url: chatData.url,
+                timestamp: now,
+                outerHtml: turnData.outerHtml,
+                plaintext: turnData.plaintext,
+            });
+        },
+    );
 }
 
 /**
  * HELPER: Get most recent sidebar Records for a specific email
  * @param {number} limit
  * @param {string} email
- * @returns {Promise<ChatRecord[]>}
+ * @returns {Promise<Chat[]|undefined>}
  */
 export async function getRecentChatList(limit = 25, email) {
     return await db.chats
@@ -167,22 +145,31 @@ export async function getRecentChatList(limit = 25, email) {
 }
 
 /**
- * HELPER: Get Full Conversation
- * Fetches all entries linked to a specific URL for the Archive View.
+ * Retrieves all archive data for a given URL.
  * @param {string} url
- * @returns {Promise<ChatEntry[]>}
+ * @returns {Promise<{turns: Turn[], styles: Style[]}>}
  */
-export async function getChatEntries(url) {
-    return await db.entries.where("url").equals(url).sortBy("timestamp");
+export async function getArchiveData(url) {
+    const chat = await db.chats.get(url);
+
+    // This is mostly defensive (caller gets URL from a sidebar item's data attribute)
+    if (!chat) return { turns: [], styles: [] };
+
+    const [turns, styles] = await Promise.all([
+        db.turns.where("url").equals(url).toArray(),
+        db.styles.bulkGet(chat.styleIds),
+    ]);
+
+    return { turns, styles };
 }
 
 /**
- * HELPER: Get Chat Metadata by URL
- * @param {string} url
- * @returns {Promise<ChatRecord|undefined>}
+ * @param {string} hash
+ * @returns {Promise<boolean>}
  */
-export async function getChat(url) {
-    return await db.chats.get(url);
+export async function styleExists(hash) {
+    const count = await db.styles.where("styleId").equals(hash).count();
+    return count > 0;
 }
 
 /**
@@ -190,8 +177,10 @@ export async function getChat(url) {
  * @param {string} url
  */
 export async function deleteFullChat(url) {
-    return await db.transaction("rw", [db.chats, db.entries], async () => {
-        await db.entries.where("url").equals(url).delete();
+    return await db.transaction("rw", [db.chats, db.turns], async () => {
+        // For now, don't delete the stylesheets.
+        // Maybe I will figure out some dependency system later.
+        await db.turns.where("url").equals(url).delete();
         await db.chats.delete(url);
     });
 }

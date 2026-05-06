@@ -42,7 +42,7 @@ export function watchElement(
     });
     if (msg) console.log(msg);
 
-    return () => observer.stop(); // cleanup for model-response completion observer
+    return () => observer.stop();
 }
 
 /**
@@ -184,4 +184,26 @@ export function createTimer(ms, cb) {
             clearTimeout(timeoutId);
         },
     };
+}
+
+/**
+ * @param {CSSStyleSheet} sheet
+ * @returns {Promise<string|null>}
+ */
+export async function createHashFromSheet(sheet) {
+    try {
+        // If this throws (CORS), we bail immediately
+        const rules = Array.from(sheet.cssRules);
+        const cssContent = rules.map((r) => r.cssText).join("");
+
+        const encoder = new TextEncoder();
+        const hashBuf = await crypto.subtle.digest(
+            "SHA-256",
+            encoder.encode(cssContent),
+        );
+        const view = new Uint8Array(hashBuf, 0, 12);
+        return [...view].map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) {
+        return null;
+    }
 }

@@ -1,4 +1,5 @@
-/* events.js */
+/* customEvents.js */
+import { State } from "content/core/state.js";
 
 /**
  * @typedef {keyof typeof Type} CustomEventName
@@ -70,5 +71,32 @@ export function listen(eventName, callback) {
 
     return () => {
         window.removeEventListener(eventName, callback);
+    };
+}
+
+// This is the ONLY broadcast instance in the program
+const bc = new BroadcastChannel(Type.BROADCAST);
+
+/**
+ * @param {Object} mode
+ * @param {Object} data
+ * @returns {void}
+ */
+export function broadcast(mode, data = {}) {
+    bc.postMessage({
+        ...data,
+        mode,
+        senderId: State.instanceId,
+    });
+}
+
+/**
+ * @param {Function} callback
+ * @returns {void}
+ */
+export function onBroadcast(callback) {
+    bc.onmessage = (msg) => {
+        console.log("onMessage senderId: ", msg.data.senderId);
+        callback(msg.data);
     };
 }

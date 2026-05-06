@@ -8,8 +8,6 @@ import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 
-const bc = new BroadcastChannel(Events.Type.BROADCAST); // this can stay here, because it's immutable.
-
 /**
  * @typedef {Object} ChatListRecord
  * @property {string} title
@@ -31,6 +29,7 @@ export function initSidebar(infiniteScroller) {
 
     // Initial check: if sidebar is already open
     if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+        console.log("initial check: if sidebar is already open");
         refreshLocalHistorySidebar(infiniteScroller);
     }
 
@@ -64,13 +63,13 @@ export function initSidebar(infiniteScroller) {
     });
 
     // Sync from other tabs
-    bc.onmessage = (msg) => {
-        if (msg.data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
+    Events.onBroadcast((data) => {
+        if (data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
             if (RelativeFind.isSidebarOpen(infiniteScroller)) {
                 refreshLocalHistorySidebar(infiniteScroller);
             }
         }
-    };
+    });
     // Sidebar item clicks
     infiniteScroller.addEventListener("click", handleSidebarClick);
 
@@ -135,7 +134,7 @@ export async function refreshLocalHistorySidebar(infiniteScroller) {
         convList.appendChild(fragment);
     } else {
         console.warn(
-            "Gemini Local History: Conversation list target not found.",
+            "Gemini Local History: <conversation-list> target not found.",
         );
     }
 }

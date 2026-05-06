@@ -1,4 +1,4 @@
-/* src/content/modules/newChat.js */
+/* newChat.js */
 import * as Events from "content/core/customEvents.js";
 import { State } from "content/core/state.js";
 
@@ -25,8 +25,9 @@ export function initNewChat() {
                 },
                 "Gemini Local History: New Chat confirmed. Resetting to Live view.",
             );
-            State.processedConfirmButtons = new WeakSet();
-            State.processedTurns = new WeakSet();
+            State.processedSheets = new Set();
+            State.processedConfirmButtons = new Set();
+            State.processedTurns = new Set();
             State.previousClickedUrl = window.location.origin + "/app"; // avoids potential routing race condition
             Events.dispatch(Events.Type.NEW_CHAT_RESET_STATE, {}); // fixes broken state
         });

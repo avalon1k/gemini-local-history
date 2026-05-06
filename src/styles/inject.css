@@ -463,6 +463,13 @@ conversations-list [data-test-id="actions-menu-icon gds-icon-l"]:only-child {
 
 /* --- Custom Styles --- */
 
+gemini-p {
+    display: block;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+    unicode-bidi: isolate; /* Standard UA stylesheet rules for <p> */
+}
+
 /* toggled on click of an item */
 a.conversation.glh-selected {
     background-color: #1f3760 !important;
@@ -475,6 +482,8 @@ a.conversation.glh-selected
 }
 
 /* hides the input area */
+/* fieldset.input-area-container.glh-hidden, */
+/* fieldset.input-area-container.glh-hidden *  */
 input-container.glh-hidden,
 input-container.glh-hidden * {
     /* visibility: hidden !important; */
@@ -483,6 +492,7 @@ input-container.glh-hidden * {
 
 #liveView {
     display: contents;
+    contain: layout;
 }
 
 #archiveView {

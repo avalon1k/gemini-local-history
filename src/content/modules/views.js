@@ -2,7 +2,7 @@
 import * as Events from "content/core/customEvents.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Db from "content/db.js";
-import * as Styles from "content/modules/extractStyles.js";
+import * as Styles from "content/dom/viewStyles.js";
 
 /**
  * @typedef {Object} RendererRefs
@@ -55,7 +55,7 @@ export function initViews(chatHistory, infiniteScroller) {
             refs,
         );
     });
-    console.log("Gemini Local History: initChatStage() complete.");
+    console.log("Gemini Local History: initViews() complete.");
     return liveView;
 }
 
@@ -152,7 +152,7 @@ async function handleViewSwitch(event, refs) {
 }
 
 /**
- * Switches to archive mode by rendering saved turn containers.
+ * Switches to archive mode by rendering saved turn containers from DB
  * @param {RendererRefs} refs
  * @param {string} url
  * @returns {Promise<void>}
@@ -162,16 +162,31 @@ async function switchToArchive(refs, url) {
 
     Styles.toggleLoadingBar(liveView);
 
-    const [entries, styleBundle] = await Promise.all([
-        Db.getChatEntries(url), // NOTE: This is safe. It does not need State.email
-        Db.getStyleBundle(url),
-    ]);
+    const { turns, styles } = await Db.getArchiveData(url);
+    if (!turns.length || !styles.length) {
+        console.error(
+            "Gemini Local History: Failed to fetch {turns, styles} from DB",
+        );
+        return;
+    }
+    // Regex swap: change <p> to <gemini-p>
+    // This prevents the browser from ejecting the inner divs.
+    let rawHtml = turns.map((turn) => turn.outerHtml).join("");
+    rawHtml = rawHtml
+        .replace(/<p\b/gi, "<gemini-p")
+        .replace(/<\/p>/gi, "</gemini-p>");
 
-    Styles.injectArchiveStyles(styleBundle?.cssText || "");
-    Styles.showArchiveView(liveView, archiveView);
+    // same thing for cssText
+    let cssText = styles.map((style) => style.cssText).join("");
+    cssText = cssText.replace(
+        /(^|[\s,>+~()])p(?=[\s,>+~().:{]|$)/g,
+        "$1gemini-p",
+    );
+
+    Styles.injectArchiveStyles(cssText);
 
     const template = document.createElement("template");
-    template.innerHTML = entries.map((e) => e.outerHtml).join("");
+    template.innerHTML = rawHtml;
 
     // let the DOM calculate everything while hidden
     archiveView.style.display = "block";
@@ -189,11 +204,11 @@ async function switchToArchive(refs, url) {
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
 
-    // now layouts have been calculated
+    // Display, now that layouts have been calculated
     archiveView.style.visibility = "";
     archiveView.style.pointerEvents = "";
 
-    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame); // idk why there is a rAF here...
 
     archiveScroller.scrollTo({
         top: archiveScroller.scrollHeight,

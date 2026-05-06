@@ -31,13 +31,20 @@ export const Gemini = Object.freeze({
     OVERLAY_NEW_CHAT_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
 
     INPUT_CONTAINER: "input-container.input-gradient",
+    INPUT_FIELDSET: "input-container fieldset.input-area-container",
 
     CHAT_STAGE_SCROLLER:
         'infinite-scroller[data-test-id="chat-history-container"]',
     CHAT_STAGE_HISTORY: "#chat-history",
-    CHAT_STAGE_THUMB_UP_BUTTON: "thumb-up-button",
-    CHAT_STAGE_TURN_CONTAINER: ".conversation-container",
     CHAT_STAGE_AUTOSUGGEST_SCRIM: ".autosuggest-scrim",
+    CHAT_STAGE_TURN_CONTAINER: ".conversation-container",
+
+    MODEL_RESPONSE_THUMB_UP_BUTTON: 'mat-icon[data-mat-icon-name="thumb_up"]',
+    MODEL_RESPONSE_SOURCE_SIGNAL: "sources-sidebar-button",
+    MODEL_RESPONSE_CITATION: "sources-carousel-inline",
+    MODEL_RESPONSE_CITATION_LINK: 'mat-icon[data-mat-icon-name="link"]',
+    MODEL_RESPONSE_CITATION_IMG: "img.icon.stacked",
+    MODEL_RESPONSE_SOURCES_LIST: "sources-list",
 
     GOOGLE_ACCOUNT: 'a[href^="https://accounts.google.com/SignOutOptions"]',
 });
@@ -47,7 +54,7 @@ export const Gemini = Object.freeze({
  * @readonly
  * @enum {Event}
  */
-export const Custom = Object.freeze({
+const Custom = Object.freeze({
     SIDEBAR: "glh-sidebar",
     SIDEBAR_SELECTED: ".glh-sidebar.selected",
     SIDEBAR_URL: "data-glh-sidebar-url",
