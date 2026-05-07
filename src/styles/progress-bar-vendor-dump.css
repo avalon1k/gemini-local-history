@@ -1,0 +1,96 @@
+/*<=============== PROGRESS BAR COPY PASTED (slightly tweaked) =======================>*/
+/* ------------------------ MAT_PROGRESS_BAR (DETERMINATE) ------------------------ */
+
+.glh-progress-bar-wrapper .mat-mdc-progress-bar {
+    position: absolute;
+    z-index: 1000;
+}
+.mat-mdc-progress-bar {
+    --mat-progress-bar-animation-multiplier: 1;
+    display: block;
+    text-align: start;
+}
+
+.mdc-linear-progress {
+    position: relative;
+    width: 100%;
+    transform: translateZ(0);
+    outline: 1px solid rgba(0, 0, 0, 0);
+    overflow: hidden; /* Ensures the bar doesn't bleed out */
+    transition: opacity 250ms linear;
+    height: var(--mat-progress-bar-active-indicator-height, 4px);
+}
+
+/* The Background / Track */
+.mdc-linear-progress__buffer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: var(
+        --mat-progress-bar-track-color,
+        var(--mat-sys-surface-variant)
+    );
+}
+
+/* Hide the indeterminate dots and secondary bar entirely */
+.mdc-linear-progress__buffer-dots,
+.mdc-linear-progress__secondary-bar {
+    display: none !important;
+}
+
+/* The Active Progress Fill */
+.mdc-linear-progress__primary-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%; /* Full width container */
+    height: 100%;
+    transform-origin: left center;
+    /* This transition handles the "smoothness" of reaching 100% */
+    transition: transform 250ms cubic-bezier(0.4, 0, 0.6, 1);
+
+    /* Force initial state to 0 if no value is provided */
+    transform: scaleX(0);
+}
+
+[dir="rtl"] .mdc-linear-progress__primary-bar {
+    left: auto;
+    right: 0;
+    transform-origin: right center;
+}
+
+.mdc-linear-progress__bar-inner {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-top: var(--mat-progress-bar-active-indicator-height, 4px) solid
+        var(--mat-progress-bar-active-indicator-color, var(--mat-sys-primary));
+}
+
+/* Remove all indeterminate animations to prevent "jumping" */
+.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar,
+.mdc-linear-progress--indeterminate
+    .mdc-linear-progress__primary-bar
+    > .mdc-linear-progress__bar-inner {
+    animation: none !important;
+    left: 0 !important;
+}
+
+@keyframes fillAndFade {
+    0% {
+        transform: scaleX(0);
+        opacity: 1;
+    }
+    80% {
+        transform: scaleX(1);
+        opacity: 1; /* Stay solid until it hits the end */
+    }
+    100% {
+        transform: scaleX(1);
+        opacity: 0; /* Fade out at the very last millisecond */
+    }
+}
+
+.glh-progress-bar-wrapper .mdc-linear-progress__primary-bar {
+    animation: fillAndFade 0.4s linear forwards;
+}

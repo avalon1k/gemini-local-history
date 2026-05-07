@@ -2,8 +2,8 @@
 
 /**
  * @typedef {Object} State
- * @property {WeakSet} processedTurns
- * @property {WeakSet} processedConfirmButtons
+ * @property {Set} processedTurns
+ * @property {Set} processedConfirmButtons
  * @property {string} previousClickedUrl
  * @property {string} email
  */
