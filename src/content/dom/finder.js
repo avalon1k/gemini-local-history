@@ -9,7 +9,7 @@ export function chatStage() {
     const chatHistory = document.querySelector(
         Selectors.Gemini.CHAT_STAGE_HISTORY,
     );
-
+    console.log("chatStage");
     if (!(chatHistory instanceof HTMLElement)) return null;
 
     const infiniteScroller = chatHistory.querySelector(

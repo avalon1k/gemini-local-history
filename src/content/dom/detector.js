@@ -19,7 +19,7 @@ export function responseCompletion(liveView) {
 
     if (!(turnContainer instanceof HTMLElement)) return;
 
-    // TODO: bardAvatar is unfortunately missing some sheets.
+    // NOTE: bardAvatar is unfortunately missing some sheets.
     // It's missing the inline code sheet.
     const bardAvatar = RelativeFind.bardAvatarCompletion(turnContainer);
     if (!bardAvatar) return;
@@ -29,7 +29,7 @@ export function responseCompletion(liveView) {
 
     const msg = "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
 
-    // TODO: this is a poor man's solution. But it is very reliable in testing.
+    // NOTE: this is a poor man's solution. But it is very reliable in testing.
     // What I need is a perfect signal. I don't think it exists though.
     setTimeout(
         () =>
@@ -39,7 +39,7 @@ export function responseCompletion(liveView) {
                 msg,
             ),
 
-        5000,
+        1000,
     );
 }
 

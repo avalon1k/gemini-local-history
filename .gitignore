@@ -1,6 +1,3 @@
 node_modules/
+docs/
 dist/
-t.html
-t.css
-context-window.md
-roadmap.md

@@ -11,6 +11,11 @@ import * as Utils from "content/core/utils.js";
 export function injectArchiveStyles(cssText) {
     let style = document.querySelector("#archiveStyle");
 
+    /* NOTE:
+     * fresh chats are not getting default gemini bg-color styles..
+     * That is ok. Its not my problem. Chats and sidebar are 1:1, that is all I can guarantee.
+     */
+
     if (!style) {
         style = document.createElement("style");
         style.id = "archiveStyle";

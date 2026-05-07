@@ -29,34 +29,23 @@ export function initSidebar(infiniteScroller) {
 
     // Initial check: if sidebar is already open
     if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-        console.log("initial check: if sidebar is already open");
         refreshLocalHistorySidebar(infiniteScroller);
     }
 
     /* ------- Sidebar Event Listeners ------- */
     Events.listen(Events.Type.APP_URL_UPDATE, () => {
-        /* TODO: getting dupes on:
-         * - sidebar open, fresh chat,
-         *   - first turn
-         *   It shows the new chat selected in both. (means refreshLocalHistorySidebar() is being called twice.)
-         *   Need to make sure this event only fires once per URL update.
-         *
-         *   NOTE: ALSO getting dupes on second turn of this. its a sidebar open problem, not a fresh chat.
-         */
         console.log("APP_URL_UPDATE");
         /* TODO:
          * make the new chat ease-in into the sidebar, instead of just refreshing it.
          * idk how to do it. Logics gonna be messy.
          */
-        // NOTE: url updates should be fine, but definitely needs testing.
-        // Should be fine because the email was found at page load.
         refreshLocalHistorySidebar(infiniteScroller);
     });
     Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
         refreshLocalHistorySidebar(infiniteScroller);
     });
     Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
-        removeSidebarElements(); // dupe guard (may be optional)
+        removeSidebarElements(); // defensive (dupe guard)
     });
     Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
         setSidebarItemAsSelected(null); // this is safe.

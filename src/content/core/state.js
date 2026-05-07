@@ -1,5 +1,4 @@
 /* state.js */
-import * as Events from "content/core/customEvents.js";
 
 /**
  * @typedef {Object} State
@@ -33,5 +32,6 @@ export const State = {
     // (used to determine when to send APP_URL_UPDATE events)
     browserUrl: new Set(),
 
+    // debug (ignore)
     instanceId: Math.random().toString(36).substr(2, 9),
 };

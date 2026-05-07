@@ -1,3 +1,4 @@
+/* main.js */
 import { initDB } from "content/db.js";
 import { initObservers } from "content/observers.js";
 import * as Find from "content/dom/finder.js";
@@ -18,7 +19,14 @@ async function bootstrap() {
     try {
         await initDB();
         initObservers();
+        browser.runtime.onMessage.addListener((message) => {
+            if (message.type === "LOCATION_CHANGED") {
+                console.log("SPA Navigated to:", message.url);
+                // Trigger your specific endpoint logic here
+            }
+        });
         console.log("Gemini Local History: Bootstrapped successfully.");
+        //---------------------------------------------------------//
     } catch (e) {
         console.error("Bootstrap failed:", e);
     }

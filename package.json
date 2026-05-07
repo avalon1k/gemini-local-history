@@ -14,9 +14,11 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "vite": "^8.0.9"
+    "@types/firefox-webext-browser": "^143.0.0",
+    "vite-plugin-web-extension": "^4.5.1"
   },
   "dependencies": {
-    "dexie": "^4.4.2"
+    "dexie": "^4.4.2",
+    "vite": "^8.0.10"
   }
 }

@@ -1,9 +1,7 @@
 /* observers.js */
 import * as Find from "content/dom/finder.js";
-import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
-import * as Events from "content/core/customEvents.js";
 import { initSidebar } from "content/modules/sidebar.js";
 import { initViews } from "content/modules/views.js";
 import { initScrapeTurn } from "content/modules/scrapeTurn.js";
