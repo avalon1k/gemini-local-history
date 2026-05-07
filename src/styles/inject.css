@@ -1,6 +1,11 @@
-/* =========================
-   Local History only
-   ========================= */
+/* SOURCE MAP:
+ * <----- SIDEBAR | copy and pasted from "Rules" tab in firefox inspector ---->
+ * <----- CUSTOM  | custom styles added for archiveView / liveView ----->
+ * <----- OVERLAY | copy and pasted from "Rules" tab -------->
+ * <----- PROGRESS BAR | copy and pasted, but slightly tweaked -------->
+ * */
+
+/*<===============COPY AND PASTED CSS DIRECTLY FROM "Rules" tab =======================>*/
 
 /* ----------------conversations-list-------------------------- */
 conversations-list {
@@ -461,7 +466,7 @@ conversations-list [data-test-id="actions-menu-icon gds-icon-l"]:only-child {
 }
 /* -------------------------------------------------------------- */
 
-/* --- Custom Styles --- */
+/*<=============== CUSTOM STYLES =======================>*/
 
 gemini-p {
     display: block;
@@ -570,6 +575,8 @@ input-container.glh-hidden * {
         padding-inline-start: 28px;
     }
 }
+
+/*<=============== COPY PASTED OVERLAY CONTAINER =======================>*/
 /* -------------------overlayContainer lazy load patch---------------------------------- */
 /* 1. The Magic Bullet: Map the attribute to the content */
 mat-icon[fonticon]::before,
@@ -895,6 +902,8 @@ mat-icon.mat-warn {
     min-height: 1px;
     z-index: 1000;
 }
+
+/*<=============== PROGRESS BAR COPY PASTED (slightly tweaked) =======================>*/
 /* ------------------------ MAT_PROGRESS_BAR (DETERMINATE) ------------------------ */
 
 .glh-progress-bar-wrapper .mat-mdc-progress-bar {
