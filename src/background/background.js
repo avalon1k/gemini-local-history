@@ -1,9 +1,10 @@
 /* background.js */
+import * as Events from "content/core/customEvents.js";
 
 browser.webNavigation.onHistoryStateUpdated.addListener((details) => {
     browser.tabs
         .sendMessage(details.tabId, {
-            type: "LOCATION_CHANGED",
+            type: Events.Mode.BROWSER_URL_CHANGE,
             url: details.url,
         })
         .catch(() => {

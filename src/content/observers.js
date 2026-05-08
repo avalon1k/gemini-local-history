@@ -6,20 +6,26 @@ import { initSidebar } from "content/modules/sidebar.js";
 import { initViews } from "content/modules/views.js";
 import { initScrapeTurn } from "content/modules/scrapeTurn.js";
 import { initNewChat } from "content/modules/newChat.js";
+import { State } from "content/core/state.js";
 
 /**
  * Initializes all observers required for app functionality
  * @returns {Promise<void>}
  */
 export async function initObservers() {
-    // Chat Stage
-    Utils.waitForElement(Find.chatStage).then(
-        ({ chatHistory, infiniteScroller }) => {
-            const liveView = initViews(chatHistory, infiniteScroller); // builds wrapper DOM
-            initScrapeTurn(); // listens for DOM_TURN_COMPLETED
+    // 1. Chat Stage (concurrent)
+    Utils.waitForElement(Find.chatStage).then(({ promise, stop }) => {
+        State.cleanup.push(stop);
 
-            Utils.watchElement(liveView, {
-                onAttribute: () => Detect.responseCompletion(liveView), // dispatches DOM_TURN_COMPLETED
+        promise.then(({ chatHistory, infiniteScroller }) => {
+            const liveView = initViews(chatHistory, infiniteScroller);
+            if (!State.scrapeTurnInitialized) {
+                initScrapeTurn();
+                State.scrapeTurnInitialized = true;
+            }
+
+            const observer = Utils.watchElement(liveView, {
+                onAttribute: () => Detect.responseCompletion(liveView),
                 config: {
                     attributes: true,
                     childList: true,
@@ -27,38 +33,66 @@ export async function initObservers() {
                 },
                 msg: "Gemini Local History: Chat Stage Observer Initialized",
             });
-        },
-    );
-    // Sidebar
-    Utils.waitForElement(Find.sidebarScroller).then((infiniteScroller) => {
-        initSidebar(infiniteScroller); // adds listeners, and does initial sidebar open check.
-
-        Utils.watchElement(infiniteScroller, {
-            onAttribute: Detect.sidebarToggle, // dispatches DOM sidebar events
-            config: {
-                attributes: true,
-                childList: false,
-                subtree: false,
-                attributeFilter: ["class"], // looks for "disable-scroll"
-            },
-            msg: "Gemini Local History: Sidebar Observer Initialized",
+            State.cleanup.push(observer);
         });
     });
-    // New Chat dialog
-    Utils.waitForElement(Find.overlayContainer, 1000).then(
-        (overlayContainer) => {
-            initNewChat(); // listens for DOM_NEW_CHAT_DIALOG_FOUND
 
-            Utils.watchElement(overlayContainer, {
-                // has to be a function because we need to pass overlayContainer
-                onAdded: () => Detect.newChatDialogFound(overlayContainer), // dispatches DOM_NEW_CHAT_DIALOG_FOUND events
+    // 2. Sidebar (concurrent)
+    Utils.waitForElement(Find.sidebarScroller).then(({ promise, stop }) => {
+        State.cleanup.push(stop);
+
+        promise.then((infiniteScroller) => {
+            if (!State.sidebarInitialized) {
+                initSidebar(infiniteScroller);
+                State.sidebarInitialized = true;
+            }
+
+            const observer = Utils.watchElement(infiniteScroller, {
+                onAttribute: Detect.sidebarToggle,
                 config: {
-                    attributes: false,
-                    childList: true,
-                    subtree: true,
+                    attributes: true,
+                    childList: false,
+                    subtree: false,
+                    attributeFilter: ["class"],
                 },
-                msg: "Gemini Local History: New Chat Observer Initialized",
+                msg: "Gemini Local History: Sidebar Observer Initialized",
+            });
+            State.cleanup.push(observer);
+        });
+    });
+
+    // 3. New Chat dialog (concurrent)
+    Utils.waitForElement(Find.overlayContainer, 1000).then(
+        ({ promise, stop }) => {
+            State.cleanup.push(stop);
+
+            promise.then((overlayContainer) => {
+                if (!State.newChatInitialized) {
+                    initNewChat();
+                    State.newChatInitialized = true;
+                }
+
+                const observer = Utils.watchElement(overlayContainer, {
+                    onAdded: () => Detect.newChatDialogFound(overlayContainer),
+                    config: {
+                        attributes: false,
+                        childList: true,
+                        subtree: true,
+                    },
+                    msg: "Gemini Local History: New Chat Observer Initialized",
+                });
+                State.cleanup.push(observer);
             });
         },
     );
+}
+
+/**
+ * Tears down all active polling and observers.
+ * @returns {void}
+ */
+export function cleanupObservers() {
+    console.log("Gemini Local History: Tearing down app observers.");
+    State.cleanup.forEach((stop) => stop());
+    State.cleanup = [];
 }

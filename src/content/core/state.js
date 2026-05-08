@@ -6,6 +6,9 @@
  * @property {Set} processedConfirmButtons
  * @property {string} previousClickedUrl
  * @property {string} email
+ * @property {boolean} sidebarInitialized
+ * @property {boolean} scrapeTurnInitialized
+ * @property {boolean} newChatInitialized
  */
 
 /**
@@ -28,10 +31,21 @@ export const State = {
     // Email found in the google profile picture aria-label */
     email: "",
 
+    // Tracking flags for one-time initialization of modules
+    sidebarInitialized: false,
+    scrapeTurnInitialized: false,
+    newChatInitialized: false,
+
     // Tracks unique urls found when scraping turn completion.
     // (used to determine when to send APP_URL_UPDATE events)
     browserUrl: new Set(),
 
     // debug (ignore)
     instanceId: Math.random().toString(36).substr(2, 9),
+
+    // Used to determine when to call cleanupObservers()
+    shouldCleanup: false,
+
+    // Stores refs to cleanup callback function from observers.js
+    cleanup: [],
 };

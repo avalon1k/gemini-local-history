@@ -43,6 +43,7 @@ export const Mode = Object.freeze({
     ARCHIVE: "ARCHIVE",
     RESET_TO_LIVE: "RESET_TO_LIVE",
     BROADCAST_SYNC_HISTORY: "BROADCAST_SYNC_HISTORY", // idk if I want this as an event, or type. prob type.
+    BROWSER_URL_CHANGE: "BROWSER_URL_CHANGE",
 });
 
 /**

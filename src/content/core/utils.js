@@ -49,11 +49,12 @@ export function watchElement(
  * Polls until finderFn returns a truthy value, then resolves with that value.
  * @param {function(): any} finderFn - Logic to locate the target.
  * @param {number} [intervalMs=100] - Polling frequency.
- * @returns {Promise<Object|HTMLElement>} Resolves with the result of finderFn.
+ * @returns {Promise<{ promise: Promise<Object|HTMLElement>, stop: function(): void }>}
  */
 export async function waitForElement(finderFn, intervalMs = 100) {
-    return new Promise((resolve) => {
-        const interval = setInterval(() => {
+    let interval;
+    const promise = new Promise((resolve) => {
+        interval = setInterval(() => {
             const result = finderFn();
             if (result) {
                 clearInterval(interval);
@@ -61,6 +62,11 @@ export async function waitForElement(finderFn, intervalMs = 100) {
             }
         }, intervalMs);
     });
+
+    return {
+        promise,
+        stop: () => clearInterval(interval),
+    };
 }
 
 /**
