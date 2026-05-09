@@ -13,16 +13,17 @@ import { State } from "content/core/state.js";
  * @returns {Promise<void>}
  */
 export async function initObservers() {
-    // 1. Chat Stage (concurrent)
+    // 1. Chat Stage
     Utils.waitForElement(Find.chatStage).then(({ promise, stop }) => {
         State.cleanup.push(stop);
 
         promise.then(({ chatHistory, infiniteScroller }) => {
             const liveView = initViews(chatHistory, infiniteScroller);
-            if (!State.scrapeTurnInitialized) {
-                initScrapeTurn();
-                State.scrapeTurnInitialized = true;
+            if (!liveView) {
+                console.error("Gemini Local History: Live view not found");
+                return;
             }
+            initScrapeTurn(); // this only needs to be called once, but is safe, and here for consistency/readability.
 
             const observer = Utils.watchElement(liveView, {
                 onAttribute: () => Detect.responseCompletion(liveView),
@@ -36,16 +37,12 @@ export async function initObservers() {
             State.cleanup.push(observer);
         });
     });
-
-    // 2. Sidebar (concurrent)
+    // 2. Sidebar
     Utils.waitForElement(Find.sidebarScroller).then(({ promise, stop }) => {
         State.cleanup.push(stop);
 
         promise.then((infiniteScroller) => {
-            if (!State.sidebarInitialized) {
-                initSidebar(infiniteScroller);
-                State.sidebarInitialized = true;
-            }
+            initSidebar(infiniteScroller);
 
             const observer = Utils.watchElement(infiniteScroller, {
                 onAttribute: Detect.sidebarToggle,
@@ -60,17 +57,13 @@ export async function initObservers() {
             State.cleanup.push(observer);
         });
     });
-
-    // 3. New Chat dialog (concurrent)
+    // 3. New Chat dialog
     Utils.waitForElement(Find.overlayContainer, 1000).then(
         ({ promise, stop }) => {
             State.cleanup.push(stop);
 
             promise.then((overlayContainer) => {
-                if (!State.newChatInitialized) {
-                    initNewChat();
-                    State.newChatInitialized = true;
-                }
+                initNewChat();
 
                 const observer = Utils.watchElement(overlayContainer, {
                     onAdded: () => Detect.newChatDialogFound(overlayContainer),

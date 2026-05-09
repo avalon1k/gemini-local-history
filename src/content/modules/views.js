@@ -3,6 +3,7 @@ import * as Events from "content/core/customEvents.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Db from "content/db.js";
 import * as Styles from "content/dom/viewStyles.js";
+import { State } from "content/core/state.js";
 
 /**
  * @typedef {Object} RendererRefs
@@ -24,6 +25,16 @@ import * as Styles from "content/dom/viewStyles.js";
  * @returns {HTMLElement | null}
  */
 export function initViews(chatHistory, infiniteScroller) {
+    // Defensive
+    if (chatHistory.parentElement?.id === "liveView") {
+        console.log("Gemini Local History: chatHistory already wrapped.");
+        return chatHistory.parentElement;
+    }
+
+    // Defensive: Clean up old wrappers if they exist elsewhere
+    document.getElementById("liveView")?.remove();
+    document.getElementById("archiveView")?.remove();
+
     const liveView = createLiveView(chatHistory);
     if (!liveView) {
         console.error(
@@ -43,18 +54,22 @@ export function initViews(chatHistory, infiniteScroller) {
     const { archiveView, archiveScroller } = archiveRefs;
     liveView.insertAdjacentElement("afterend", archiveView);
 
-    const refs = {
+    // Defensive (could be a const)
+    State.viewRefs = {
         liveView,
         archiveView,
         archiveScroller,
     };
 
-    Events.listen(Events.Type.APP_VIEW_SWITCH, (e) => {
-        handleViewSwitch(
-            /** @type {ViewSwitchEvent} */ (/** @type {any} */ (e).detail),
-            refs,
-        );
-    });
+    if (!State.viewsInitialized) {
+        Events.listen(Events.Type.APP_VIEW_SWITCH, (e) => {
+            handleViewSwitch(
+                /** @type {ViewSwitchEvent} */ (/** @type {any} */ (e).detail),
+                State.viewRefs,
+            );
+        });
+        State.viewsInitialized = true;
+    }
     console.log("Gemini Local History: initViews() complete.");
     return liveView;
 }

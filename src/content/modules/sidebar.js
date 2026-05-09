@@ -32,35 +32,39 @@ export function initSidebar(infiniteScroller) {
         refreshLocalHistorySidebar(infiniteScroller);
     }
 
-    /* ------- Sidebar Event Listeners ------- */
-    Events.listen(Events.Type.APP_URL_UPDATE, () => {
-        console.log("APP_URL_UPDATE");
-        /* TODO:
-         * make the new chat ease-in into the sidebar, instead of just refreshing it.
-         * idk how to do it. Logics gonna be messy.
-         */
-        refreshLocalHistorySidebar(infiniteScroller);
-    });
-    Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
-        refreshLocalHistorySidebar(infiniteScroller);
-    });
-    Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
-        removeSidebarElements(); // defensive (dupe guard)
-    });
-    Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
-        setSidebarItemAsSelected(null); // this is safe.
-    });
+    if (!State.sidebarInitialized) {
+        /* ------- Sidebar Event Listeners ------- */
+        Events.listen(Events.Type.APP_URL_UPDATE, () => {
+            console.log("APP_URL_UPDATE");
+            /* TODO:
+             * make the new chat ease-in into the sidebar, instead of just refreshing it.
+             * idk how to do it. Logics gonna be messy.
+             */
+            refreshLocalHistorySidebar(infiniteScroller);
+        });
+        Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
+            refreshLocalHistorySidebar(infiniteScroller);
+        });
+        Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
+            removeSidebarElements(); // defensive (dupe guard)
+        });
+        Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
+            setSidebarItemAsSelected(null); // this is safe.
+        });
 
-    // Sync from other tabs
-    Events.onBroadcast((data) => {
-        if (data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
-            if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-                refreshLocalHistorySidebar(infiniteScroller);
+        // Sync from other tabs
+        Events.onBroadcast((data) => {
+            if (data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
+                if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+                    refreshLocalHistorySidebar(infiniteScroller);
+                }
             }
-        }
-    });
-    // Sidebar item clicks
-    infiniteScroller.addEventListener("click", handleSidebarClick);
+        });
+        // Sidebar item clicks
+        infiniteScroller.addEventListener("click", handleSidebarClick);
+
+        State.sidebarInitialized = true;
+    }
 
     console.log("Gemini Local History: Sidebar logic initialized.");
 }

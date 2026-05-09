@@ -10,8 +10,7 @@ import { initObservers, cleanupObservers } from "content/observers.js";
 console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!", `${State.instanceId}`);
 
 async function bootstrap() {
-    let url = window.location.href;
-    State.browserUrl.add(url);
+    State.browserUrl.add(window.location.href);
 
     const email = Find.email();
     State.email = email;
@@ -23,22 +22,25 @@ async function bootstrap() {
     try {
         await initDB();
 
-        // Initial check for /app
-        if (Router.isAppUrl(url)) initObservers();
+        // TODO: I'm not a huge fan of main.js handling logic.
+        // I'm not sure if I would prefer to opposite though; where main.js imports a helper fn that sets up.
 
-        // Listener for /app
+        // Initial check for /app (before message listener is ready)
+        if (Router.isAppUrl(window.location.href)) {
+            initObservers();
+            State.observersActive = true;
+        }
+
+        // SPA navigation listener
         browser.runtime.onMessage.addListener((message) => {
             if (message.type === Events.Mode.BROWSER_URL_CHANGE) {
                 console.log("SPA Navigated to:", message.url);
-
-                if (url === message.url) return; // Prevents duplicate init
 
                 Router.handleNavigation(
                     message.url,
                     initObservers,
                     cleanupObservers,
                 );
-                url = null; // allow initial url value calls now.
             }
         });
 

@@ -35,6 +35,10 @@ export const State = {
     sidebarInitialized: false,
     scrapeTurnInitialized: false,
     newChatInitialized: false,
+    viewsInitialized: false,
+
+    // Stores references to #liveView and #archiveView wrappers
+    viewRefs: null,
 
     // Tracks unique urls found when scraping turn completion.
     // (used to determine when to send APP_URL_UPDATE events)
@@ -43,8 +47,8 @@ export const State = {
     // debug (ignore)
     instanceId: Math.random().toString(36).substr(2, 9),
 
-    // Used to determine when to call cleanupObservers()
-    shouldCleanup: false,
+    // Tracks whether observers are currently active (avoids duplicates)
+    observersActive: false,
 
     // Stores refs to cleanup callback function from observers.js
     cleanup: [],

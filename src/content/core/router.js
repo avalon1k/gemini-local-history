@@ -8,15 +8,13 @@ import { State } from "content/core/state.js";
  * @param {function():void} cleanupObservers – Stops all observers and polls
  */
 export function handleNavigation(url, initObservers, cleanupObservers) {
-    // 1. Navigating *into* /app
-    if (isAppUrl(url)) {
+    const onApp = isAppUrl(url);
+    if (onApp && !State.observersActive) {
         initObservers();
-        State.shouldCleanup = true;
-    }
-    // 2. Navigating *away* from /app
-    else if (State.shouldCleanup) {
+        State.observersActive = true;
+    } else if (!onApp && State.observersActive) {
         cleanupObservers();
-        State.shouldCleanup = false;
+        State.observersActive = false;
     }
 }
 

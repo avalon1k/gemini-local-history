@@ -17,20 +17,23 @@ import { extractRelevantRules } from "content/dom/extractStyles.js";
  * @returns {void}
  */
 export function initScrapeTurn() {
-    Events.listen(
-        Events.Type.DOM_TURN_COMPLETED,
-        (/** @type {CustomEvent} */ { detail }) => {
-            const { turnContainer } = detail;
-            if (turnContainer instanceof HTMLElement) {
-                scrapeAndSave(turnContainer);
-            } else {
-                console.warn(
-                    "Gemini Local History: scrapeTurn.js(): turnContainer is not an HTMLElement.",
-                    turnContainer,
-                );
-            }
-        },
-    );
+    if (!State.scrapeTurnInitialized) {
+        Events.listen(
+            Events.Type.DOM_TURN_COMPLETED,
+            (/** @type {CustomEvent} */ { detail }) => {
+                const { turnContainer } = detail;
+                if (turnContainer instanceof HTMLElement) {
+                    scrapeAndSave(turnContainer);
+                } else {
+                    console.warn(
+                        "Gemini Local History: scrapeTurn.js(): turnContainer is not an HTMLElement.",
+                        turnContainer,
+                    );
+                }
+            },
+        );
+        State.scrapeTurnInitialized = true;
+    }
     console.log("Gemini Local History: initScrapeTurn() initialized");
 }
 
