@@ -1,25 +1,27 @@
 /* router.js */
+import * as Events from "content/core/customEvents.js";
 import { State } from "content/core/state.js";
-import * as Find from "content/dom/finder.js";
+import { initObservers, cleanupObservers } from "content/observers";
 
 /**
  * Toggle observer lifecycle when the URL changes.
  * @param {string} url                  – The new location.
- * @param {function():Promise<void>} initObservers   – Starts all observers and polls
- * @param {function():void} cleanupObservers – Stops all observers and polls
+ * @returns {void}
  */
-export function handleNavigation(url, initObservers, cleanupObservers) {
+export function handleNavigation(url) {
     const onApp = isAppUrl(url);
+    State.currentViewUrl = url; // Our view has changed, so we must update this.
+
     if (onApp && !State.observersActive) {
         initObservers();
         State.observersActive = true;
     } else if (!onApp && State.observersActive) {
-        cleanupObservers();
         State.observersActive = false;
+        cleanupObservers();
+        Events.dispatch(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, {});
     }
-
     if (State.liveViewUrl && urlMatchesDeleteRoute(url)) {
-        State.liveViewUrl = ""; // this is to make sure `mode` in handleSidebarClick() works off of current information.
+        State.liveViewUrl = ""; // live view was deleted :(
     }
 }
 
@@ -43,5 +45,7 @@ function urlMatchesDeleteRoute(url) {
 
 /**
  * List of routes that should trigger an application state reset.
+ * These delete #liveView, and the rest of the wrapper DOM.
+ * The others temporarily delete the wrapper DOM, but browser back/forward btns are able to restore it. (somehow.)
  */
 const routesThatDeleteApp = ["/mystuff", "/notebooks/view", "/gems/view"];

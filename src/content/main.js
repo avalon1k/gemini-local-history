@@ -4,7 +4,7 @@ import * as Router from "content/core/router.js";
 import * as Events from "content/core/customEvents.js";
 import { State } from "content/core/state.js";
 import { initDB } from "content/db.js";
-import { initObservers, cleanupObservers } from "content/observers.js";
+import { initObservers } from "content/observers.js";
 
 // src/content/main.js
 console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!", `${State.instanceId}`);
@@ -32,13 +32,9 @@ async function bootstrap() {
         // SPA navigation listener
         browser.runtime.onMessage.addListener((message) => {
             if (message.type === Events.Mode.BROWSER_URL_CHANGE) {
+                // TODO: this is firing twice on sidebar's pushState to /app for some reason.
                 console.log("SPA Navigated to:", message.url);
-
-                Router.handleNavigation(
-                    message.url,
-                    initObservers,
-                    cleanupObservers,
-                );
+                Router.handleNavigation(message.url);
             }
         });
 

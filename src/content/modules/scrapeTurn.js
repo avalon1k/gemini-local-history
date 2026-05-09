@@ -61,6 +61,8 @@ export async function scrapeAndSave(turnContainer) {
             modelResponse,
             clonedTurn,
         );
+        // TODO: this is an issue if the user navigates to a non-delete route before their first turn has finished streaming, it will mark that url as the data-url.
+        // Example: `gemini.google.com/app/search`, is what a sidebar item became.
         const url = window.location.href;
         if (url === window.location.origin + "/app") {
             // TODO: this is an issue.

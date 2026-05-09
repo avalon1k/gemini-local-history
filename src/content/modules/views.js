@@ -166,6 +166,7 @@ async function handleViewSwitch(event, refs) {
         console.log("LIVE view switch");
         switchToLive(refs);
     }
+    State.currentViewUrl = url;
 
     // Defensive: unhide the container if it was hidden by sidebar.js to prevent flicker
     Styles.toggleSidenavFlicker(false);

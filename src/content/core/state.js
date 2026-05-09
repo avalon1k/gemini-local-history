@@ -24,8 +24,9 @@ export const State = {
     // Persistent set to track processed stylesheets across function calls.
     processedSheets: new Set(),
 
-    // Tracks last clicked sidebar URL for selection guards
-    previousClickedUrl: window.location.href,
+    // Tracks the current URL that we see.
+    // Includes urls from: liveView, archiveView, and non-app routes
+    currentViewUrl: "",
 
     // Email found in the google profile picture aria-label
     email: "",

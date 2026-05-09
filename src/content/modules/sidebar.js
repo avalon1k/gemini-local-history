@@ -28,12 +28,13 @@ export function initSidebar(infiniteScroller) {
         return;
     }
 
-    // Initial check: if sidebar is already open
-    if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-        refreshLocalHistorySidebar(infiniteScroller);
-    }
-
     if (!State.sidebarInitialized) {
+        // Initial check: if sidebar is already open
+        if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+            console.log("SIDEBAR INITIAL CHECK isSidebarOpen");
+            refreshLocalHistorySidebar(infiniteScroller);
+        }
+
         /* ------- Sidebar Event Listeners ------- */
         Events.listen(Events.Type.APP_URL_UPDATE, () => {
             console.log("APP_URL_UPDATE");
@@ -44,12 +45,15 @@ export function initSidebar(infiniteScroller) {
             refreshLocalHistorySidebar(infiniteScroller);
         });
         Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
+            console.log("SIDEBAR DOM_SIDEBAR_OPENED");
             refreshLocalHistorySidebar(infiniteScroller);
         });
         Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
+            console.log("SIDEBAR DOM_SIDEBAR_CLOSED");
             removeSidebarElements(); // defensive (dupe guard)
         });
-        Events.listen(Events.Type.NEW_CHAT_RESET_STATE, () => {
+        Events.listen(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, () => {
+            console.log("SIDEBAR APP_CLEAR_SIDEBAR_SELECTION");
             setSidebarItemAsSelected(null); // this is safe.
         });
 
@@ -57,6 +61,7 @@ export function initSidebar(infiniteScroller) {
         Events.onBroadcast((data) => {
             if (data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
                 if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+                    console.log("SIDEBAR BROADCAST_SYNC_HISTORY");
                     refreshLocalHistorySidebar(infiniteScroller);
                 }
             }
@@ -77,6 +82,9 @@ export function initSidebar(infiniteScroller) {
  * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
  */
 export async function refreshLocalHistorySidebar(infiniteScroller) {
+    // TODO: this is failing on case:
+    // Initial page load is /personalization-settings -> open sidebar
+    // This is because we don't call our initObservers() (which inits sidebar) anymore on non-app initial urls.
     removeSidebarElements();
 
     /* TODO:
@@ -187,9 +195,10 @@ function createSidebarItem(record) {
 
     item.setAttribute("data-glh-sidebar-url", record.url);
 
-    if (record.url === window.location.href) {
+    // SHOW LIVE VIEW AS SELECTED BY DEFAULT
+    if (record.url === State.currentViewUrl) {
         const itemLink = item.querySelector("a");
-        itemLink.classList.add("glh-selected");
+        if (itemLink) itemLink.classList.add("glh-selected");
     }
 
     return item;
@@ -237,13 +246,22 @@ async function handleSidebarClick(e) {
 
     setSidebarItemAsSelected(item); // this is purposefully before the clickedUrl guard.
 
-    // NOTE: this must be *above* re-routing logic, so that liveView's existance check is working off real data
-    const mode =
-        clickedUrl === State.liveViewUrl
-            ? Events.Mode.LIVE
-            : Events.Mode.ARCHIVE;
+    // Guard: Prevent re-rendering what we're already looking at
+    if (clickedUrl === State.currentViewUrl) {
+        console.log(
+            "clickedUrl: ",
+            clickedUrl,
+            "State.currentViewUrl: ",
+            State.currentViewUrl,
+        );
+        console.log("ClickedUrl === State.currentViewUrl");
+        return;
+    }
 
-    if (!window.location.href.includes("/app")) {
+    const onApp = window.location.href.includes("/app");
+
+    if (!onApp) {
+        // This is so we don't lose our liveView chat URL
         const url = clickedUrl === State.liveViewUrl ? clickedUrl : "/app";
 
         console.log(
@@ -261,19 +279,16 @@ async function handleSidebarClick(e) {
         await promise;
     }
 
-    // Guard: Prevent re-rendering what is already active
-    if (clickedUrl === State.previousClickedUrl) {
-        console.log("ClickedUrl === previousClickedUrl");
-        return;
-    }
+    const mode =
+        clickedUrl === State.liveViewUrl
+            ? Events.Mode.LIVE
+            : Events.Mode.ARCHIVE;
 
     Events.dispatch(
         Events.Type.APP_VIEW_SWITCH,
         /** @type {import("content/modules/views.js").ViewSwitchEvent} */
         { mode, url: clickedUrl },
     );
-
-    State.previousClickedUrl = clickedUrl;
 }
 
 /**
@@ -387,23 +402,19 @@ function initItemActionMenu(menuBtnContainer) {
 /**
  * Manages the visual 'selected' state in the UI.
  * Ensures only one history item is highlighted at a time.
- * @param {HTMLElement} item - The history item element to be highlighted.
+ * @param {HTMLElement|null} item - The history item element to be highlighted.
  */
 export function setSidebarItemAsSelected(item) {
-    // TODO: this is showing stale state in non-app route -> archive/live item
-    // Its also showing as still selected in liveView -> non-app route
-    // ^^ might be to do with intial set of liveView item
+    // Remove highlight from whichever items currently have it
+    document
+        .querySelectorAll(".glh-selected")
+        .forEach((el) => el.classList.remove("glh-selected"));
 
-    // Remove highlight from whichever item currently has it
-    const currentlySelected = document.querySelector(".glh-selected");
-    if (currentlySelected) {
-        currentlySelected.classList.remove("glh-selected");
-    }
     if (!(item instanceof HTMLElement)) return;
     const itemLink = item.querySelector("a.conversation");
 
     // Add highlight to the new item if one was provided
-    itemLink.classList.add("glh-selected");
+    if (itemLink) itemLink.classList.add("glh-selected");
 }
 
 /**
@@ -440,6 +451,4 @@ function deleteItem(url) {
     // The "Active View" Check: This is the most important for UX. If a user deletes the chat they are currently looking at, you should probably:
     //
     //     Switch the view back to Live mode.
-    //
-    //     Clear the previousClickedUrl state so they don't get stuck in a "ghost" view.
 }

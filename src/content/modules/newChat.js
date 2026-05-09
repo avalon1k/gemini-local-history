@@ -19,6 +19,8 @@ export function initNewChat() {
 
             // TODO: Might be able to completely replace newChat.js, given the new background.js architecture
 
+            // TODO: The temporary chat btn in the top left (18+ feature) should also be able to reset to LIVE view via a APP_CLEAR_SIDEBAR_SELECTION event.
+
             confirmBtn.addEventListener("click", () => {
                 Events.dispatch(
                     Events.Type.APP_VIEW_SWITCH,
@@ -32,8 +34,10 @@ export function initNewChat() {
                 State.processedSheets = new Set();
                 State.processedConfirmButtons = new Set();
                 State.processedTurns = new Set();
-                State.previousClickedUrl = window.location.origin + "/app"; // avoids potential routing race condition
-                Events.dispatch(Events.Type.NEW_CHAT_RESET_STATE, {}); // fixes broken state
+
+                // used to clear sidebar selection.
+                State.currentViewUrl = window.location.href;
+                Events.dispatch(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, {});
             });
         });
 
