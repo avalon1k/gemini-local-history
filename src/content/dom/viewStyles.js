@@ -1,7 +1,20 @@
 /* viewStyles.js */
+import * as Find from "content/dom/finder.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Templates from "content/core/templates.js";
 import * as Utils from "content/core/utils.js";
+
+/**
+ * UI Helper: Toggles the visibility of the Gemini sidenav content to prevent flicker while preserving layout.
+ * @param {boolean} hide
+ * @returns {void}
+ */
+export function toggleSidenavFlicker(hide) {
+    const content = Find.chatSidenavContent();
+    if (content) {
+        content.classList.toggle("glh-flicker-hidden", hide);
+    }
+}
 
 /**
  * Injects CSS into the document head for the archive view.

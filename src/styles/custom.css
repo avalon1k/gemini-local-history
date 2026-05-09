@@ -27,6 +27,12 @@ input-container.glh-hidden * {
     display: none !important;
 }
 
+/* Hides the main chat stage while preserving layout for calculations */
+.glh-flicker-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
 #liveView {
     display: contents;
     contain: layout;

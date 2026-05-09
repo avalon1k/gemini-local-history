@@ -9,7 +9,6 @@ export function chatStage() {
     const chatHistory = document.querySelector(
         Selectors.Gemini.CHAT_STAGE_HISTORY,
     );
-    console.log("chatStage");
     if (!(chatHistory instanceof HTMLElement)) return null;
 
     const infiniteScroller = chatHistory.querySelector(
@@ -80,4 +79,14 @@ export function turnContainer() {
     const last = turns[turns.length - 1];
 
     return last instanceof HTMLElement ? last : null;
+}
+
+/**
+ * @returns {HTMLElement | null}
+ */
+export function chatSidenavContent() {
+    const el = document.querySelector(
+        Selectors.Gemini.CHAT_STAGE_SIDENAV_CONTENT,
+    );
+    return el instanceof HTMLElement ? el : null;
 }

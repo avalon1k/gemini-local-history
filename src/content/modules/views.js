@@ -158,12 +158,15 @@ async function handleViewSwitch(event, refs) {
             return;
         }
         await switchToArchive(refs, url);
-        return;
-    }
-
-    if (mode === Events.Mode.LIVE || mode === Events.Mode.RESET_TO_LIVE) {
+    } else if (
+        mode === Events.Mode.LIVE ||
+        mode === Events.Mode.RESET_TO_LIVE
+    ) {
         switchToLive(refs);
     }
+
+    // Defensive: unhide the container if it was hidden by sidebar.js to prevent flicker
+    Styles.toggleSidenavFlicker(false);
 }
 
 /**
@@ -173,6 +176,12 @@ async function handleViewSwitch(event, refs) {
  * @returns {Promise<void>}
  */
 async function switchToArchive(refs, url) {
+    // TODO: we need to make the wrapper guard reset on here so that it works on:
+    // away from /app -> click sidebar item
+    // Because "away from /app" does not have the wrapper DOM.
+    // It's gonna be tricky because #chat-history and some of it's parents don't exist, so we will have to insert them...
+    // Ahh man. I'm gonna need to make a HUGE template I think. And copy a TON of vendor styles..
+
     const { liveView, archiveView, archiveScroller } = refs;
 
     Styles.toggleLoadingBar(liveView);

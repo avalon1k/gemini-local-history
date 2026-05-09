@@ -88,4 +88,5 @@ export function cleanupObservers() {
     console.log("Gemini Local History: Tearing down app observers.");
     State.cleanup.forEach((stop) => stop());
     State.cleanup = [];
+    State.previousClickedUrl = null;
 }

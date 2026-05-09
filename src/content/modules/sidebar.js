@@ -6,6 +6,7 @@ import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Find from "content/dom/finder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
+import * as Styles from "content/dom/viewStyles.js";
 import { State } from "content/core/state.js";
 
 /**
@@ -235,6 +236,22 @@ async function handleSidebarClick(e) {
     }
 
     setSidebarItemAsSelected(item); // this is purposefully before the clickedUrl guard.
+
+    if (!window.location.href.includes("/app")) {
+        console.log(
+            "Gemini Local History: Outside /app. Navigating to /app first.",
+        );
+
+        Styles.toggleSidenavFlicker(true);
+
+        history.pushState(null, "", "/app");
+        window.dispatchEvent(new Event("popstate"));
+
+        // Wait for observers to re-init and wrap the newly rendered chat stage
+        const pollForArchive = () => document.getElementById("archiveView");
+        const { promise } = await Utils.waitForElement(pollForArchive, 100);
+        await promise;
+    }
 
     // Guard: Prevent re-rendering what is already active
     if (clickedUrl === State.previousClickedUrl) {
