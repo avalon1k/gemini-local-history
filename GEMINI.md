@@ -13,10 +13,11 @@
 
 - Absolute paths for imports (relative to /src)
 - Keep business logic inside of /modules
-- `@returns {void}` for empty return JSDoc comments.
+- Always include `@returns {void}` for functions that do not return a value.
 
 ---
 
-# Project Status
-
-- Polishing phase (3k+ LOC, 120+ hours in, core features stable)
+# 🛠 Project Status
+- **Current Phase**: Polishing & Refinement.
+- **Stats**: 3k+ LOC | 130+ hours invested.
+- **Stability**: Core features are stable; focus is on UX polish and edge-case handling.
