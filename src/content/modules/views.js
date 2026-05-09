@@ -151,6 +151,7 @@ async function handleViewSwitch(event, refs) {
     const { mode, url } = event;
 
     if (mode === Events.Mode.ARCHIVE) {
+        console.log("ARCHIVE view switch");
         if (!url) {
             console.error(
                 "Gemini Local History: Cannot swap to ARCHIVE without a URL.",
@@ -162,6 +163,7 @@ async function handleViewSwitch(event, refs) {
         mode === Events.Mode.LIVE ||
         mode === Events.Mode.RESET_TO_LIVE
     ) {
+        console.log("LIVE view switch");
         switchToLive(refs);
     }
 
@@ -246,6 +248,8 @@ async function switchToArchive(refs, url) {
  * @returns {void}
  */
 function switchToLive(refs) {
+    // NOTE: this triggers when going from non-app route -> click liveView item
+    // it's safe though.
     const { liveView, archiveView, archiveScroller } = refs;
 
     Styles.showLiveView(liveView, archiveView);

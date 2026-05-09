@@ -28,6 +28,7 @@ export function initNewChat() {
                     },
                     "Gemini Local History: New Chat confirmed. Resetting to Live view.",
                 );
+                State.liveViewUrl = "";
                 State.processedSheets = new Set();
                 State.processedConfirmButtons = new Set();
                 State.processedTurns = new Set();

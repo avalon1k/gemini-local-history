@@ -63,6 +63,10 @@ export async function scrapeAndSave(turnContainer) {
         );
         const url = window.location.href;
         if (url === window.location.origin + "/app") {
+            // TODO: this is an issue.
+            // If the user cancels their first prompt during inference,
+            // the URL never changes to a hash. This is a google bug lol.
+            // But I will have to get around it.
             console.error("scrapeAndSave(): /app case: ", url);
             return;
         }
@@ -82,6 +86,7 @@ export async function scrapeAndSave(turnContainer) {
             console.log("Unique URL change event in scrapeAndSave");
             Events.dispatch(Events.Type.APP_URL_UPDATE, {});
             State.browserUrl.add(url);
+            State.liveViewUrl = url;
         }
 
         // sync state to other tabs

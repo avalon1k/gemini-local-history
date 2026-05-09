@@ -10,13 +10,11 @@ import { initObservers, cleanupObservers } from "content/observers.js";
 console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!", `${State.instanceId}`);
 
 async function bootstrap() {
-    State.browserUrl.add(window.location.href);
-
     const email = Find.email();
     State.email = email;
     if (!email) {
         console.error("Gemini Local History: email not found.");
-        return; // we have to end here.
+        return; // we have to end here. (email change requires refresh, so this is safe)
     }
 
     try {

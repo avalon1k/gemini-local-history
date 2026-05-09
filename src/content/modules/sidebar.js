@@ -237,14 +237,22 @@ async function handleSidebarClick(e) {
 
     setSidebarItemAsSelected(item); // this is purposefully before the clickedUrl guard.
 
+    // NOTE: this must be *above* re-routing logic, so that liveView's existance check is working off real data
+    const mode =
+        clickedUrl === State.liveViewUrl
+            ? Events.Mode.LIVE
+            : Events.Mode.ARCHIVE;
+
     if (!window.location.href.includes("/app")) {
+        const url = clickedUrl === State.liveViewUrl ? clickedUrl : "/app";
+
         console.log(
-            "Gemini Local History: Outside /app. Navigating to /app first.",
+            `Gemini Local History: Outside /app. Navigating to ${url} first.`,
         );
 
         Styles.toggleSidenavFlicker(true);
 
-        history.pushState(null, "", "/app");
+        history.pushState(null, "", url);
         window.dispatchEvent(new Event("popstate"));
 
         // Wait for observers to re-init and wrap the newly rendered chat stage
@@ -258,11 +266,6 @@ async function handleSidebarClick(e) {
         console.log("ClickedUrl === previousClickedUrl");
         return;
     }
-
-    const mode =
-        clickedUrl === window.location.href
-            ? Events.Mode.LIVE
-            : Events.Mode.ARCHIVE;
 
     Events.dispatch(
         Events.Type.APP_VIEW_SWITCH,
@@ -387,6 +390,10 @@ function initItemActionMenu(menuBtnContainer) {
  * @param {HTMLElement} item - The history item element to be highlighted.
  */
 export function setSidebarItemAsSelected(item) {
+    // TODO: this is showing stale state in non-app route -> archive/live item
+    // Its also showing as still selected in liveView -> non-app route
+    // ^^ might be to do with intial set of liveView item
+
     // Remove highlight from whichever item currently has it
     const currentlySelected = document.querySelector(".glh-selected");
     if (currentlySelected) {
@@ -400,26 +407,30 @@ export function setSidebarItemAsSelected(item) {
 }
 
 /**
+ * Trigger the download process for a specific chat.
  * @param {string} url
- * @returns {Void}
+ * @returns {void}
  */
 function downloadItem(url) {}
 
 /**
+ * Pins a specific chat to the top of the list.
  * @param {string} url
- * @returns {Void}
+ * @returns {void}
  */
 function pinItem(url) {}
 
 /**
+ * Renames a specific chat.
  * @param {string} url
- * @returns {Void}
+ * @returns {void}
  */
 function renameItem(url) {}
 
 /**
+ * Deletes a specific chat from the database and UI.
  * @param {string} url
- * @returns {Void}
+ * @returns {void}
  */
 function deleteItem(url) {
     // The Database Purge: Remove the entry from IndexedDB.

@@ -53,6 +53,8 @@ export function removeArchiveStyles() {
     if (style) {
         style.textContent = "";
     } else {
+        // NOTE: this triggers when going from non-app route -> click liveView item
+        // it's ok.
         console.warn(
             "Gemini Local History: removeArchiveStyles() called but #archiveStyle not found.",
         );

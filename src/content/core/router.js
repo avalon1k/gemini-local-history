@@ -1,5 +1,6 @@
 /* router.js */
 import { State } from "content/core/state.js";
+import * as Find from "content/dom/finder.js";
 
 /**
  * Toggle observer lifecycle when the URL changes.
@@ -16,6 +17,10 @@ export function handleNavigation(url, initObservers, cleanupObservers) {
         cleanupObservers();
         State.observersActive = false;
     }
+
+    if (State.liveViewUrl && urlMatchesDeleteRoute(url)) {
+        State.liveViewUrl = ""; // this is to make sure `mode` in handleSidebarClick() works off of current information.
+    }
 }
 
 /**
@@ -26,3 +31,17 @@ export function handleNavigation(url, initObservers, cleanupObservers) {
 export function isAppUrl(url) {
     return url.includes("/app");
 }
+
+/**
+ * Checks if a URL matches any route that triggers a state reset.
+ * @param {string} url
+ * @returns {boolean}
+ */
+function urlMatchesDeleteRoute(url) {
+    return routesThatDeleteApp.some((route) => url.includes(route));
+}
+
+/**
+ * List of routes that should trigger an application state reset.
+ */
+const routesThatDeleteApp = ["/mystuff", "/notebooks/view", "/gems/view"];

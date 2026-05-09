@@ -90,3 +90,11 @@ export function chatSidenavContent() {
     );
     return el instanceof HTMLElement ? el : null;
 }
+
+/**
+ * Checks if the live view element exists in the DOM.
+ * @returns {boolean}
+ */
+export function liveViewExists() {
+    return Boolean(document.querySelector("#liveView"));
+}

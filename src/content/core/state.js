@@ -13,7 +13,6 @@
 
 /**
  * Global mutable state shared across modules.
- * Keep this minimal and focused on cross-module concerns only.
  */
 export const State = {
     // Tracks processed turn containers to prevent duplicate saves
@@ -25,10 +24,10 @@ export const State = {
     // Persistent set to track processed stylesheets across function calls.
     processedSheets: new Set(),
 
-    // Tracks last clicked sidebar URL for selection guards */
+    // Tracks last clicked sidebar URL for selection guards
     previousClickedUrl: window.location.href,
 
-    // Email found in the google profile picture aria-label */
+    // Email found in the google profile picture aria-label
     email: "",
 
     // Tracking flags for one-time initialization of modules
@@ -42,7 +41,10 @@ export const State = {
 
     // Tracks unique urls found when scraping turn completion.
     // (used to determine when to send APP_URL_UPDATE events)
-    browserUrl: new Set(),
+    browserUrl: new Set([window.location.href]),
+
+    /** The last known live URL in the app, used to restore the view when switching back from an archive. */
+    liveViewUrl: "",
 
     // debug (ignore)
     instanceId: Math.random().toString(36).substr(2, 9),
