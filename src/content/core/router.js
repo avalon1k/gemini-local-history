@@ -1,7 +1,7 @@
 /* router.js */
 import * as Events from "content/core/customEvents.js";
 import { State } from "content/core/state.js";
-import { initObservers, cleanupObservers } from "content/observers";
+import { initAppObservers, cleanupAppObservers } from "content/observers";
 
 /**
  * Toggle observer lifecycle when the URL changes.
@@ -12,12 +12,10 @@ export function handleNavigation(url) {
     const onApp = isAppUrl(url);
     State.currentViewUrl = url; // Our view has changed, so we must update this.
 
-    if (onApp && !State.observersActive) {
-        initObservers();
-        State.observersActive = true;
-    } else if (!onApp && State.observersActive) {
-        State.observersActive = false;
-        cleanupObservers();
+    if (onApp && !State.appObserversActive) {
+        initAppObservers();
+    } else if (!onApp && State.appObserversActive) {
+        cleanupAppObservers();
         Events.dispatch(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, {});
     }
     if (State.liveViewUrl && urlMatchesDeleteRoute(url)) {

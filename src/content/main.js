@@ -4,7 +4,7 @@ import * as Router from "content/core/router.js";
 import * as Events from "content/core/customEvents.js";
 import { State } from "content/core/state.js";
 import { initDB } from "content/db.js";
-import { initObservers } from "content/observers.js";
+import { initAppObservers, initGlobalObservers } from "content/observers.js";
 
 // src/content/main.js
 console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!", `${State.instanceId}`);
@@ -23,10 +23,12 @@ async function bootstrap() {
         // TODO: I'm not a huge fan of main.js handling logic.
         // I'm not sure if I would prefer to opposite though; where main.js imports a helper fn that sets up.
 
+        // Always run global observers (Sidebar, Overlays)
+        initGlobalObservers();
+
         // Initial check for /app (before message listener is ready)
         if (Router.isAppUrl(window.location.href)) {
-            initObservers();
-            State.observersActive = true;
+            initAppObservers();
         }
 
         // SPA navigation listener

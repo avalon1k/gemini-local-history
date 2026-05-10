@@ -51,8 +51,10 @@ export const State = {
     instanceId: Math.random().toString(36).substr(2, 9),
 
     // Tracks whether observers are currently active (avoids duplicates)
-    observersActive: false,
+    appObserversActive: false,
+    globalObserversActive: false,
 
     // Stores refs to cleanup callback function from observers.js
-    cleanup: [],
+    appCleanup: [],
+    globalCleanup: [],
 };

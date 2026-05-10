@@ -82,9 +82,6 @@ export function initSidebar(infiniteScroller) {
  * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
  */
 export async function refreshLocalHistorySidebar(infiniteScroller) {
-    // TODO: this is failing on case:
-    // Initial page load is /personalization-settings -> open sidebar
-    // This is because we don't call our initObservers() (which inits sidebar) anymore on non-app initial urls.
     removeSidebarElements();
 
     /* TODO:

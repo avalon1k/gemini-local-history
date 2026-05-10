@@ -9,13 +9,16 @@ import { initNewChat } from "content/modules/newChat.js";
 import { State } from "content/core/state.js";
 
 /**
- * Initializes all observers required for app functionality
- * @returns {Promise<void>}
+ * Initializes observers for the Chat Stage (Scraping, Views, Turns)
+ * Only intended to run on /app routes.
+ * @returns {void}
  */
-export async function initObservers() {
+export function initAppObservers() {
+    if (State.appObserversActive) return;
+
     // 1. Chat Stage
     Utils.waitForElement(Find.chatStage).then(({ promise, stop }) => {
-        State.cleanup.push(stop);
+        State.appCleanup.push(stop);
 
         promise.then(({ chatHistory, infiniteScroller }) => {
             const liveView = initViews(chatHistory, infiniteScroller);
@@ -34,12 +37,24 @@ export async function initObservers() {
                 },
                 msg: "Gemini Local History: Chat Stage Observer Initialized",
             });
-            State.cleanup.push(observer);
+            State.appCleanup.push(observer);
         });
     });
-    // 2. Sidebar
+
+    State.appObserversActive = true;
+}
+
+/**
+ * Initializes observers for persistent UI components (Sidebar, Overlays)
+ * These run on ALL Gemini routes where the elements exist.
+ * @returns {void}
+ */
+export function initGlobalObservers() {
+    if (State.globalObserversActive) return;
+
+    // 1. Sidebar
     Utils.waitForElement(Find.sidebarScroller).then(({ promise, stop }) => {
-        State.cleanup.push(stop);
+        State.globalCleanup.push(stop);
 
         promise.then((infiniteScroller) => {
             initSidebar(infiniteScroller);
@@ -54,13 +69,14 @@ export async function initObservers() {
                 },
                 msg: "Gemini Local History: Sidebar Observer Initialized",
             });
-            State.cleanup.push(observer);
+            State.globalCleanup.push(observer);
         });
     });
-    // 3. New Chat dialog
+
+    // 2. New Chat dialog
     Utils.waitForElement(Find.overlayContainer, 1000).then(
         ({ promise, stop }) => {
-            State.cleanup.push(stop);
+            State.globalCleanup.push(stop);
 
             promise.then((overlayContainer) => {
                 initNewChat();
@@ -74,19 +90,33 @@ export async function initObservers() {
                     },
                     msg: "Gemini Local History: New Chat Observer Initialized",
                 });
-                State.cleanup.push(observer);
+                State.globalCleanup.push(observer);
             });
         },
     );
+
+    State.globalObserversActive = true;
 }
 
 /**
- * Tears down all active polling and observers.
+ * Tears down app observers.
  * @returns {void}
  */
-export function cleanupObservers() {
+export function cleanupAppObservers() {
     console.log("Gemini Local History: Tearing down app observers.");
-    State.cleanup.forEach((stop) => stop());
-    State.cleanup = [];
+    State.appCleanup.forEach((stop) => stop());
+    State.appCleanup = [];
+    State.appObserversActive = false;
     State.previousClickedUrl = null;
+}
+
+/**
+ * Tears down global observers (Sidebar, Overlays).
+ * @returns {void}
+ */
+export function cleanupGlobalObservers() {
+    console.log("Gemini Local History: Tearing down global observers.");
+    State.globalCleanup.forEach((stop) => stop());
+    State.globalCleanup = [];
+    State.globalObserversActive = false;
 }
