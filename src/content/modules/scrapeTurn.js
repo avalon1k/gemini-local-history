@@ -124,7 +124,7 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
             ? modelResponse.textContent.trim()
             : "";
 
-    const title = promptText.substring(0, 35);
+    const title = promptText.substring(0, 35) + "...";
 
     const turnData = {
         outerHtml: clonedTurn.outerHTML,
