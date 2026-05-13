@@ -213,3 +213,17 @@ export async function createHashFromSheet(sheet) {
         return null;
     }
 }
+
+/**
+ * Generates a random 16-character hex string to mimic Gemini's chat IDs.
+ * @param {number} [length=16]
+ * @returns {string}
+ */
+export function generateHexHash(length = 16) {
+    const chars = "0123456789abcdef";
+    let result = "";
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}

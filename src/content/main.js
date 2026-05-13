@@ -34,7 +34,8 @@ async function bootstrap() {
         // SPA navigation listener
         browser.runtime.onMessage.addListener((message) => {
             if (message.type === Events.Mode.BROWSER_URL_CHANGE) {
-                // TODO: this is firing twice on sidebar's pushState to /app for some reason.
+                // NOTE: This fires twice on internal /app pushState calls (sidebar navigation).
+                // This is fine. It is handled by state guards in handleNavigation().
                 console.log("SPA Navigated to:", message.url);
                 Router.handleNavigation(message.url);
             }

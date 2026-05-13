@@ -1,6 +1,5 @@
 /* detector.js */
 import * as RelativeFind from "content/dom/relativeFinder.js";
-import * as Find from "content/dom/finder.js";
 import * as Events from "content/core/customEvents.js";
 import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
@@ -27,6 +26,12 @@ export function responseCompletion(liveView) {
     if (State.processedTurns.has(turnContainer)) return;
     State.processedTurns.add(turnContainer);
 
+    // 📸 THE SNAPSHOT (0ms)
+    // We capture these immediately because the user might navigate away
+    // during the 1s wait-for-styles-hydration delay.
+    const urlAtCompletion = window.location.href;
+    const turnSnapshot = turnContainer.cloneNode(true);
+
     const msg = "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
 
     // NOTE: this is a poor man's solution. But it is very reliable in testing.
@@ -35,7 +40,10 @@ export function responseCompletion(liveView) {
         () =>
             Events.dispatch(
                 Events.Type.DOM_TURN_COMPLETED,
-                { turnContainer },
+                {
+                    turnSnapshot,
+                    urlAtCompletion,
+                },
                 msg,
             ),
 

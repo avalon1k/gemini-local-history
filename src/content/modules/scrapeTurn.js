@@ -14,6 +14,8 @@ import { extractRelevantRules } from "content/dom/extractStyles.js";
 
 /**
  * Initializes the scraper by listening for completed DOM turns.
+ * NOTE: This also captures cancelled inferences, as Gemini sets the avatar
+ * status to "completed" when a user manually stops the generation.
  * @returns {void}
  */
 export function initScrapeTurn() {
@@ -21,13 +23,13 @@ export function initScrapeTurn() {
         Events.listen(
             Events.Type.DOM_TURN_COMPLETED,
             (/** @type {CustomEvent} */ { detail }) => {
-                const { turnContainer } = detail;
-                if (turnContainer instanceof HTMLElement) {
-                    scrapeAndSave(turnContainer);
+                const { turnSnapshot, urlAtCompletion } = detail;
+                if (turnSnapshot instanceof HTMLElement) {
+                    scrapeAndSave(turnSnapshot, urlAtCompletion);
                 } else {
                     console.warn(
-                        "Gemini Local History: scrapeTurn.js(): turnContainer is not an HTMLElement.",
-                        turnContainer,
+                        "Gemini Local History: scrapeTurn.js(): turnSnapshot is not an HTMLElement.",
+                        turnSnapshot,
                     );
                 }
             },
@@ -39,39 +41,27 @@ export function initScrapeTurn() {
 
 /**
  * Extracts a completed turn from the conversation container and saves it.
- * @param {HTMLElement} turnContainer
+ * @param {HTMLElement} turnSnapshot - The cloned turn container.
+ * @param {string} urlAtCompletion - The URL at the moment of completion.
  */
-export async function scrapeAndSave(turnContainer) {
+export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
     const { userQuery, modelResponse } =
-        RelativeFind.turnComponents(turnContainer);
+        RelativeFind.turnComponents(turnSnapshot);
     try {
         if (!userQuery || !modelResponse) {
             console.warn(
-                "Gemini Local History: Missing turn elements inside container.",
+                "Gemini Local History: Missing turn elements inside turn snapshot.",
             );
             return;
         }
 
-        // ---- CLONE FULL TURN ----
-        const clonedTurn = turnContainer.cloneNode(true);
-        if (!(clonedTurn instanceof HTMLElement)) return;
-
         const { title, turnData } = buildTurnData(
             userQuery,
             modelResponse,
-            clonedTurn,
+            turnSnapshot,
         );
-        // TODO: this is an issue if the user navigates to a non-delete route before their first turn has finished streaming, it will mark that url as the data-url.
-        // Example: `gemini.google.com/app/search`, is what a sidebar item became.
-        const url = window.location.href;
-        if (url === window.location.origin + "/app") {
-            // TODO: this is an issue.
-            // If the user cancels their first prompt during inference,
-            // the URL never changes to a hash. This is a google bug lol.
-            // But I will have to get around it.
-            console.error("scrapeAndSave(): /app case: ", url);
-            return;
-        }
+
+        const url = resolveUrl(urlAtCompletion);
 
         const chatData = {
             url: url,
@@ -79,7 +69,7 @@ export async function scrapeAndSave(turnContainer) {
             title: title,
         };
 
-        const styleData = await scrapeSheets(turnContainer);
+        const styleData = await scrapeSheets(turnSnapshot);
 
         await Db.saveChatTurn(chatData, turnData, styleData);
 
@@ -124,7 +114,10 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
             ? modelResponse.textContent.trim()
             : "";
 
-    const title = promptText.substring(0, 35) + "...";
+    const title =
+        promptText.length > 35
+            ? promptText.substring(0, 35) + "..."
+            : promptText;
 
     const turnData = {
         outerHtml: clonedTurn.outerHTML,
@@ -132,6 +125,45 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
     };
 
     return { title, turnData };
+}
+
+/**
+ * Determines the final URL for a chat record.
+ * Handles all existing/valid chats and:
+ * Fresh Chats:
+ *   Google's URL hash bug on canceled prompts
+ *   Edge case where URL hash hydrates extremely late
+ * @param {string} urlAtCompletion
+ * @returns {string}
+ */
+function resolveUrl(urlAtCompletion) {
+    const isGeneric = /** @param {string} url */ (url) =>
+        url.match(/\/app($|\?)/);
+    const isValid = /** @param {string} url */ (url) =>
+        url.includes("/app/") && !isGeneric(url);
+
+    const currentUrl = window.location.href;
+
+    // 1. If we already had a specific chat ID at completion, use it.
+    if (isValid(urlAtCompletion)) {
+        return urlAtCompletion;
+    }
+
+    // 2. If Google upgraded the URL during our 1s wait, use that real ID!
+    if (isValid(currentUrl)) {
+        return currentUrl;
+    }
+
+    // 3. Fallback: We are still generic  Apply a custom hash. (cancelled/bugged, forever stuck).
+    const hash = Utils.generateHexHash(16);
+    const patchedUrl = urlAtCompletion.replace(/\/app.*/, `/app/${hash}`);
+
+    // Update the address bar only if we haven't navigated away from the generic /app page.
+    if (isGeneric(currentUrl)) {
+        history.pushState(null, "", patchedUrl); // will not cause a refresh.
+    }
+
+    return patchedUrl;
 }
 
 /**
