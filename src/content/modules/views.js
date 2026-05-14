@@ -190,51 +190,26 @@ async function switchToArchive(refs, url) {
         );
         return;
     }
+
     // Regex swap: change <p> to <gemini-p>
     // This prevents the browser from ejecting the inner divs.
-    let rawHtml = turns.map((turn) => turn.outerHtml).join("");
-    rawHtml = rawHtml
+    let turnHtml = turns.map((turn) => turn.outerHtml).join("");
+    turnHtml = turnHtml
         .replace(/<p\b/gi, "<gemini-p")
         .replace(/<\/p>/gi, "</gemini-p>");
 
     // same thing for cssText
     let cssText = styles.map((style) => style.cssText).join("");
-    cssText = cssText.replace(
-        /(^|[\s,>+~()])p(?=[\s,>+~().:{]|$)/g,
-        "$1gemini-p",
-    );
-
+    const p = /(^|[\s,>+~()])p(?=[\s,>+~().:{]|$)/g; // yeah imma be real. This one is beyond me. Works tho!
+    cssText = cssText.replace(p, "$1gemini-p");
     Styles.injectArchiveStyles(cssText);
 
-    const template = document.createElement("template");
-    template.innerHTML = rawHtml;
-
-    // let the DOM calculate everything while hidden
-    archiveView.style.display = "block";
-    archiveView.style.visibility = "hidden";
-    archiveView.style.pointerEvents = "none";
-
-    archiveScroller.scrollTop = 0;
-    archiveScroller.replaceChildren(template.content);
-
-    liveView.style.display = "none";
-    Styles.toggleInputArea(false);
-
-    // 3 rAFs seems to be the magic number to reduce the jank
-    await new Promise(requestAnimationFrame);
-    await new Promise(requestAnimationFrame);
-    await new Promise(requestAnimationFrame);
-
-    // Display, now that layouts have been calculated
-    archiveView.style.visibility = "";
-    archiveView.style.pointerEvents = "";
-
-    await new Promise(requestAnimationFrame); // idk why there is a rAF here...
-
-    archiveScroller.scrollTo({
-        top: archiveScroller.scrollHeight,
-        behavior: "smooth",
-    });
+    await Styles.showArchiveView(
+        liveView,
+        archiveView,
+        archiveScroller,
+        turnHtml,
+    );
 }
 
 /**

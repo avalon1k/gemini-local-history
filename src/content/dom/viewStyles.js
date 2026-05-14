@@ -62,16 +62,50 @@ export function removeArchiveStyles() {
 }
 
 /**
- * NOTE: unused
- *
- * UI Helper: Shows the archive view and hides the live view.
- * @param {HTMLElement} liveView
- * @param {HTMLElement} archiveView
- * @returns {void}
+ * Renders the archive view.
+ * Injects styles, stamps the turn HTML, hides the live view,
+ * and reveals the archive after layout has been calculated.
+ * @param {HTMLElement} liveView - needed for hiding liveView
+ * @param {HTMLElement} archiveView - hide, inject, unhide
+ * @param {HTMLElement} archiveScroller - needed for smooth scrolling
+ * @param {string} turnHtml - rebuild DOM from turns
+ * @returns {Promise<void>}
  */
-export function showArchiveView(liveView, archiveView) {
+export async function showArchiveView(
+    liveView,
+    archiveView,
+    archiveScroller,
+    turnHtml,
+) {
+    const template = document.createElement("template");
+    template.innerHTML = turnHtml;
+
+    // Let the DOM calculate layout while hidden
     archiveView.style.display = "block";
+    archiveView.style.visibility = "hidden";
+    archiveView.style.pointerEvents = "none";
+
+    archiveScroller.scrollTop = 0;
+    archiveScroller.replaceChildren(template.content);
+
     liveView.style.display = "none";
+    toggleInputArea(false);
+
+    // 3 rAFs seems to be the magic number to reduce the jank
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+
+    // Reveal, now that layout has been calculated
+    archiveView.style.visibility = "";
+    archiveView.style.pointerEvents = "";
+
+    await new Promise(requestAnimationFrame); // idk why there is a rAF here...
+
+    archiveScroller.scrollTo({
+        top: archiveScroller.scrollHeight,
+        behavior: "smooth",
+    });
 }
 
 /**
@@ -101,7 +135,6 @@ export function toggleInputArea(show) {
         );
         return;
     }
-    console.log("toggleInputArea");
 
     inputContainer.classList.toggle("glh-hidden", !show);
 }
