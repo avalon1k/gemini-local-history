@@ -57,9 +57,10 @@ gemini-local-history
 
 ### Coding styles
 
+- JSDoc comments for all functions
+- Always include `@returns {void}` for functions that do not return a value.
 - Absolute paths for imports (relative to /src)
 - Keep business logic inside of /modules
-- Always include `@returns {void}` for functions that do not return a value.
 
 ---
 
