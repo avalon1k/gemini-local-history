@@ -52,7 +52,9 @@ function extractRule(rule, root) {
 
     // ---------- 4. Simple style rule ----------
     if (rule instanceof CSSStyleRule) {
-        return selectorMatchesRoot(rule.selectorText, root) ? rule.cssText : "";
+        return selectorTextAppliesToRoot(rule.selectorText, root)
+            ? rule.cssText
+            : "";
     }
 
     // ---------- 4. Grouping at‑rules (media, supports, container, layer, …) ----------
@@ -103,59 +105,60 @@ function isGroupingRule(rule) {
 }
 
 /**
- * Does at least one selector in *selector* match *root* or a descendant of it?
+ * Does at least one selector in selectorText match *root* or a descendant of it?
  * – Handles selector lists (`a, b, c`).
  * – Strips pseudo‑elements (but keeps pseudo‑classes).
  * @param {string} selectorText - The raw selector list (may contain commas).
  * @param {HTMLElement} root - The element to test against.
  * @returns {boolean} true if any part of the selector list matches root or a child.
  */
-function selectorMatchesRoot(selectorText, root) {
+function selectorTextAppliesToRoot(selectorText, root) {
     if (!selectorText) return false;
 
-    // 1. Split, clean, and discard empty parts.
-    stripPseudoElements(selectorText); // remove ::before, ::after, etc.
-    stripInteractivePseudoClasses(selectorText); // remove :hover, :active (invalid for static DOM matching)
+    let cleaned;
+
+    cleaned = stripPseudoElements(selectorText); // remove ::before, ::after, etc.
+    cleaned = stripInteractivePseudoClasses(cleaned); // remove :hover, :active (invalid for static DOM matching)
 
     // 2. If nothing usable remains -> false.
-    if (selectorText.length === 0) return false;
+    if (cleaned.length === 0) return false;
 
     // 3. Fast‑track universal and global scope selectors
-    if (isGlobalSelector(selectorText)) return true;
+    if (hasGlobalSelector(cleaned)) return true;
 
     try {
-        // a) Does the root itself match any selector?
-        if (root.matches(selectorText)) return true;
+        // a) Does the selectorText apply to root?
+        if (root.matches(cleaned)) return true;
 
-        // b) Does any descendant match?  One traversal is enough.
-        return Boolean(root.querySelector(selectorText));
+        // b) Does the selectorText apply to any descendants?
+        return Boolean(root.querySelector(cleaned));
     } catch {
         return false;
     }
 }
 
 /**
- * Removes interactive pseudo‑classes from a CSS selector string.
- * @param {string} selector
+ * Removes interactive pseudo‑classes from selectorText
+ * @param {string} selectorText
  * @returns {string}
  */
-function stripInteractivePseudoClasses(selector) {
+function stripInteractivePseudoClasses(selectorText) {
     const interactive =
         /:(hover|active|focus(-visible|-within)?|checked|disabled|enabled|indeterminate|placeholder-shown|user-invalid|required|optional|in-range|out-of-range|playing|paused|muted|target|open|default)\b/gi;
-    return selector.replace(interactive, "").trim();
+    return selectorText.replaceAll(interactive, "").trim();
 }
 
 /**
- * Remove only **pseudo‑elements** from a selector string.
+ * Remove only **pseudo‑elements** from selectorText.
  * Pseudo‑classes (e.g., :hover, :focus-visible) are left intact.
- * @param {string} selector
+ * @param {string} selectorText
  * @returns {string}
  */
-function stripPseudoElements(selector) {
+function stripPseudoElements(selectorText) {
     // Legacy single‑colon pseudo‑elements (before/after) + modern double‑colon ones.
     // Functional pseudo‑elements such as ::part() are also covered.
-    return selector
-        .replace(
+    return selectorText
+        .replaceAll(
             /::?(before|after|first-line|first-letter|selection|backdrop|placeholder|marker|file-selector-button)(?![a-zA-Z-])/gi,
             "",
         )
@@ -163,90 +166,19 @@ function stripPseudoElements(selector) {
 }
 
 /**
- * Returns true if the selector is a "global" scope
- * @param {string} selector
+ * Returns true if the selectorText has a "global" selector
+ * NOTE: intentionally skips '*'. It will be caught on .matches() or .querySelector() later.
+ *
+ * @param {string} selectorText
  * @returns {boolean}
  */
-function isGlobalSelector(selector) {
-    return ["*", "html", "body", ":root"].includes(selector);
-}
-
-/**
- * Returns true if the selector contains a pseudo‑class that must be evaluated
- * to locate the element.
- * @param {string} selector
- */
-function hasRelationalPseudoClass(selector) {
-    return /:(has|not|is|where|nth-child|nth-last-child|nth-of-type|nth-last-of-type|first-child|last-child|only-child|only-of-type|first-of-type|last-of-type|empty)\b/i.test(
-        selector,
-    );
-}
-
-/**
- * Returns the right‑most compound selector of a full selector.
- *
- * Stop points (when we are at top level):
- *   - whitespace (space, tab, newline)
- *   - '+', '>', '~'
- *   - ')' or ']'
- *
- * Quote handling and back‑slash escaping are required so that stop
- * characters appearing inside strings are ignored.
- *
- * @param {string} selector
- * @returns {string}
- */
-function getRightmostCompoundSelector(selector) {
-    if (typeof selector !== "string") return "";
-    selector = selector.trim();
-
-    let depth = 0; // nesting of ( ) and [ ]
-    let quote = null; // current quote character, if any
-    let escaped = false; // previous char was a backslash
-
-    for (let i = selector.length - 1; i >= 0; i--) {
-        const ch = selector[i];
-
-        // ---- run escaped chars -------------------------------------------------
-        if (escaped) {
-            escaped = false;
-            continue;
-        }
-        if (ch === "\\") {
-            escaped = true;
-            continue;
-        }
-
-        // ---- run quoted strings --------------------------------------------------
-        if (quote) {
-            if (ch === quote) quote = null; // closing quote
-            continue; // ignore everything inside quotes
-        }
-        if (ch === '"' || ch === "'") {
-            quote = ch; // opening quote
-            continue;
-        }
-
-        // ---- run brackets / parentheses -----------------------------------------
-        if (ch === ")" || ch === "]") {
-            depth++;
-            continue;
-        }
-        if (ch === "(" || ch === "[") {
-            depth--;
-            continue;
-        }
-
-        // ---- stop condition (only when we are at top level) ---------------
-        if (depth === 0) {
-            // whitespace (descendant combinator)
-            // child / sibling combinators
-            if (/\s/.test(ch) || ch === ">" || ch === "+" || ch === "~") {
-                return selector.slice(i + 1);
-            }
-        }
+function hasGlobalSelector(selectorText) {
+    // Defensive: try block so we don't fail on malformed selectorText
+    try {
+        if (document.documentElement.matches(selectorText)) return true; // this is :root & html
+        if (document.body.matches(selectorText)) return true;
+    } catch {
+        return false;
     }
-
-    // No outer combinator found → the whole selector is the right‑most one
-    return selector;
+    return false;
 }
