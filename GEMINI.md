@@ -31,6 +31,8 @@ gemini-local-history
 │   │   │   ├── relativeFinder.js # Scoped DOM element finders
 │   │   │   └── viewStyles.js     # Injection/cleanup of archive view styles
 │   │   ├── modules
+│   │   │   ├── dialogs.js    # Sidebar action menu, delete/rename dialog scaffolding and listeners
+│   │   │   ├── menuActions.js # CRUD action stubs (deleteChat, renameChat, pinChat, downloadChat)
 │   │   │   ├── newChat.js    # "New Chat" button handling
 │   │   │   ├── scrapeTurn.js # Scrapes turns and style sheets, adds them to DB
 │   │   │   ├── sidebar.js    # Injects chats in sidebar and handles sidebar navigation
@@ -50,7 +52,7 @@ gemini-local-history
 ├── package-lock.json
 └── vite.config.js
 
-11 directories, 29 files
+11 directories, 31 files
 ```
 
 ---
@@ -61,10 +63,12 @@ gemini-local-history
 - Always include `@returns {void}` for functions that do not return a value.
 - Absolute paths for imports (relative to /src)
 - Keep business logic inside of /modules
+- Always write helper functions in order of usage (hoisting).
 
 ---
 
 ### 🛠 Project Status
-- Current Phase: Polishing & Refinement.
-- Stats: 3k+ LOC | 130+ hours invested.
-- Stability: Core features are stable; focus is on UX polish and edge-case handling.
+- Current Phase: Feature Development (CRUD).
+- Stats: 1.7k LOC (JS) | 130+ hours invested.
+- Stability: Core scraping/archive features are stable. Dialog scaffolding (delete confirm, rename) is complete. menuActions.js CRUD implementations are pending.
+

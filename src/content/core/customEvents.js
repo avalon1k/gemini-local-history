@@ -30,6 +30,11 @@ export const Type = Object.freeze({
     APP_VIEW_SWITCH: "APP_VIEW_SWITCH",
     APP_URL_UPDATE: "APP_URL_UPDATE",
 
+    APP_CHAT_RENAMED: "APP_CHAT_RENAMED",
+    APP_CHAT_DELETED: "APP_CHAT_DELETED",
+    APP_CHAT_PINNED: "APP_CHAT_PINNED",
+    APP_CHAT_UNPINNED: "APP_CHAT_UNPINNED",
+
     BROADCAST: "BROADCAST",
 });
 
@@ -92,6 +97,8 @@ export function broadcast(mode, data = {}) {
 }
 
 /**
+ * TODO: FOOTGUN! This is not able to be used more than once due to `bc =` assignment.
+ *
  * @param {Function} callback
  * @returns {void}
  */

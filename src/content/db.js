@@ -10,6 +10,7 @@ import Dexie from "dexie";
  * @property {string} title
  * @property {string} email
  * @property {string[]} styleIds - Foreign keys -> styles.styleIds
+ * @property {boolean} [pinned] - Indicates if the chat is pinned
  */
 
 /**
@@ -136,12 +137,21 @@ export async function saveChatTurn(chatData, turnData, styleData) {
  * @returns {Promise<Chat[]|undefined>}
  */
 export async function getRecentChatList(limit = 25, email) {
-    return await db.chats
-        .where("email")
-        .equals(email)
-        .reverse() // ascending order
-        .sortBy("timestamp") // sort by most recent
-        .then((chats) => chats.slice(0, limit)); // Limit the results
+    const chats = await db.chats.where("email").equals(email).toArray();
+
+    chats.sort((a, b) => {
+        // 1. Pinned chats always float to the top
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+
+        // 2. If both are pinned (or both are unpinned), sort newest-first
+        if (a.timestamp > b.timestamp) return -1;
+        if (a.timestamp < b.timestamp) return 1;
+
+        return 0;
+    });
+
+    return chats.slice(0, limit);
 }
 
 /**
@@ -175,12 +185,49 @@ export async function styleExists(hash) {
 /**
  * HELPER: Delete Entire Chat
  * @param {string} url
+ * @returns {Promise<boolean>}
  */
 export async function deleteFullChat(url) {
-    return await db.transaction("rw", [db.chats, db.turns], async () => {
-        // For now, don't delete the stylesheets.
-        // Maybe I will figure out some dependency system later.
-        await db.turns.where("url").equals(url).delete();
-        await db.chats.delete(url);
-    });
+    try {
+        await db.transaction("rw", [db.chats, db.turns], async () => {
+            // For now, don't delete the stylesheets.
+            // Maybe I will figure out some dependency system later.
+            await db.turns.where("url").equals(url).delete();
+            await db.chats.delete(url);
+        });
+        return true;
+    } catch (error) {
+        console.error(
+            "Gemini Local History: Failed to delete chat with URL: ",
+            url,
+            error,
+        );
+        return false;
+    }
+}
+
+/**
+ * Toggles the pinned state of a chat.
+ * @param {string} url
+ * @returns {Promise<boolean>}
+ */
+export async function togglePin(url) {
+    const chat = await db.chats.get(url);
+    if (!chat) return false;
+
+    const newPinnedState = !chat.pinned;
+    await db.chats.update(url, { pinned: newPinnedState });
+
+    return newPinnedState;
+}
+
+/**
+ * Updates the title of a specific chat.
+ * @param {string} url
+ * @param {string} newTitle
+ * @returns {Promise<boolean>}
+ */
+export async function updateTitle(url, newTitle) {
+    const updated = await db.chats.update(url, { title: newTitle });
+    return updated > 0;
 }

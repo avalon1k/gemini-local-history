@@ -2,6 +2,8 @@
 import * as Selectors from "content/core/selectors.js";
 
 /**
+ *NOTE: unused (legacy)
+ *
  * @param {HTMLElement | null} element - The element to check or search within.
  * @returns {HTMLElement | null} The button element if found, otherwise null.
  */
@@ -74,7 +76,7 @@ export function confirmButton(overlayContainer) {
 
     // 2. Find the specific confirm button within the same overlay.
     const btn = overlayContainer.querySelector(
-        Selectors.Gemini.OVERLAY_NEW_CHAT_CONFIRM_BUTTON,
+        Selectors.Gemini.OVERLAY_NEW_CHAT_DIALOG_CONFIRM_BUTTON,
     );
 
     if (!(btn instanceof HTMLElement)) return null;
@@ -83,21 +85,26 @@ export function confirmButton(overlayContainer) {
 }
 
 /**
- * find the sibling of a menuBtn
+ * find the sibling of a menuBtn, and its title.
  * @param {HTMLElement | null} menuContainer
- * @returns {HTMLElement | null}
+ * @returns {{ item: HTMLElement, title: string } | null}
  */
 export function sidebarItem(menuContainer) {
     if (!(menuContainer instanceof HTMLElement)) return null;
 
-    const item = menuContainer.previousElementSibling; // this is 100% safe. items are my custom elements.
+    const item = menuContainer.parentElement;
 
     if (!(item instanceof HTMLElement)) return null;
 
-    return item;
+    const title = item.textContent?.trim() || "";
+
+    return { item, title };
 }
 
 /**
+ * NOTE: unused
+ *
+ *
  * @param {HTMLElement} turnContainer
  * @returns {boolean}
  */
@@ -110,6 +117,8 @@ export function hasSource(turnContainer) {
 }
 
 /**
+ * NOTE: Unused.
+ *
  * @param {HTMLElement} turnContainer
  * @returns {boolean}
  */
@@ -138,4 +147,98 @@ export function bardAvatarCompletion(turnContainer) {
         'div.avatar_primary_animation[data-test-lottie-animation-status="completed"]',
     );
     return bardAvatar instanceof HTMLElement ? bardAvatar : null;
+}
+
+/**
+ * Finds and validates the required elements within the action menu fragment.
+ * @param {DocumentFragment} fragment
+ * @returns {{ boundingBox: HTMLElement, backdrop: HTMLElement, menuPanel: HTMLElement } | null}
+ */
+export function actionMenuElements(fragment) {
+    const boundingBox = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_CDK_OVERLAY_CONNECTED_POSITION_BOUNDING_BOX,
+    );
+    const backdrop = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_CDK_OVERLAY_BACKDROP,
+    );
+    const menuPanel = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_ITEM_MENU_DIALOG_MAT_MDC_MENU_PANEL,
+    );
+
+    if (
+        boundingBox instanceof HTMLElement &&
+        backdrop instanceof HTMLElement &&
+        menuPanel instanceof HTMLElement
+    ) {
+        return { boundingBox, backdrop, menuPanel };
+    }
+
+    console.warn(
+        "getActionMenuElements: failed to find all required elements.",
+    );
+    return null;
+}
+
+/**
+ * Finds and validates the required elements within the delete dialog fragment.
+ * @param {DocumentFragment} fragment
+ * @returns {{ confirmBtn: HTMLElement, cancelBtn: HTMLElement, backdrop: HTMLElement } | null}
+ */
+export function deleteDialogElements(fragment) {
+    const confirmBtn = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_DELETE_DIALOG_CONFIRM,
+    );
+    const cancelBtn = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_DELETE_DIALOG_CANCEL,
+    );
+    const backdrop = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_CDK_OVERLAY_BACKDROP,
+    );
+
+    if (
+        confirmBtn instanceof HTMLElement &&
+        cancelBtn instanceof HTMLElement &&
+        backdrop instanceof HTMLElement
+    ) {
+        return { confirmBtn, cancelBtn, backdrop };
+    }
+
+    console.warn(
+        "getDeleteDialogElements: failed to find all required elements.",
+    );
+    return null;
+}
+
+/**
+ * Finds and validates the required elements within the rename dialog fragment.
+ * @param {DocumentFragment} fragment
+ * @returns {{ renameBtn: HTMLElement, cancelBtn: HTMLElement, input: HTMLInputElement, backdrop: HTMLElement } | null}
+ */
+export function renameDialogElements(fragment) {
+    const renameBtn = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_RENAME_DIALOG_RENAME_BUTTON,
+    );
+    const cancelBtn = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_RENAME_DIALOG_CANCEL_BUTTON,
+    );
+    const input = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_RENAME_DIALOG_INPUT,
+    );
+    const backdrop = fragment.querySelector(
+        Selectors.Gemini.OVERLAY_CDK_OVERLAY_BACKDROP,
+    );
+
+    if (
+        renameBtn instanceof HTMLElement &&
+        cancelBtn instanceof HTMLElement &&
+        input instanceof HTMLInputElement &&
+        backdrop instanceof HTMLElement
+    ) {
+        return { renameBtn, cancelBtn, input, backdrop };
+    }
+
+    console.warn(
+        "getRenameDialogElements: failed to find all required elements.",
+    );
+    return null;
 }

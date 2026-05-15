@@ -3,10 +3,10 @@ import * as Db from "content/db.js";
 import * as Events from "content/core/customEvents.js";
 import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
-import * as Find from "content/dom/finder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Styles from "content/dom/viewStyles.js";
+import * as Dialogs from "content/modules/dialogs.js";
 import { State } from "content/core/state.js";
 
 /**
@@ -36,30 +36,77 @@ export function initSidebar(infiniteScroller) {
         }
 
         /* ------- Sidebar Event Listeners ------- */
-        Events.listen(Events.Type.APP_URL_UPDATE, () => {
+        Events.listen(Events.Type.APP_URL_UPDATE, async () => {
             console.log("APP_URL_UPDATE");
-            /* TODO:
-             * make the new chat ease-in into the sidebar, instead of just refreshing it.
-             * idk how to do it. Logics gonna be messy.
-             */
+
+            // Get the new live chat record
+            const records = await Db.getRecentChatList(1, State.email);
+            const newRecord = records[0];
+            if (!newRecord) return;
+
+            const convContainer = infiniteScroller.querySelector(
+                ".conversations-container", // NOTE: should prob make a find fn for this
+            );
+            if (!convContainer) return;
+
+            const newItem = createSidebarItem(newRecord);
+            if (newItem) convContainer.prepend(newItem);
+        });
+        Events.listen(Events.Type.APP_CHAT_RENAMED, (e) => {
+            const { item, newTitle } = /** @type {CustomEvent} */ (e).detail;
+            if (!(item instanceof HTMLElement)) return; // TODO: I really need to work out a JSDoc system, with explicit payloads. This guard is only for ts_ls. It is redundant
+
+            const titleEl = item.querySelector(".conversation-title");
+            if (titleEl) titleEl.textContent = newTitle;
+        });
+        Events.listen(Events.Type.APP_CHAT_DELETED, (e) => {
+            const { item } = /** @type {CustomEvent} */ (e).detail;
+            if (!(item instanceof HTMLElement)) return; // TODO: ^^ same thing here
+
+            item.remove();
+        });
+        Events.listen(Events.Type.APP_CHAT_PINNED, (e) => {
+            const { item } = /** @type {CustomEvent} */ (e).detail;
+            if (!(item instanceof HTMLElement)) return; // TODO: ^^ same
+
+            // move item from here to top
+            item.remove();
+
+            const convContainer = infiniteScroller.querySelector(
+                ".conversations-container", // TODO: ^^ find fn refactor
+            );
+            if (!convContainer) return;
+
+            convContainer.prepend(item);
+        });
+        Events.listen(Events.Type.APP_CHAT_UNPINNED, () => {
+            // This is needed because the unpinned item could be in or out of the sidebar after this.
+            // We don't care, so just reset
             refreshLocalHistorySidebar(infiniteScroller);
         });
         Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
-            console.log("SIDEBAR DOM_SIDEBAR_OPENED");
             refreshLocalHistorySidebar(infiniteScroller);
         });
         Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
-            console.log("SIDEBAR DOM_SIDEBAR_CLOSED");
             removeSidebarElements(); // defensive (dupe guard)
         });
         Events.listen(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, () => {
-            console.log("SIDEBAR APP_CLEAR_SIDEBAR_SELECTION");
             setSidebarItemAsSelected(null); // this is safe.
         });
-
         // Sync from other tabs
         Events.onBroadcast((data) => {
+            // NOTE: this guard is defensive for now.
             if (data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
+                if (data?.deletedUrl === State.currentViewUrl) {
+                    Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
+                        mode: Events.Mode.RESET_TO_LIVE,
+                        url: window.location.href, // safe because deleted urls can't exist anymore (meaning, sidebar won't find them anyways)
+                    });
+                }
+
+                // TODO: this should use the get last chat method above ^^ (refactor that into a fn)
+                //
+                // Only try and render the new live view chat if sidebar is open
                 if (RelativeFind.isSidebarOpen(infiniteScroller)) {
                     console.log("SIDEBAR BROADCAST_SYNC_HISTORY");
                     refreshLocalHistorySidebar(infiniteScroller);
@@ -226,7 +273,7 @@ async function handleSidebarClick(e) {
     );
     if (menuBtn instanceof HTMLElement) {
         const menuBtnContainer = menuBtn.parentElement;
-        initItemActionMenu(menuBtnContainer);
+        Dialogs.sidebarActionMenu(menuBtnContainer);
         return;
     }
 
@@ -289,114 +336,6 @@ async function handleSidebarClick(e) {
 }
 
 /**
- * Creates a fragment of the item action menu
- * @param {HTMLElement} menuBtnContainer - The container of the button that triggered the menu
- */
-function initItemActionMenu(menuBtnContainer) {
-    const rect = menuBtnContainer.getBoundingClientRect();
-
-    const fragment = Utils.createFragmentFromTemplate(
-        Templates.Sidebar.ITEM_MENU,
-    );
-
-    // 1. Grab references while in the fragment
-    const boundingBox = fragment.querySelector(
-        Selectors.Gemini.OVERLAY_CDK_OVERLAY_CONNECTED_POSITION_BOUNDING_BOX,
-    );
-    const backdrop = fragment.querySelector(
-        Selectors.Gemini.OVERLAY_CDK_OVERLAY_BACKDROP,
-    );
-    const menuPanel = fragment.querySelector(
-        Selectors.Gemini.OVERLAY_MAT_MDC_MENU_PANEL,
-    );
-    if (
-        !(menuPanel instanceof HTMLElement) ||
-        !(backdrop instanceof HTMLElement) ||
-        !(boundingBox instanceof HTMLElement)
-    ) {
-        console.warn(
-            `Failed to find menu items in initItemActionMenu: ${menuPanel}, ${backdrop}, ${backdrop}`,
-        );
-        return;
-    }
-
-    // 2. Style the Bounding Box
-    if (boundingBox instanceof HTMLElement) {
-        Object.assign(boundingBox.style, {
-            position: "fixed",
-            inset: "0",
-            top: `${rect.top}px`,
-            left: `${rect.right + 8}px`,
-            width: "auto",
-            height: "auto",
-            zIndex: "1000",
-            display: "flex",
-        });
-    }
-    /* TODO:
-     * refactor all listeners to be individual functions. (take the logic out of here)
-     * them just use their callback here.
-     */
-
-    // 3. Define the Cleanup Function
-    const closeMenu = () => {
-        document.removeEventListener("keydown", handleEsc);
-        overlayContainer.innerHTML = "";
-    };
-
-    /** @param {KeyboardEvent}e */
-    const handleEsc = (e) => {
-        if (e.key === "Escape") closeMenu();
-    };
-
-    // 4. Attach Listeners
-    backdrop?.addEventListener("click", closeMenu);
-
-    // Handle Menu Item Clicks (Event Delegation)
-    menuPanel?.addEventListener("click", (e) => {
-        if (!(e.target instanceof HTMLElement)) return;
-
-        const actionBtn = e.target.closest(
-            Selectors.Gemini.OVERLAY_MAT_MDC_MENU_ITEM,
-        );
-        if (!actionBtn) return;
-
-        const actionId = actionBtn.getAttribute("data-test-id");
-        console.log(`Action triggered: ${actionId}`);
-
-        const item = RelativeFind.sidebarItem(menuBtnContainer);
-        console.log(item);
-        const url = item.getAttribute("data-glh-sidebar-url");
-
-        switch (actionId) {
-            case "download-button":
-                downloadItem(url);
-                break;
-            case "pin-button":
-                pinItem(url);
-                break;
-            case "rename-button":
-                renameItem(url);
-                break;
-            case "delete-button":
-                deleteItem(url);
-                break;
-            default:
-                return;
-        }
-        closeMenu(); // maybe move this up before the switch?
-    });
-
-    // Handle Escape key
-    document.addEventListener("keydown", handleEsc);
-
-    const overlayContainer = Find.overlayContainer();
-    if (!(overlayContainer instanceof HTMLElement)) return;
-    overlayContainer.innerHTML = "";
-    overlayContainer.appendChild(fragment);
-}
-
-/**
  * Manages the visual 'selected' state in the UI.
  * Ensures only one history item is highlighted at a time.
  * @param {HTMLElement|null} item - The history item element to be highlighted.
@@ -412,40 +351,4 @@ export function setSidebarItemAsSelected(item) {
 
     // Add highlight to the new item if one was provided
     if (itemLink) itemLink.classList.add("glh-selected");
-}
-
-/**
- * Trigger the download process for a specific chat.
- * @param {string} url
- * @returns {void}
- */
-function downloadItem(url) {}
-
-/**
- * Pins a specific chat to the top of the list.
- * @param {string} url
- * @returns {void}
- */
-function pinItem(url) {}
-
-/**
- * Renames a specific chat.
- * @param {string} url
- * @returns {void}
- */
-function renameItem(url) {}
-
-/**
- * Deletes a specific chat from the database and UI.
- * @param {string} url
- * @returns {void}
- */
-function deleteItem(url) {
-    // The Database Purge: Remove the entry from IndexedDB.
-    //
-    // The UI Cleanup: Remove the sidebar item from the DOM (or re-render the sidebar).
-    //
-    // The "Active View" Check: This is the most important for UX. If a user deletes the chat they are currently looking at, you should probably:
-    //
-    //     Switch the view back to Live mode.
 }

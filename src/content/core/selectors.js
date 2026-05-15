@@ -21,14 +21,19 @@ export const Gemini = Object.freeze({
     SIDEBAR_CONVERSATION_ACTIONS_MENU_BUTTON:
         ".conversation-actions-menu-button",
 
+    OVERLAY_CONTAINER: ".cdk-overlay-container",
     OVERLAY_CDK_OVERLAY_CONNECTED_POSITION_BOUNDING_BOX:
         ".cdk-overlay-connected-position-bounding-box",
     OVERLAY_CDK_OVERLAY_BACKDROP: ".cdk-overlay-backdrop",
-    OVERLAY_MAT_MDC_MENU_PANEL: ".mat-mdc-menu-panel",
-    OVERLAY_MAT_MDC_MENU_ITEM: ".mat-mdc-menu-item",
-    OVERLAY_CONTAINER: ".cdk-overlay-container",
+    OVERLAY_ITEM_MENU_DIALOG_MAT_MDC_MENU_PANEL: ".mat-mdc-menu-panel",
+    OVERLAY_ITEM_MENU_DIALOG_MAT_MDC_MENU_ITEM: ".mat-mdc-menu-item",
     OVERLAY_NEW_CHAT_DIALOG_CONTAINER: 'mat-dialog-container[role="dialog"]',
-    OVERLAY_NEW_CHAT_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
+    OVERLAY_NEW_CHAT_DIALOG_CONFIRM_BUTTON: '[data-test-id="confirm-button"]',
+    OVERLAY_RENAME_DIALOG_CANCEL_BUTTON: "[mat-dialog-close]",
+    OVERLAY_RENAME_DIALOG_RENAME_BUTTON: '[data-test-id="save-button"]',
+    OVERLAY_RENAME_DIALOG_INPUT: '[data-test-id="edit-title-input"]',
+    OVERLAY_DELETE_DIALOG_CANCEL: '[data-test-id="cancel-button"]',
+    OVERLAY_DELETE_DIALOG_CONFIRM: '[data-test-id="confirm-button"]',
 
     INPUT_CONTAINER: "input-container.input-gradient",
     INPUT_FIELDSET: "input-container fieldset.input-area-container",

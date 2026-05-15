@@ -1,0 +1,93 @@
+/* menuActions.js */
+import * as Db from "content/db.js";
+import * as Events from "content/core/customEvents.js";
+import { State } from "content/core/state.js";
+
+/**
+ * Download a specific chat. (future feature)
+ * @param {string} url
+ * @returns {void}
+ */
+export function downloadChat(url) {}
+
+/**
+ * Pins a specific chat to the top of the list.
+ * @param {string} url
+ * @param {HTMLElement} item
+ * @returns {Promise<void>}
+ */
+export async function pinChat(url, item) {
+    const pinned = await Db.togglePin(url);
+
+    const eventType = pinned
+        ? Events.Type.APP_CHAT_PINNED
+        : Events.Type.APP_CHAT_UNPINNED;
+
+    const payload = pinned ? { item } : {};
+
+    const msg = pinned
+        ? "Gemini Local History: Chat pinned."
+        : "Gemini Local History: Chat unpinned.";
+
+    Events.dispatch(eventType, payload, msg);
+    Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
+}
+
+/**
+ * Renames a specific chat.
+ * @param {string} url
+ * @param {string} newTitle
+ * @param {HTMLElement} item
+ * @returns {Promise<void>}
+ */
+export async function renameChat(url, newTitle, item) {
+    try {
+        const success = await Db.updateTitle(url, newTitle);
+
+        // NOTE: none of these menuActions functions should ever need to be guarded.
+        // But just to be safe, since it interacts with DB.
+        if (!success) throw new Error(`renameChat failed for url: ${url}`);
+
+        Events.dispatch(
+            Events.Type.APP_CHAT_RENAMED,
+            { item, newTitle },
+            "Gemini Local History: Chat renamed.",
+        );
+        Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
+    } catch (e) {
+        console.error("Gemini Local History: ", e);
+    }
+}
+
+/**
+ * Deletes a specific chat from the database and UI.
+ * @param {string} url
+ * @param {HTMLElement} item
+ * @returns {Promise<void>}
+ */
+export async function deleteChat(url, item) {
+    try {
+        const success = await Db.deleteFullChat(url);
+        if (!success) throw new Error(`deleteChat failed for url: ${url}`);
+
+        Events.dispatch(
+            Events.Type.APP_CHAT_DELETED,
+            { item },
+            "Gemini Local History: Chat deleted.",
+        );
+
+        if (url === State.currentViewUrl) {
+            Events.dispatch(
+                Events.Type.APP_VIEW_SWITCH,
+                { mode: Events.Mode.RESET_TO_LIVE },
+                "Gemini Local History: Active chat deleted. Returning to Live view.",
+            );
+        }
+
+        Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY, {
+            deletedUrl: url,
+        });
+    } catch (e) {
+        console.error("Gemini Local History: ", e);
+    }
+}
