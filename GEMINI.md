@@ -31,15 +31,15 @@ gemini-local-history
 │   │   │   ├── relativeFinder.js # Scoped DOM element finders
 │   │   │   └── viewStyles.js     # Injection/cleanup of archive view styles
 │   │   ├── modules
-│   │   │   ├── dialogs.js    # Sidebar action menu, delete/rename dialog scaffolding and listeners
-│   │   │   ├── menuActions.js # CRUD action stubs (deleteChat, renameChat, pinChat, downloadChat)
-│   │   │   ├── newChat.js    # "New Chat" button handling
-│   │   │   ├── scrapeTurn.js # Scrapes turns and style sheets, adds them to DB
-│   │   │   ├── sidebar.js    # Injects chats in sidebar and handles sidebar navigation
-│   │   │   └── views.js      # Initial wrapper DOM setup, live->archive and archive->live swaps
-│   │   ├── db.js             # Dexie/IndexedDB schema
-│   │   ├── main.js           # Entry point; inits DB, and listens for url route changes
-│   │   └── observers.js      # THE ORCHESTRATOR; manages all app route/global observer lifecycles
+│   │   │   ├── dialogs.js     # Sidebar action menu, delete/rename dialog scaffolding and listeners
+│   │   │   ├── menuActions.js # Decoupled CRUD business logic (DB ops & event dispatching)
+│   │   │   ├── newChat.js     # "New Chat" button handling
+│   │   │   ├── scrapeTurn.js  # Scrapes turns and style sheets, adds them to DB
+│   │   │   ├── sidebar.js     # Injects chats in sidebar and handles sidebar navigation
+│   │   │   └── views.js       # Initial wrapper DOM setup, live->archive and archive->live swaps
+│   │   ├── db.js              # Dexie/IndexedDB schema
+│   │   ├── main.js            # Entry point; inits DB, and listens for url route changes
+│   │   └── observers.js       # THE ORCHESTRATOR; manages all app route/global observer lifecycles
 │   └── styles
 │       ├── cdk-overlay-vendor-dump.css
 │       ├── custom.css
@@ -64,11 +64,11 @@ gemini-local-history
 - Absolute paths for imports (relative to /src)
 - Keep business logic inside of /modules
 - Always write helper functions in order of usage (hoisting).
+- Early returns whenever possible
 
 ---
 
 ### 🛠 Project Status
 - Current Phase: Feature Development (CRUD).
 - Stats: 1.7k LOC (JS) | 130+ hours invested.
-- Stability: Core scraping/archive features are stable. Dialog scaffolding (delete confirm, rename) is complete. menuActions.js CRUD implementations are pending.
-
+Stability: Core scraping, archive rendering, and sidebar CRUD features (Rename, Delete, Pin/Unpin) are fully implemented (not battle tested tho). Multi-tab synchronization and state management are complete.
