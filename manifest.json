@@ -3,11 +3,15 @@
     "name": "Gemini Local History",
     "version": "1.0.0",
     "description": "Locally archive Gemini chats to IndexedDB.",
+    "action": {
+        "default_popup": "src/popup/popup.html"
+    },
     "background": {
         "scripts": ["src/background/background.js"]
     },
     "content_scripts": [
         {
+            "run_at": "document_end",
             "matches": ["https://gemini.google.com/*"],
             "js": ["src/content/main.js"],
             "css": [

@@ -33,6 +33,11 @@ input-container.glh-hidden * {
     pointer-events: none !important;
 }
 
+/* Hides the "Activity is off" nag box while keeping it in the DOM as an activity sentinel */
+.glh-hidden-nag-box {
+    display: none !important;
+}
+
 #liveView {
     display: contents;
     contain: layout;

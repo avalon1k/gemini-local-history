@@ -3,6 +3,7 @@ import * as Db from "content/db.js";
 import * as Events from "content/core/customEvents.js";
 import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
+import * as Find from "content/dom/finder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Styles from "content/dom/viewStyles.js";
@@ -28,13 +29,18 @@ export function initSidebar(infiniteScroller) {
         return;
     }
 
-    if (!State.sidebarInitialized) {
+    // Separate flag needed for activity OFF -> ON -> OFF
+    // This solves UI flicker on /app route -> non-app with sidebar open
+    if (!State.initialSidebarOpen) {
         // Initial check: if sidebar is already open
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-            console.log("SIDEBAR INITIAL CHECK isSidebarOpen");
+            console.log("Gemini Local History: Sidebar is open");
             refreshLocalHistorySidebar(infiniteScroller);
         }
+        State.initialSidebarOpen = true;
+    }
 
+    if (!State.sidebarInitialized) {
         /* ------- Sidebar Event Listeners ------- */
         Events.listen(Events.Type.APP_URL_UPDATE, async () => {
             console.log("APP_URL_UPDATE");
@@ -93,7 +99,7 @@ export function initSidebar(infiniteScroller) {
         Events.listen(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, () => {
             setSidebarItemAsSelected(null); // this is safe.
         });
-        // Sync from other tabs
+        // Sync from other tabs TODO: (customEvents footgun)
         Events.onBroadcast((data) => {
             // NOTE: this guard is defensive for now.
             if (data.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
@@ -119,7 +125,7 @@ export function initSidebar(infiniteScroller) {
         State.sidebarInitialized = true;
     }
 
-    console.log("Gemini Local History: Sidebar logic initialized.");
+    console.log("Gemini Local History: initSidebar() initialized");
 }
 
 /**
@@ -151,9 +157,7 @@ export async function refreshLocalHistorySidebar(infiniteScroller) {
         Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
     );
 
-    const nagBox = infiniteScroller.querySelector(
-        Selectors.Gemini.SIDEBAR_NAG_BOX,
-    );
+    const nagBox = Find.nagBox();
 
     // Impure condition (convList will exist on subsequent toggles)
     if (nagBox) {
@@ -167,7 +171,7 @@ export async function refreshLocalHistorySidebar(infiniteScroller) {
                 Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
             );
             nagBox.insertAdjacentElement("beforebegin", shim);
-            nagBox.remove();
+            nagBox.classList.add("glh-hidden-nag-box"); // hide, don't remove — activity observer uses presence as sentinel
         } else {
             console.error(
                 "Gemini Local History: Failed to create SHIMMED_CONVERSATION_LIST.",
@@ -254,7 +258,7 @@ function createSidebarItem(record) {
  * @returns {void}
  */
 export function removeSidebarElements() {
-    document.querySelectorAll(".glh-sidebar").forEach((n) => n.remove());
+    Utils.removeElementsByClass("glh-sidebar");
 }
 
 /**
@@ -277,14 +281,21 @@ async function handleSidebarClick(e) {
         return;
     }
 
+    if (State.clickedUrlLock) return;
+    State.clickedUrlLock = true;
+
     const item = e.target.closest("[data-glh-sidebar-url]");
-    if (!(item instanceof HTMLElement)) return;
+    if (!(item instanceof HTMLElement)) {
+        State.clickedUrlLock = false;
+        return;
+    }
 
     const clickedUrl = item.getAttribute("data-glh-sidebar-url");
     if (!clickedUrl) {
         console.warn(
             "Gemini Local History: Sidebar item missing URL attribute.",
         );
+        State.clickedUrlLock = false;
         return;
     }
 
@@ -292,13 +303,8 @@ async function handleSidebarClick(e) {
 
     // Guard: Prevent re-rendering what we're already looking at
     if (clickedUrl === State.currentViewUrl) {
-        console.log(
-            "clickedUrl: ",
-            clickedUrl,
-            "State.currentViewUrl: ",
-            State.currentViewUrl,
-        );
         console.log("ClickedUrl === State.currentViewUrl");
+        State.clickedUrlLock = false;
         return;
     }
 
@@ -333,6 +339,7 @@ async function handleSidebarClick(e) {
         /** @type {import("content/modules/views.js").ViewSwitchEvent} */
         { mode, url: clickedUrl },
     );
+    // NOTE: we unlock in views.js handleViewSwitch() to avoid race condition here
 }
 
 /**

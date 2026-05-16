@@ -16,7 +16,7 @@ import { State } from "content/core/state.js";
 export function initAppObservers() {
     if (State.appObserversActive) return;
 
-    // 1. Chat Stage
+    // 1. Views
     Utils.waitForElement(Find.chatStage).then(({ promise, stop }) => {
         State.appCleanup.push(stop);
 
@@ -35,7 +35,7 @@ export function initAppObservers() {
                     childList: true,
                     subtree: true,
                 },
-                msg: "Gemini Local History: Chat Stage Observer Initialized",
+                msg: "Gemini Local History: Views Observer Initialized",
             });
             State.appCleanup.push(observer);
         });
@@ -52,7 +52,7 @@ export function initAppObservers() {
 export function initGlobalObservers() {
     if (State.globalObserversActive) return;
 
-    // 1. Sidebar
+    // 2. Sidebar
     Utils.waitForElement(Find.sidebarScroller).then(({ promise, stop }) => {
         State.globalCleanup.push(stop);
 
@@ -73,7 +73,7 @@ export function initGlobalObservers() {
         });
     });
 
-    // 2. New Chat dialog
+    // 3. New Chat dialog
     Utils.waitForElement(Find.overlayContainer, 1000).then(
         ({ promise, stop }) => {
             State.globalCleanup.push(stop);
@@ -99,11 +99,38 @@ export function initGlobalObservers() {
 }
 
 /**
+ * NOTE: this observer has to run 24/7 to detect new activity status.
+ * This is the only observer that is never cleaned up.
+ *
+ * @returns {Promise<Boolean>} - Activity ON or OFF (false === OFF, true === ON)
+ */
+export async function initActivityObserver() {
+    return await Utils.waitForElement(Find.activityAnchor).then(
+        async ({ promise }) => {
+            return promise.then((anchor) => {
+                Utils.watchElement(anchor, {
+                    onAdded: Detect.activityStatus,
+                    onRemoved: Detect.activityStatus,
+                    config: {
+                        attributes: false,
+                        childList: true,
+                        subtree: false, // nagBox is a direct child of .chat-history
+                    },
+                    msg: "Gemini Local History: Activity Observer Initialized",
+                });
+                // inverted because no nagBox -> Activity ON
+                return !Boolean(Find.nagBox());
+            });
+        },
+    );
+}
+
+/**
  * Tears down app observers.
  * @returns {void}
  */
 export function cleanupAppObservers() {
-    console.log("Gemini Local History: Tearing down app observers.");
+    console.log("Gemini Local History: Cleanup app observers.");
     State.appCleanup.forEach((stop) => stop());
     State.appCleanup = [];
     State.appObserversActive = false;
@@ -115,7 +142,7 @@ export function cleanupAppObservers() {
  * @returns {void}
  */
 export function cleanupGlobalObservers() {
-    console.log("Gemini Local History: Tearing down global observers.");
+    console.log("Gemini Local History: Cleanup global observers.");
     State.globalCleanup.forEach((stop) => stop());
     State.globalCleanup = [];
     State.globalObserversActive = false;

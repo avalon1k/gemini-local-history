@@ -53,10 +53,14 @@ export const Gemini = Object.freeze({
     MODEL_RESPONSE_SOURCES_LIST: "sources-list",
 
     GOOGLE_ACCOUNT: 'a[href^="https://accounts.google.com/SignOutOptions"]',
+
+    ACTIVITY_CHAT_HISTORY:
+        'infinite-scroller:not([data-test-id="chat-history-container"]) .chat-history',
 });
 
 /**
- * WARN: DO NOT USE! (REFERENCE ONLY)
+ * WARN: DO NOT USE! (REFERENCE ONLY) (also legacy)
+ *
  * @readonly
  * @enum {Event}
  */

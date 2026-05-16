@@ -70,7 +70,7 @@ export function initViews(chatHistory, infiniteScroller) {
         });
         State.viewsInitialized = true;
     }
-    console.log("Gemini Local History: initViews() complete.");
+    console.log("Gemini Local History: initViews() initialized.");
     return liveView;
 }
 
@@ -114,6 +114,7 @@ function createLiveView(chatHistory) {
 function createArchiveView(chatHistory, infiniteScroller) {
     const archiveView = document.createElement("div");
     archiveView.id = "archiveView";
+    archiveView.classList.add("glh-element"); // used for cleanup during activity OFF -> ON
     archiveView.style.display = "none";
 
     const archiveChatHistory = chatHistory.cloneNode(false);
@@ -151,11 +152,12 @@ async function handleViewSwitch(event, refs) {
     const { mode, url } = event;
 
     if (mode === Events.Mode.ARCHIVE) {
-        console.log("ARCHIVE view switch");
+        console.log("Gemini Local History: Archive view switch");
         if (!url) {
             console.error(
                 "Gemini Local History: Cannot swap to ARCHIVE without a URL.",
             );
+            State.clickedUrlLock = false;
             return;
         }
         await switchToArchive(refs, url);
@@ -163,10 +165,11 @@ async function handleViewSwitch(event, refs) {
         mode === Events.Mode.LIVE ||
         mode === Events.Mode.RESET_TO_LIVE
     ) {
-        console.log("LIVE view switch");
+        console.log("Gemini Local History: Live view switch");
         switchToLive(refs);
     }
     State.currentViewUrl = url;
+    State.clickedUrlLock = false; // handles UI re-rendering race condition (in sidebar.js)
 
     // Defensive: unhide the container if it was hidden by sidebar.js to prevent flicker
     Styles.toggleSidenavFlicker(false);

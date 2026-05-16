@@ -31,10 +31,8 @@ export function sidebarScroller() {
     const convList = scroller.querySelector(
         Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
     );
-    const nagBox = scroller.querySelector(Selectors.Gemini.SIDEBAR_NAG_BOX);
-
     // these also need to exist at time of sidebar init
-    if (convList || nagBox) return scroller;
+    if (convList || nagBox()) return scroller;
 }
 
 /**
@@ -70,6 +68,8 @@ export function email() {
 }
 
 /**
+ *   NOTE: unused
+ *
  * @returns {HTMLElement | null} The last .conversation-container
  */
 export function turnContainer() {
@@ -92,6 +92,34 @@ export function chatSidenavContent() {
 }
 
 /**
+ * Finds the "Activity is Off" nag box in the sidebar.
+ * @returns {HTMLElement | null}
+ */
+export function nagBox() {
+    const el = document.querySelector(Selectors.Gemini.SIDEBAR_NAG_BOX);
+    return el instanceof HTMLElement ? el : null;
+}
+
+/**
+ * Finds the .chat-history element inside the sidebar scroller.
+ * Used as the stable anchor for the activity observer.
+ * Guards until nagBox or convList is present — same pattern as sidebarScroller().
+ * @returns {HTMLElement | null}
+ */
+export function activityAnchor() {
+    const el = document.querySelector(Selectors.Gemini.ACTIVITY_CHAT_HISTORY);
+    if (!(el instanceof HTMLElement)) return null;
+
+    const convList = el.querySelector(
+        Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
+    );
+    if (nagBox() || convList) return el;
+    return null;
+}
+
+/**
+ * NOTE: unused
+ *
  * Checks if the live view element exists in the DOM.
  * @returns {boolean}
  */

@@ -33,6 +33,7 @@ export const State = {
 
     // Tracking flags for one-time initialization of modules
     sidebarInitialized: false,
+    initialSidebarOpen: false,
     scrapeTurnInitialized: false,
     newChatInitialized: false,
     viewsInitialized: false,
@@ -57,4 +58,10 @@ export const State = {
     // Stores refs to cleanup callback function from observers.js
     appCleanup: [],
     globalCleanup: [],
+
+    // TODO: JSDocs here
+    browserListener: null,
+    activityStatusLock: false,
+    clickedUrlLock: false,
+    sidebarOpen: null, // Tracks last known sidebar state to avoid dupe dispatches
 };

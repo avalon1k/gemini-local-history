@@ -46,6 +46,15 @@ export function watchElement(
 }
 
 /**
+ * Removes all elements from the DOM that have the given class name.
+ * @param {string} className
+ * @returns {void}
+ */
+export function removeElementsByClass(className) {
+    document.querySelectorAll(`.${className}`).forEach((el) => el.remove());
+}
+
+/**
  * Polls until finderFn returns a truthy value, then resolves with that value.
  * @param {function(): any} finderFn - Logic to locate the target.
  * @param {number} [intervalMs=100] - Polling frequency.
@@ -226,4 +235,26 @@ export function generateHexHash(length = 16) {
         result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return result;
+}
+
+/**
+ * Lift all immediate child nodes of `target` into the target's own position,
+ * then remove `target`.
+ *
+ * @param {Element} target – Element whose children should be lifted.
+ */
+export function unwrapElement(target) {
+    if (!(target instanceof Element)) return;
+
+    const parent = target.parentNode;
+    if (!parent) return;
+
+    // 1. Snapshot all immediate child nodes (text, elements, etc.)
+    const nodes = Array.from(target.childNodes);
+
+    // 2. Lift them into the parent right before the target
+    nodes.forEach((node) => parent.insertBefore(node, target));
+
+    // 3. Remove the empty target wrapper
+    parent.removeChild(target);
 }

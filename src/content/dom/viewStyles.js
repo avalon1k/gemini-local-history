@@ -32,6 +32,7 @@ export function injectArchiveStyles(cssText) {
     if (!style) {
         style = document.createElement("style");
         style.id = "archiveStyle";
+        style.classList.add("glh-element"); // used for cleanup on activity OFF -> ON
         document.head.appendChild(style);
     }
 
@@ -135,8 +136,19 @@ export function toggleInputArea(show) {
         );
         return;
     }
-
     inputContainer.classList.toggle("glh-hidden", !show);
+}
+
+/**
+ * @returns {void}
+ */
+export function unHideInputArea() {
+    const inputContainer = document.querySelector(
+        Selectors.Gemini.INPUT_CONTAINER,
+    );
+    if (inputContainer?.classList.contains("glh-hidden")) {
+        inputContainer.classList.remove("glh-hidden");
+    }
 }
 
 /**

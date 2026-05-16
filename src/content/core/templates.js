@@ -2,12 +2,12 @@
 
 export const Sidebar = {
     HEADER: `
-<div class="title-container glh-sidebar">
+<div class="title-container glh-sidebar glh-element">
     <h1 class="title glh-sidebar gds-label-l">Local History</h1>
 </div>`,
 
     ITEM: `
-<div class="conversation-items-container glh-sidebar side-nav-opened">
+<div class="conversation-items-container glh-sidebar side-nav-opened glh-element">
     <a class="conversation glh-sidebar" role="button">
         <div class="conversation-title gds-label-l glh-sidebar"></div>
         <div class="glh-trailing-spacer glh-sidebar" aria-hidden="true"></div>
@@ -27,7 +27,7 @@ export const Sidebar = {
 
     // do not put glh-sidebar on anything in this shim.
     SHIMMED_CONVERSATION_LIST: `
-<div class="chat-history-list">
+<div class="chat-history-list glh-element">
     <conversations-list 
         data-test-id="all-conversations"
         class="sidenav-style-updates ia-redesign side-nav-style-updates">
@@ -35,12 +35,12 @@ export const Sidebar = {
 </div>`,
 
     CONVERSATION_CONTAINER: `
-<div role="region" class="glh-sidebar conversations-container" id="conversations-list-0"></div>`,
+<div role="region" class="glh-sidebar conversations-container glh-element" id="conversations-list-0"></div>`,
 };
 
 export const Views = {
     GLH_PROGRESS_BAR_WRAPPER: `
-    <div class="glh-progress-bar-wrapper">
+    <div class="glh-progress-bar-wrapper glh-element">
         <mat-progress-bar role="progressbar" 
             mode="determinate" 
             class="mat-mdc-progress-bar mdc-linear-progress mat-primary">

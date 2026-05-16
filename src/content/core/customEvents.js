@@ -35,6 +35,7 @@ export const Type = Object.freeze({
     APP_CHAT_PINNED: "APP_CHAT_PINNED",
     APP_CHAT_UNPINNED: "APP_CHAT_UNPINNED",
 
+
     BROADCAST: "BROADCAST",
 });
 
@@ -47,7 +48,8 @@ export const Mode = Object.freeze({
     LIVE: "LIVE",
     ARCHIVE: "ARCHIVE",
     RESET_TO_LIVE: "RESET_TO_LIVE",
-    BROADCAST_SYNC_HISTORY: "BROADCAST_SYNC_HISTORY", // idk if I want this as an event, or type. prob type.
+    BROADCAST_SYNC_HISTORY: "BROADCAST_SYNC_HISTORY",
+    BROADCAST_SYNC_ACTIVITY: "BROADCAST_SYNC_ACTIVITY",
     BROWSER_URL_CHANGE: "BROWSER_URL_CHANGE",
 });
 
@@ -59,12 +61,12 @@ export const Mode = Object.freeze({
  * @param {string} msg
  */
 export function dispatch(eventName, detail, msg = "") {
+    if (msg) console.log(msg);
     window.dispatchEvent(
         new CustomEvent(eventName, {
             detail: detail,
         }),
     );
-    if (msg) console.log(msg);
 }
 
 /**

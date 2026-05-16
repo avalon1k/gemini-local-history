@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="popup.css">
+    <title>Local History for Gemini</title>
+</head>
+
+<body>
+    <div class="popup-container">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">📁</span>
+                <h1>Local History</h1>
+            </div>
+            <span class="version">v1.0.0</span>
+        </header>
+
+        <main>
+            <!-- Card 1: Activity Status -->
+            <div class="status-card">
+                <div class="status-text">
+                    <span class="status-label">Privacy Mode</span>
+                    <span id="status-value" class="status-value">Active (Activity OFF)</span>
+                </div>
+                <div id="status-indicator" class="status-indicator active"></div>
+            </div>
+
+            <!-- Card 2: Enable Toggle -->
+            <div class="status-card">
+                <label class="switch">
+                    <input type="checkbox" id="extension-toggle" checked>
+                    <span class="slider round"></span>
+                </label>
+                <div class="status-text" style="text-align: right;">
+                    <span class="status-label">Extension Status</span>
+                    <span id="enabled-value" class="status-value">Enabled</span>
+                </div>
+            </div>
+
+            <nav class="action-list">
+                <a id="report-link" href="https://github.com/placeholder/gemini-local-history/issues" target="_blank"
+                    class="action-item">
+                    <span class="icon">🐛</span>
+                    <div class="action-content">
+                        <span class="action-title">Report Layout Issue</span>
+                        <span class="action-desc">Gemini CSS changed? Let us know.</span>
+                    </div>
+                </a>
+
+                <a id="repo-link" href="https://github.com/placeholder/gemini-local-history" target="_blank"
+                    class="action-item">
+                    <span class="icon">⭐</span>
+                    <div class="action-content">
+                        <span class="action-title">GitHub Repository</span>
+                        <span class="action-desc">View source and documentation.</span>
+                    </div>
+                </a>
+            </nav>
+        </main>
+
+        <footer>
+            <p>Data is stored locally in your browser's IndexedDB.</p>
+        </footer>
+    </div>
+    <script type="module" src="popup.js"></script>
+</body>
+
+</html>

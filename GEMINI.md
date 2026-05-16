@@ -64,11 +64,11 @@ gemini-local-history
 - Absolute paths for imports (relative to /src)
 - Keep business logic inside of /modules
 - Always write helper functions in order of usage (hoisting).
-- Early returns whenever possible
+- Early returns instead of nested conditions whenever possible
 
 ---
 
 ### 🛠 Project Status
 - Current Phase: Feature Development (CRUD).
-- Stats: 1.7k LOC (JS) | 130+ hours invested.
+- Stats: 2k LOC (JS) | 150+ hours invested.
 Stability: Core scraping, archive rendering, and sidebar CRUD features (Rename, Delete, Pin/Unpin) are fully implemented (not battle tested tho). Multi-tab synchronization and state management are complete.
