@@ -9,7 +9,7 @@
 
 ---
 ```text
-gemini-local-history
+.
 ├── dist
 ├── docs
 ├── node_modules
@@ -38,8 +38,12 @@ gemini-local-history
 │   │   │   ├── sidebar.js     # Injects chats in sidebar and handles sidebar navigation
 │   │   │   └── views.js       # Initial wrapper DOM setup, live->archive and archive->live swaps
 │   │   ├── db.js              # Dexie/IndexedDB schema
-│   │   ├── main.js            # Entry point; inits DB, and listens for url route changes
+│   │   ├── main.js            # Entry point; inits DB, and manages high-level extension lifecycle
 │   │   └── observers.js       # THE ORCHESTRATOR; manages all app route/global observer lifecycles
+│   ├── popup
+│   │   ├── popup.css          # Styling for the extension action popup
+│   │   ├── popup.html         # UI structure for the extension action popup
+│   │   └── popup.js           # Logic for toggling extension status and monitoring activity
 │   └── styles
 │       ├── cdk-overlay-vendor-dump.css
 │       ├── custom.css
@@ -52,7 +56,7 @@ gemini-local-history
 ├── package-lock.json
 └── vite.config.js
 
-11 directories, 31 files
+12 directories, 34 files
 ```
 
 ---
@@ -71,4 +75,4 @@ gemini-local-history
 ### 🛠 Project Status
 - Current Phase: Feature Development (CRUD).
 - Stats: 2k LOC (JS) | 150+ hours invested.
-Stability: Core scraping, archive rendering, and sidebar CRUD features (Rename, Delete, Pin/Unpin) are fully implemented (not battle tested tho). Multi-tab synchronization and state management are complete.
+- Stability: Core scraping, archive rendering, and sidebar CRUD features (Rename, Delete, Pin/Unpin) are fully implemented. The extension popup and unified activity/extension lifecycle handling are stable. Multi-tab synchronization and state management are complete.
