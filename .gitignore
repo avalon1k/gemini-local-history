@@ -1,4 +1,7 @@
 node_modules/
 docs/
 dist/
+!dist/
+!dist/assets/
+!dist/assets/**
 package-lock.json
