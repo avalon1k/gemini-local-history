@@ -523,13 +523,6 @@ mat-icon.mat-warn {
     padding: var(--mat-dialog-headline-padding, 6px 24px 13px);
 }
 
-h1,
-.text-wrapper[_ngcontent-ng-c362403736]
-    .text-animated[_ngcontent-ng-c362403736] {
-    color: #7dcfff !important;
-    -webkit-text-fill-color: #7dcfff !important;
-}
-
 [_nghost-ng-c2311401154]
     .mat-mdc-dialog-content.mat-mdc-dialog-content.mat-mdc-dialog-content[_ngcontent-ng-c2311401154] {
     --gds-type-scale-default-rond: var(
@@ -624,13 +617,6 @@ h1,
     border-top: 1px solid rgba(0, 0, 0, 0);
     padding: var(--mat-dialog-actions-padding, 16px 24px);
     justify-content: var(--mat-dialog-actions-alignment, flex-end);
-}
-
-* {
-    --bard-color-synthetic--chat-window-surface: var(--tokyo-bg) !important;
-    --gem-sys-color--surface: var(--tokyo-bg) !important;
-    --gem-sys-color--surface-container: var(--tokyo-bg) !important;
-    --gem-sys-color--on-surface: var(--tokyo-text) !important;
 }
 
 .mat-mdc-dialog-title::before {

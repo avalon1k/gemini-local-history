@@ -137,6 +137,8 @@ export function initSidebar(infiniteScroller) {
 export async function refreshLocalHistorySidebar(infiniteScroller) {
     removeSidebarElements();
 
+    // TODO: Check if a sidebar item with data-glh-sidebar-url already exists in the sidebar. If it does, update its title or pin class inline, instead of replacing it.
+
     /* TODO:
      * eventually this needs to be dynamic. Meaning, more records and items are fetched as you scroll.
      * this is hardcoded at 25.
