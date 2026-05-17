@@ -265,6 +265,12 @@ input:checked + .slider:before {
     background: rgba(61, 126, 255, 0.1);
 }
 
+.action-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
 .action-title {
     font-size: 13px;
     font-weight: 500;

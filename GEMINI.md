@@ -13,6 +13,8 @@
 ├── dist
 ├── docs
 ├── node_modules
+├── public
+│   └── assets
 ├── src
 │   ├── background
 │   │   └── background.js       # Listens for SPA URL changes and notifies content scripts
