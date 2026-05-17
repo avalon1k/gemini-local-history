@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Deep midnight charcoal disc background -->
+    <linearGradient id="horizonBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B" /> <!-- Indigo -->
+      <stop offset="50%" stop-color="#0F172A" /> <!-- Charcoal slate -->
+      <stop offset="100%" stop-color="#020617" /> <!-- Rich black -->
+    </linearGradient>
+
+    <!-- Glowing cyan-to-blue neon gradient for the event horizon ring -->
+    <linearGradient id="horizonRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06B6D4" /> <!-- Electric neon cyan -->
+      <stop offset="100%" stop-color="#2563EB" /> <!-- High-contrast royal blue -->
+    </linearGradient>
+
+    <!-- Glowing fiery gold-orange gradient for the Gemini Sparkle core -->
+    <linearGradient id="glowSparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF066" /> <!-- Golden yellow light -->
+      <stop offset="40%" stop-color="#FF7A00" /> <!-- Core orange -->
+      <stop offset="100%" stop-color="#FF1E00" /> <!-- Bright red-orange -->
+    </linearGradient>
+
+    <!-- Glowing filters to make the colors pop -->
+    <filter id="neonRingGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="15" flood-color="#06B6D4" flood-opacity="0.75" />
+    </filter>
+    <filter id="blazingSparkleGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#FF7A00" flood-opacity="0.85" />
+    </filter>
+
+    <!-- Disc shadow -->
+    <filter id="discShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.75" />
+    </filter>
+  </defs>
+
+  <!-- 1. The Solid Disc Background (Background Focus - Sized to Max) -->
+  <circle cx="256" cy="256" r="250" fill="url(#horizonBg)" filter="url(#discShadow)" stroke="#3B82F6" stroke-width="4" opacity="0.95" />
+
+  <!-- 2. Circular Neon Rewind Horizon (Glowing Cyan/Blue - Background Focus - Sized to Max) -->
+  <g filter="url(#neonRingGlow)">
+    <!-- Main circular ring (Sized to Max) -->
+    <path d="M 401,111 A 205,205 0 1,0 111,401" 
+          fill="none" 
+          stroke="url(#horizonRingGrad)" 
+          stroke-width="38" 
+          stroke-linecap="round" />
+    
+    <!-- Matching Arrowhead pointing counter-clockwise (Enlarged) -->
+    <path d="M 432,60 L 356,120 L 416,180 Z" 
+          fill="url(#horizonRingGrad)" 
+          stroke="url(#horizonRingGrad)"
+          stroke-width="4"
+          stroke-linejoin="round"
+          stroke-linecap="round" />
+  </g>
+
+  <!-- 3. Glowing Massive Blazing Gemini Sparkle (Distinct Popping Core - Maximized) -->
+  <path d="M 256,161 Q 256,256 351,256 Q 256,256 256,351 Q 256,256 161,256 Q 256,256 256,161 Z" 
+        fill="url(#glowSparkleGrad)" 
+        filter="url(#blazingSparkleGlow)" />
+</svg>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Deep indigo/purple gradient for the back flap of the folder -->
+    <linearGradient id="folderBackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+
+    <!-- Vibrant sky blue gradient for the folder front panel -->
+    <linearGradient id="folderFrontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+
+    <!-- Drop shadow for the front flap to create depth -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#090d16" flood-opacity="0.5" />
+    </filter>
+
+    <!-- Subtle inner glow on the sparkle cutout -->
+    <filter id="innerGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#60A5FA" flood-opacity="0.8" />
+    </filter>
+  </defs>
+
+  <!-- 1. Folder Back Panel (with tab) -->
+  <path d="M 64,120 C 64,102 78,88 96,88 L 190,88 C 198,88 206,92 211,98 L 235,128 L 416,128 C 434,128 448,142 448,160 L 448,400 C 448,418 434,432 416,432 L 96,432 C 78,432 64,418 64,400 Z" 
+        fill="url(#folderBackGrad)" />
+
+  <!-- 2. Folder Front flap (covering bottom section and adding depth) -->
+  <path d="M 64,168 C 64,150 78,136 96,136 L 416,136 C 434,136 448,150 448,168 L 448,400 C 448,418 434,432 416,432 L 96,432 C 78,432 64,418 64,400 Z" 
+        fill="url(#folderFrontGrad)" 
+        filter="url(#shadow)" />
+
+  <!-- 3. Sparkling White Gemini Star embossed in the center of the front flap -->
+  <path d="M 256,214 Q 256,284 326,284 Q 256,284 256,354 Q 256,284 186,284 Q 256,284 256,214 Z" 
+        fill="#FFFFFF" 
+        filter="url(#innerGlow)" />
+</svg>

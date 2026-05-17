@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 512.001 512.001" xml:space="preserve" height="100%" width="100%">
+  <defs>
+    <!-- Shield outline clipping mask to keep the 4 quadrant segments within borders -->
+    <mask id="shieldMask">
+      <path fill="#FFFFFF" d="M255.997,10.768
+           C190.62,49.372,122.234,78.586,48.452,98.8v110.042c0,206.456,178.555,292.387,207.545,292.387
+           c28.994,0,207.554-85.931,207.554-292.387V98.8C393.962,79.732,321.16,49.242,255.997,10.768z"/>
+    </mask>
+  </defs>
+
+  <!-- 1. The 4-Segmented Quadrant Base (Divided meeting perfectly in the middle) -->
+  <g mask="url(#shieldMask)">
+  <!-- Top‑Left -->
+  <rect x="0"   y="0"   width="256" height="256" fill="#2563EB"/>
+
+  <!-- Top‑Right -->
+  <rect x="256" y="0"   width="256" height="256" fill="#4F86DE"/>
+
+  <!-- Bottom‑Left -->
+  <rect x="0"   y="256" width="256" height="256" fill="#4F86DE"/>
+
+  <!-- Bottom‑Right -->
+  <rect x="256" y="256" width="256" height="256" fill="#2563EB"/>
+  </g>
+
+  <!-- 2. The solid white outer border outline with a 1px (2.5px scale) sharp black border outline -->
+  <path fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linejoin="round" d="M466.395,88.411
+       C395.95,69.109,325.091,39.054,261.478,1.496c-3.379-1.995-7.572-1.995-10.95,0
+       C185.08,40.133,118.05,68.562,45.605,88.411c-4.68,1.281-7.924,5.535-7.924,10.388v110.046
+       c0,113.323,52.279,188.335,96.137,231.306c47.216,46.265,102.216,71.85,122.185,71.85c19.967,0,74.967-25.585,122.183-71.85
+       c43.857-42.97,96.133-117.983,96.133-231.306V98.798C474.319,93.946,471.075,89.692,466.395,88.411z M452.779,208.844
+       c0,105.843-48.761,175.838-89.669,215.92c-46.431,45.495-96.074,65.695-107.107,65.695c-11.033,0-60.679-20.2-107.111-65.695
+       c-40.907-40.083-89.67-110.077-89.67-215.92V106.974C128.5,87.304,193.018,59.853,256.005,23.25
+       c61.414,35.632,129.151,64.448,196.774,83.72V208.844z"/>
+
+  <!-- 3. Giant White Gemini Sparkle centered perfectly in the middle of the shield -->
+  <path fill="#FFFFFF" d="M 256,151 Q 256,256 361,256 Q 256,256 256,361 Q 256,256 151,256 Q 256,256 256,151 Z"/>
+</svg>

@@ -30,24 +30,27 @@ document.addEventListener("DOMContentLoaded", async () => {
             // Update Enabled State
             toggle.checked = extensionStatus;
             enabledValue.textContent = extensionStatus ? "Enabled" : "Disabled";
-            enabledValue.style.color = extensionStatus ? "#8ab4f8" : "#c4c7c5";
+            enabledValue.style.color = extensionStatus ? "#7aa2f7" : "#a9b1d6";
 
             // Update Activity State
             if (activityStatus === undefined) {
-                indicator.style.backgroundColor = "#fbbc04"; // Yellow
-                indicator.style.boxShadow = "0 0 8px #fbbc04";
+                indicator.style.backgroundColor = "#e0af68"; // Tokyo Yellow
+                indicator.style.boxShadow = "0 0 12px #e0af68";
                 statusValue.textContent = "Syncing with page...";
+                statusValue.style.color = "#e0af68";
                 return;
             }
 
             if (!activityStatus) {
-                indicator.style.backgroundColor = "#34a853"; // Green
-                indicator.style.boxShadow = "0 0 8px #34a853";
+                indicator.style.backgroundColor = "#9ece6a"; // Tokyo Green
+                indicator.style.boxShadow = "0 0 12px #9ece6a";
                 statusValue.textContent = "Active (Activity OFF)";
+                statusValue.style.color = "#9ece6a";
             } else {
-                indicator.style.backgroundColor = "#ea4335"; // Red
-                indicator.style.boxShadow = "0 0 8px #ea4335";
+                indicator.style.backgroundColor = "#f7768e"; // Tokyo Red
+                indicator.style.boxShadow = "0 0 12px #f7768e";
                 statusValue.textContent = "Inactive (Activity ON)";
+                statusValue.style.color = "#f7768e";
             }
         } catch (e) {
             console.error("Popup: Failed to load state", e);

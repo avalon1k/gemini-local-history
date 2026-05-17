@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Deep midnight charcoal disc background -->
+    <linearGradient id="chronoBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B" /> <!-- Deepest indigo -->
+      <stop offset="50%" stop-color="#0F172A" /> <!-- charcoal slate -->
+      <stop offset="100%" stop-color="#020617" /> <!-- Rich black -->
+    </linearGradient>
+
+    <!-- Glowing orange gradient for the distinct Gemini Sparkle core -->
+    <linearGradient id="orangeCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF59D" /> <!-- Gold glow -->
+      <stop offset="50%" stop-color="#FF9800" /> <!-- Core orange -->
+      <stop offset="100%" stop-color="#F43F5E" /> <!-- Fiery rose -->
+    </linearGradient>
+
+    <!-- Glowing filters for the orbits -->
+    <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#3B82F6" flood-opacity="0.85" />
+    </filter>
+    <filter id="purpleGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#8338EC" flood-opacity="0.85" />
+    </filter>
+    <filter id="coreGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="18" flood-color="#FF9800" flood-opacity="0.75" />
+    </filter>
+  </defs>
+
+  <!-- 1. Deep Midnight Disc (Background Focus - Enlarged to Max) -->
+  <circle cx="256" cy="256" r="250" fill="url(#chronoBg)" stroke="#3B82F6" stroke-width="4" opacity="0.95" />
+
+  <!-- 2. Dual Concentric Orbit Rings (Background Focus - Sized to Max) -->
+  <!-- Outer Blue Orbit -->
+  <circle cx="256" cy="256" r="200" fill="none" stroke="#3B82F6" stroke-width="10" opacity="0.35" />
+  <!-- Inner Purple Orbit -->
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#8338EC" stroke-width="8" opacity="0.35" />
+
+  <!-- 3. Orbiting Chrono Dots (Glowing Time Points - Enlarged) -->
+  <!-- Outer Blue Dot (at -45 degrees) -->
+  <circle cx="397" cy="115" r="18" fill="#60A5FA" filter="url(#cyanGlow)" />
+  <!-- Inner Purple Dot (at 135 degrees) -->
+  <circle cx="151" cy="361" r="14" fill="#A78BFA" filter="url(#purpleGlow)" />
+
+  <!-- 4. Glowing Gemini Sparkle in the Center (Distinct Popping Core - Maximized) -->
+  <path d="M 256,166 Q 256,256 346,256 Q 256,256 256,346 Q 256,256 166,256 Q 256,256 256,166 Z" 
+        fill="url(#orangeCoreGrad)" 
+        filter="url(#coreGlow)" />
+</svg>

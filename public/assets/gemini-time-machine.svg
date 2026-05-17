@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Premium vibrant gradient for the circular history arrow -->
+    <linearGradient id="timeMachineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3A86FF" />
+      <stop offset="100%" stop-color="#8338EC" />
+    </linearGradient>
+    
+    <!-- Shadow for the sparkle to give it a modern 3D floating effect -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#8338EC" flood-opacity="0.4" />
+    </filter>
+  </defs>
+
+  <!-- Circular history arrow pointing counter-clockwise (time rewinding) -->
+  <g>
+    <!-- Main circular ring -->
+    <path d="M 330,85 A 190,190 0 1,0 425,185" 
+          fill="none" 
+          stroke="url(#timeMachineGrad)" 
+          stroke-width="42" 
+          stroke-linecap="round" />
+    
+    <!-- Sharp, modern matching arrowhead -->
+    <path d="M 352,48 L 290,95 L 342,142 Z" 
+          fill="url(#timeMachineGrad)" 
+          stroke="url(#timeMachineGrad)"
+          stroke-width="6"
+          stroke-linejoin="round"
+          stroke-linecap="round" />
+  </g>
+
+  <!-- Glowing white Gemini Sparkle in the center -->
+  <path d="M 256,136 Q 256,256 376,256 Q 256,256 256,376 Q 256,256 136,256 Q 256,256 256,136 Z" 
+        fill="#FFFFFF" 
+        filter="url(#glow)" />
+</svg>

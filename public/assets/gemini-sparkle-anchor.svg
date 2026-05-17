@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Deep midnight charcoal disc background -->
+    <linearGradient id="anchorBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B" /> <!-- Indigo -->
+      <stop offset="50%" stop-color="#0F172A" /> <!-- Charcoal slate -->
+      <stop offset="100%" stop-color="#020617" /> <!-- Rich black -->
+    </linearGradient>
+
+    <!-- Sleek silver-white gradient for the outer history ring (Background Focus) -->
+    <linearGradient id="silverRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#94A3B8" /> <!-- Muted slate -->
+    </linearGradient>
+
+    <!-- Glowing fiery gold-orange gradient for the Gemini Sparkle Anchor -->
+    <linearGradient id="anchorSparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF066" /> <!-- Golden yellow light -->
+      <stop offset="40%" stop-color="#FF7A00" /> <!-- Core orange -->
+      <stop offset="100%" stop-color="#E11D48" /> <!-- Hot fiery crimson -->
+    </linearGradient>
+
+    <!-- Intense drop shadow and neon glow for the central sparkle anchor -->
+    <filter id="anchorGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#FF7A00" flood-opacity="0.8" />
+    </filter>
+
+    <!-- Disc drop shadow -->
+    <filter id="discShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.75" />
+    </filter>
+  </defs>
+
+  <!-- 1. The Solid Disc Background (Background Focus - Sized to Max) -->
+  <circle cx="256" cy="256" r="250" fill="url(#anchorBg)" filter="url(#discShadow)" stroke="#3B82F6" stroke-width="4" opacity="0.95" />
+
+  <!-- 2. Circular History Ring with Gap (Silver/White - Background Focus - Sized to Max) -->
+  <g opacity="0.88">
+    <path d="M 401,111 A 205,205 0 1,0 111,401" 
+          fill="none" 
+          stroke="url(#silverRingGrad)" 
+          stroke-width="38" 
+          stroke-linecap="round" />
+  </g>
+
+  <!-- 3. Glowing Gemini Sparkle Anchor (Distinct Popping Core - Sized to Max) -->
+  <g filter="url(#anchorGlow)">
+    <!-- Gemini Sparkle Shaft (Maximised) -->
+    <path d="M 256,120 Q 256,256 326,256 Q 256,256 256,326 Q 256,256 186,256 Q 256,256 256,120 Z" 
+          fill="url(#anchorSparkleGrad)" />
+    
+    <!-- Stylized modern anchor flukes nested below the sparkle (Maximised) -->
+    <path d="M 156,280 C 156,346 200,372 256,372 C 312,372 356,346 356,280 C 356,312 320,350 256,350 C 192,350 156,312 156,280 Z" 
+          fill="url(#anchorSparkleGrad)" />
+  </g>
+</svg>

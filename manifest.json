@@ -1,10 +1,22 @@
 {
     "manifest_version": 3,
-    "name": "Gemini Local History",
+    "name": "GLH - Gemini Local History",
     "version": "1.0.0",
-    "description": "Locally archive Gemini chats to IndexedDB.",
+    "description": "Local read-only layer for Gemini chats.",
+    "icons": {
+        "16": "assets/gemini-blue-shield-segmented-dual-blue-split.svg",
+        "32": "assets/gemini-blue-shield-segmented-dual-blue-split.svg",
+        "48": "assets/gemini-blue-shield-segmented-dual-blue-split.svg",
+        "128": "assets/gemini-blue-shield-segmented-dual-blue-split.svg"
+    },
     "action": {
-        "default_popup": "src/popup/popup.html"
+        "default_popup": "src/popup/popup.html",
+        "default_icon": {
+            "16": "assets/gemini-blue-shield-segmented-dual-blue-split.svg",
+            "32": "assets/gemini-blue-shield-segmented-dual-blue-split.svg",
+            "48": "assets/gemini-blue-shield-segmented-dual-blue-split.svg",
+            "128": "assets/gemini-blue-shield-segmented-dual-blue-split.svg"
+        }
     },
     "background": {
         "scripts": ["src/background/background.js"]

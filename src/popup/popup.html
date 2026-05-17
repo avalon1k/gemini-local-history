@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="popup.css">
     <title>Local History for Gemini</title>
 </head>
@@ -12,57 +15,121 @@
     <div class="popup-container">
         <header>
             <div class="logo">
-                <span class="logo-icon">📁</span>
-                <h1>Local History</h1>
+                <div class="logo-icon">
+                    <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
+                        xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512.001 512.001" xml:space="preserve"
+                        height="100%" width="100%">
+                        <defs>
+                            <!-- Shield outline clipping mask to keep the 4 quadrant segments within borders -->
+                            <mask id="shieldMask">
+                                <path fill="#FFFFFF" d="M255.997,10.768
+           C190.62,49.372,122.234,78.586,48.452,98.8v110.042c0,206.456,178.555,292.387,207.545,292.387
+           c28.994,0,207.554-85.931,207.554-292.387V98.8C393.962,79.732,321.16,49.242,255.997,10.768z" />
+                            </mask>
+                        </defs>
+
+                        <!-- 1. The 4-Segmented Quadrant Base (Divided meeting perfectly in the middle) -->
+                        <g mask="url(#shieldMask)">
+                            <!-- Top-Left: Soft Sky Blue -->
+                            <rect x="0" y="0" width="256" height="256" fill="#4F86DE" />
+
+                            <!-- Top-Right: Pure Royal Blue -->
+                            <rect x="256" y="0" width="256" height="256" fill="#2563EB" />
+
+                            <!-- Bottom-Left: Glowing Mid Blue -->
+                            <rect x="0" y="256" width="256" height="256" fill="#4F86DE" />
+
+                            <!-- Bottom-Right: Medium Indigo/Violet Blue -->
+                            <rect x="256" y="256" width="256" height="256" fill="#2563EB" />
+                        </g>
+
+                        <!-- 2. The solid white outer border outline with a 1px (2.5px scale) sharp black border outline -->
+                        <path fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linejoin="round" d="M466.395,88.411
+       C395.95,69.109,325.091,39.054,261.478,1.496c-3.379-1.995-7.572-1.995-10.95,0
+       C185.08,40.133,118.05,68.562,45.605,88.411c-4.68,1.281-7.924,5.535-7.924,10.388v110.046
+       c0,113.323,52.279,188.335,96.137,231.306c47.216,46.265,102.216,71.85,122.185,71.85c19.967,0,74.967-25.585,122.183-71.85
+       c43.857-42.97,96.133-117.983,96.133-231.306V98.798C474.319,93.946,471.075,89.692,466.395,88.411z M452.779,208.844
+       c0,105.843-48.761,175.838-89.669,215.92c-46.431,45.495-96.074,65.695-107.107,65.695c-11.033,0-60.679-20.2-107.111-65.695
+       c-40.907-40.083-89.67-110.077-89.67-215.92V106.974C128.5,87.304,193.018,59.853,256.005,23.25
+       c61.414,35.632,129.151,64.448,196.774,83.72V208.844z" />
+
+                        <!-- 3. Giant Dual-Tone Gemini Sparkle centered perfectly in the middle of the shield (Split vertically) -->
+                        <!-- Left Side: Pure Bright White -->
+                        <path fill="#FFFFFF" d="M 256,151 Q 256,256 151,256 Q 256,256 256,361 Z" />
+
+                        <!-- Right Side: Shaded Silver White -->
+                        <path fill="#E2E8F0" d="M 256,151 Q 256,256 361,256 Q 256,256 256,361 Z" />
+                    </svg>
+
+
+                </div>
+                <h1>GLH - Gemini Local History</h1>
             </div>
             <span class="version">v1.0.0</span>
         </header>
 
         <main>
             <!-- Card 1: Activity Status -->
-            <div class="status-card">
+            <div class="status-card highlight">
                 <div class="status-text">
                     <span class="status-label">Privacy Mode</span>
-                    <span id="status-value" class="status-value">Active (Activity OFF)</span>
+                    <span id="status-value" class="status-value">Detecting...</span>
                 </div>
-                <div id="status-indicator" class="status-indicator active"></div>
+                <div class="indicator-wrapper">
+                    <div id="status-indicator" class="status-indicator"></div>
+                </div>
             </div>
 
             <!-- Card 2: Enable Toggle -->
             <div class="status-card">
+                <div class="status-text">
+                    <span class="status-label">Extension Status</span>
+                    <span id="enabled-value" class="status-value">Status</span>
+                </div>
                 <label class="switch">
                     <input type="checkbox" id="extension-toggle" checked>
                     <span class="slider round"></span>
                 </label>
-                <div class="status-text" style="text-align: right;">
-                    <span class="status-label">Extension Status</span>
-                    <span id="enabled-value" class="status-value">Enabled</span>
-                </div>
             </div>
 
             <nav class="action-list">
+                <div class="nav-label">Quick Links</div>
                 <a id="report-link" href="https://github.com/placeholder/gemini-local-history/issues" target="_blank"
                     class="action-item">
-                    <span class="icon">🐛</span>
+                    <div class="icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </div>
                     <div class="action-content">
                         <span class="action-title">Report Layout Issue</span>
-                        <span class="action-desc">Gemini CSS changed? Let us know.</span>
+                        <span class="action-desc">Gemini CSS changed?</span>
                     </div>
                 </a>
 
                 <a id="repo-link" href="https://github.com/placeholder/gemini-local-history" target="_blank"
                     class="action-item">
-                    <span class="icon">⭐</span>
+                    <div class="icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                            </path>
+                        </svg>
+                    </div>
                     <div class="action-content">
                         <span class="action-title">GitHub Repository</span>
-                        <span class="action-desc">View source and documentation.</span>
+                        <span class="action-desc">View source code</span>
                     </div>
                 </a>
             </nav>
         </main>
 
         <footer>
-            <p>Data is stored locally in your browser's IndexedDB.</p>
+            <p>Data is stored locally in IndexedDB.</p>
         </footer>
     </div>
     <script type="module" src="popup.js"></script>
