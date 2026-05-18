@@ -28,7 +28,6 @@
 │   │   │   └── utils.js        # Shared helpers (mutation observer class, hashing, DOM helpers)
 │   │   ├── dom
 │   │   │   ├── detector.js       # Detects node changes in observers.js; dispatches events
-│   │   │   ├── extractStyles.js  # Logic for scraping and hashing CSS from the page
 │   │   │   ├── finder.js         # Global DOM element finders
 │   │   │   ├── relativeFinder.js # Scoped DOM element finders
 │   │   │   └── viewStyles.js     # Injection/cleanup of archive view styles
@@ -48,6 +47,7 @@
 │   │   └── popup.js           # Logic for toggling extension status and monitoring activity
 │   └── styles
 │       ├── cdk-overlay-vendor-dump.css
+│       ├── search-vendor-dump.css
 │       ├── custom.css
 │       ├── progress-bar-vendor-dump.css
 │       └── sidebar-vender-dump.css
@@ -76,5 +76,5 @@
 
 ### 🛠 Project Status
 - Current Phase: Feature Development (CRUD).
-- Stats: 2k LOC (JS) | 150+ hours invested.
-- Stability: Core scraping, archive rendering, and sidebar CRUD features (Rename, Delete, Pin/Unpin) are fully implemented. The extension popup and unified activity/extension lifecycle handling are stable. Multi-tab synchronization and state management are complete.
+- Stats: 2k LOC (JS) | 170+ hours invested.
+- Stability: questionable. I want to say very stable, but I just fixed a major bug that has been hidden for ~80 hours. Core features reliably work, that's all I can say.
