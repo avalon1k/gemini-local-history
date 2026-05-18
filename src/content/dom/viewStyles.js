@@ -5,11 +5,11 @@ import * as Templates from "content/core/templates.js";
 import * as Utils from "content/core/utils.js";
 
 /**
- * UI Helper: Toggles the visibility of the Gemini sidenav content to prevent flicker while preserving layout.
+ * Makes the main view not flicker when navigating from non-app -> app
  * @param {boolean} hide
  * @returns {void}
  */
-export function toggleSidenavFlicker(hide) {
+export function toggleViewFlicker(hide) {
     const content = Find.chatSidenavContent();
     if (content) {
         content.classList.toggle("glh-flicker-hidden", hide);
@@ -121,6 +121,24 @@ export function showLiveView(liveView, archiveView) {
 }
 
 /**
+ * TODO: when I add the "Restore Chat" feature, I should use this as the format:
+ *
+ * The following is the recorded history of a previous conversation.
+ *   <archived_chat>
+ *       <turn role="user">
+ *       <content>Can you write a script to scrape a DOM node?</content>
+ *       </turn>
+ *       <turn role="model">
+ *       <content>Sure! Here is a vanilla JavaScript MutationObserver snippet...</content>
+ *       </turn>
+ *       <turn role="user">
+ *       <content>Can you optimize that for performance?</content>
+ *       </turn>
+ *   </archived_chat>
+ *
+ *   -----------------------------------
+ *   [Your cursor goes here]
+ *
  * UI Helper: Toggles the visibility of the Gemini input container and all its children.
  * @param {boolean} show
  * @returns {void}

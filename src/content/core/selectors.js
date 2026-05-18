@@ -20,6 +20,7 @@ export const Gemini = Object.freeze({
     SIDEBAR_CONVERSATION_ACTIONS_CONTAINER: ".conversation-actions-container",
     SIDEBAR_CONVERSATION_ACTIONS_MENU_BUTTON:
         ".conversation-actions-menu-button",
+    SIDEBAR_CONVERSATIONS_CONTAINER: ".conversations-container",
 
     OVERLAY_CONTAINER: ".cdk-overlay-container",
     OVERLAY_CDK_OVERLAY_CONNECTED_POSITION_BOUNDING_BOX:
@@ -56,6 +57,13 @@ export const Gemini = Object.freeze({
 
     ACTIVITY_CHAT_HISTORY:
         'infinite-scroller:not([data-test-id="chat-history-container"]) .chat-history',
+
+    SEARCH_WINDOW_CONTAINER: ".search-window-container",
+    SEARCH_INPUT: 'input[data-test-id="search-input"]',
+    SEARCH_CONTAINER: ".search-container",
+    SEARCH_INPUT_CONTAINER: ".search-input-container",
+    SEARCH_NO_RECENT_CONVERSATIONS: ".no-recent-conversations",
+    SEARCH_ZERO_STATE: "search-zero-state",
 });
 
 /**

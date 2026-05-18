@@ -20,7 +20,8 @@ import Dexie from "dexie";
  * @property {number} timestamp
  * ---------TurnData-----------
  * @property {string} outerHtml
- * @property {string} plaintext
+ * @property {string} promptText
+ * @property {string} responseText
  */
 
 /**
@@ -40,7 +41,8 @@ import Dexie from "dexie";
 /**
  * @typedef {Object} TurnData
  * @property {string} outerHtml
- * @property {string} plaintext - <model-response> + <user-query>
+ * @property {string} promptText
+ * @property {string} responseText
  */
 
 /**
@@ -124,7 +126,8 @@ export async function saveChatTurn(chatData, turnData, styleData) {
                 url: chatData.url,
                 timestamp: now,
                 outerHtml: turnData.outerHtml,
-                plaintext: turnData.plaintext,
+                promptText: turnData.promptText,
+                responseText: turnData.responseText,
             });
         },
     );
@@ -230,4 +233,35 @@ export async function togglePin(url) {
 export async function updateTitle(url, newTitle) {
     const updated = await db.chats.update(url, { title: newTitle });
     return updated > 0;
+}
+
+/**
+ * Retrieves all chats for a specific email sorted by pin state and timestamp descending.
+ * @param {string} email - The user's Google account email.
+ * @returns {Promise<Chat[]>}
+ */
+export async function getAllChats(email) {
+    const chats = await db.chats.where("email").equals(email).toArray();
+
+    chats.sort((a, b) => {
+        // 1. Pinned chats always float to the top
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+
+        // 2. If both are pinned (or both are unpinned), sort newest-first
+        if (a.timestamp > b.timestamp) return -1;
+        if (a.timestamp < b.timestamp) return 1;
+
+        return 0;
+    });
+
+    return chats;
+}
+
+/**
+ * Retrieves all turns stored in IndexedDB.
+ * @returns {Promise<Turn[]>}
+ */
+export async function getAllTurns() {
+    return await db.turns.toArray();
 }

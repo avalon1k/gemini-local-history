@@ -118,6 +118,15 @@ export function activityAnchor() {
 }
 
 /**
+ * Finds the native search window container on the search page.
+ * @returns {HTMLElement | null}
+ */
+export function searchWindowContainer() {
+    const el = document.querySelector(Selectors.Gemini.SEARCH_WINDOW_CONTAINER);
+    return el instanceof HTMLElement ? el : null;
+}
+
+/**
  * NOTE: unused
  *
  * Checks if the live view element exists in the DOM.

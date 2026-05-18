@@ -194,6 +194,10 @@ function showRenameDialog(url, currentTitle, item) {
 
     input.value = currentTitle;
 
+    // TODO: this needs to auto focus
+    // TODO: the style is also kinda bugged. I'm seeing default focused style (should not)
+    // TODO: needs to bind 'Enter' event as well
+
     input.addEventListener("input", () => {
         const isDiff = input.value.trim() !== currentTitle;
         renameBtn.toggleAttribute("disabled", !isDiff);

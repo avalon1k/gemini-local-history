@@ -19,6 +19,9 @@ export function responseCompletion(liveView) {
 
     if (!(turnContainer instanceof HTMLElement)) return;
 
+    // TODO: this is somehow failing on inline code again.
+    // I have NO idea how. I changed nothing. Must be a google update.
+
     // NOTE: bardAvatar unfortunately misses some sheets.
     // So we have to do the BS 1s timeout/snapshot below
     const bardAvatar = RelativeFind.bardAvatarCompletion(turnContainer);
@@ -27,6 +30,11 @@ export function responseCompletion(liveView) {
     if (State.processedTurns.has(turnContainer)) return;
     State.processedTurns.add(turnContainer);
 
+    console.log(
+        "Gemini Local History: bardAvatar completion & passed processedTurns",
+        "turnContainer: ",
+        turnContainer,
+    );
     // 📸 THE SNAPSHOT (0ms)
     // We capture these immediately because the user might navigate away
     // during the 1s wait-for-styles-hydration delay.
@@ -41,6 +49,7 @@ export function responseCompletion(liveView) {
         () =>
             Events.dispatch(
                 Events.Type.DOM_TURN_COMPLETED,
+                // NOTE: this is working perfectly. I believe the snapshot is the issue.
                 {
                     turnSnapshot,
                     urlAtCompletion,
@@ -125,7 +134,6 @@ export async function activityStatus(node) {
     if (lastKnownStatus === currentStatus) return;
 
     await browser.storage.local.set({ ACTIVITY_STATUS: currentStatus });
-
 
     State.activityStatusLock = false;
 }

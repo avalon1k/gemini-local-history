@@ -14,7 +14,7 @@ import { State } from "content/core/state.js";
  * @returns {void}
  */
 export function initAppObservers() {
-    if (State.appObserversActive) return;
+    if (State.appObserversActive) return; // NOTE: this should be refactored out, and have caller guard
 
     // 1. Views
     Utils.waitForElement(Find.chatStage).then(({ promise, stop }) => {
@@ -105,6 +105,11 @@ export function initGlobalObservers() {
  * @returns {Promise<Boolean>} - Activity ON or OFF (false === OFF, true === ON)
  */
 export async function initActivityObserver() {
+    // WARN: Google is changing this (A/B testing currently).
+    // On one of my accounts, there is an overlay on "Activity" button click instead a redirect link
+    // My existing code might still handle it though. I still saw nagBox in the sidebar.
+    //
+    // UPDATE: on subsequent clicks, it actually does redirect me. I'm so confused.
     return await Utils.waitForElement(Find.activityAnchor).then(
         async ({ promise }) => {
             return promise.then((anchor) => {

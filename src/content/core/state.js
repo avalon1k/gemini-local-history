@@ -15,13 +15,9 @@
  * Global mutable state shared across modules.
  */
 export const State = {
-    // Tracks processed turn containers to prevent duplicate saves
+    // NOTE: all 3 of these are never reset. Resetting them from newChat.js caused dupe records (still don't know why). It is safe to keep them. No dupes when I keep them.
     processedTurns: new Set(),
-
-    // Tracks processed confirm buttons to avoid duplicate bindings
     processedConfirmButtons: new Set(),
-
-    // Persistent set to track processed stylesheets across function calls.
     processedSheets: new Set(),
 
     // Tracks the current URL that we see.
@@ -37,6 +33,7 @@ export const State = {
     scrapeTurnInitialized: false,
     newChatInitialized: false,
     viewsInitialized: false,
+    searchInitialized: false,
 
     // Stores references to #liveView and #archiveView wrappers
     viewRefs: null,
@@ -61,7 +58,10 @@ export const State = {
 
     // TODO: JSDocs here
     browserListener: null,
+
     activityStatusLock: false,
     clickedUrlLock: false,
+
+    // NOTE: This ONLY tracks subsequent sidebar toggles (does not tell you initial state)
     sidebarOpen: null, // Tracks last known sidebar state to avoid dupe dispatches
 };

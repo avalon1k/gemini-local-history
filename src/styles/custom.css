@@ -118,3 +118,28 @@ input-container.glh-hidden * {
         padding-inline-start: 28px;
     }
 }
+
+/*<========== /search styles ======================================================>*/
+.glh-clear-btn-hidden {
+    visibility: hidden;
+}
+
+/* Sidebar Title & Logo Inline Alignment */
+conversations-list .title-container.glh-sidebar {
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+}
+
+conversations-list .title-container.glh-sidebar h1.title {
+    padding-inline-start: 8px !important;
+    padding-left: 8px !important; /* Reduce left padding since the icon is directly to its left */
+    width: auto !important;       /* Override native 100% width to prevent layout overflow */
+}
+
+/* Precise sizing for the local history logo icon */
+.glh-logo-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0; /* Ensure the SVG shield never shrinks */
+}

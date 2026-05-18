@@ -1,11 +1,13 @@
 /* src/content/core/templates.js */
 
 export const Sidebar = {
+    // NOTE: glh-element is unnecessary since SHIMMED_CONVERSATION_LIST has it (parent)
     HEADER: `
 <div class="title-container glh-sidebar glh-element">
     <h1 class="title glh-sidebar gds-label-l">Local History</h1>
 </div>`,
 
+    // NOTE: glh-element is unnecessary since SHIMMED_CONVERSATION_LIST has it (parent)
     ITEM: `
 <div class="conversation-items-container glh-sidebar side-nav-opened glh-element">
     <a class="conversation glh-sidebar" role="button">
@@ -34,6 +36,7 @@ export const Sidebar = {
     </conversations-list>
 </div>`,
 
+    // NOTE: glh-element is unnecessary since SHIMMED_CONVERSATION_LIST has it (parent)
     CONVERSATION_CONTAINER: `
 <div role="region" class="glh-sidebar conversations-container glh-element" id="conversations-list-0"></div>`,
 };
@@ -241,4 +244,154 @@ export const Overlay = {
         <div tabindex="0" class="cdk-visually-hidden cdk-focus-trap-anchor" aria-hidden="true"></div>
     </div>
 </div>`,
+};
+
+export const Search = {
+    // <========= MOST RECENT CHATS (placeholder results) =======================================>
+    // The only child element inside <search-zero-state> when activity OFF
+    NO_RECENT_CONVERSATIONS: `
+<div _ngcontent-ng-c3721346340="" class="no-recent-conversations gds-body-m ng-star-inserted">No recent threads.</div>`,
+
+    // catchall for no results
+    NO_RESULTS: `
+<div _ngcontent-ng-c2424161555="" role="status" class="no-results gds-body-m ng-star-inserted"
+jslog="267940;track:generic_click,impression" style="">
+    <span _ngcontent-ng-c2424161555="" class="ng-star-inserted">No results found</span>
+</div>`,
+
+    // "Recent" title (shown on no input with activity ON)
+    RECENT_CONVERSATIONS_HEADING: `
+<h3 _ngcontent-ng-c3721346340="" id="recent-conversations-heading" class="recent-conversations-header gds-title-m ng-star-inserted" style="">Recent</h3>`,
+
+    // contains items
+    RECENT_CONVERSATIONS_CONTAINER: `
+<div _ngcontent-ng-c3721346340="" role="listbox" aria-labelledby="recent-conversations-heading" class="recent-conversations-container ng-star-inserted" style=""></div>`,
+
+    // shows most recent chats
+    RECENT_ITEM: `
+<div _ngcontent-ng-c3721346340="" tabindex="0" role="option" class="conversation-container ng-star-inserted"
+    jslog="320465;track:generic_click,impression">
+    <div _ngcontent-ng-c3721346340="" class="left-content-container">
+        <div _ngcontent-ng-c3721346340="" class="title gds-body-m"></div>
+    </div>
+    <div _ngcontent-ng-c3721346340="" class="right-content-container date gds-body-m"></div>
+</div>`,
+
+    // alignment (I think?)
+    RECENT_BOTTOM_GUTTER: `
+<div _ngcontent-ng-c3721346340="" class="bottom-gutter ng-star-inserted"></div>`,
+
+    // <========= ACTUAL SEARCH RESULTS (after typing) ==========================================>
+    // Follows this pattern: `${n} results for “${input}”`
+    RESULT_HEADER: `
+<h3 _ngcontent-ng-c2424161555="" class="search-results-message gds-title-m ng-star-inserted" style=""></h3>`,
+
+    // Insert results into the <ul> in here
+    RESULT_CONTAINER: `
+<div _ngcontent-ng-c2424161555="" class="results-scroll-container ng-star-inserted"
+    jslog="267884;track:generic_click,impression" style="">
+    <infinite-scroller _ngcontent-ng-c2424161555=""
+        class="results-list" _nghost-ng-c2398426375="">
+        <ul _ngcontent-ng-c2424161555="" role="list" class="search-results-list ng-star-inserted"></ul>
+    </infinite-scroller>
+</div>`,
+
+    // Follows Pattern:
+    // <Title_______Date>
+    // <______Body______>
+    //
+    // insert title into ".title"
+    // insert body into ".text"
+    // insert date into ".date"
+    RESULT_ITEM: `
+<li _ngcontent-ng-c2424161555="" class="ng-star-inserted">
+    <search-snippet _ngcontent-ng-c2424161555=""
+        tabindex="0" _nghost-ng-c36748317="">
+        <div _ngcontent-ng-c36748317="" role="button" tabindex="0"
+            class="snippet-container ng-star-inserted"
+            jslog="251350;track:generic_click,impression;BardVeMetadataKey:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,[14,null,0]]">
+            <div _ngcontent-ng-c36748317="" class="snippet-content">
+                <div _ngcontent-ng-c36748317="" class="result">
+                    <div _ngcontent-ng-c36748317="" class="title gds-title-m"></div>
+                    <div _ngcontent-ng-c36748317="" class="text gds-body-m"></div>
+                </div>
+                <div _ngcontent-ng-c36748317="" class="date gds-body-m"></div>
+            </div>
+        </div>
+    </search-snippet>
+</li>`,
+
+    // last child of ".search-container" (should be deleted or hidden on no input, prob hidden)
+    RESULT_CLEAR_BUTTON: `
+<gem-icon-button _ngcontent-ng-c2520014453="" size="large" data-test-id="clear-button" arialabel="Clear search"
+    _nghost-ng-c1487935219=""
+    class="gem-button gem-button-badge-size-small gem-button-size-large gem-button-type-text-primary ng-star-inserted">
+    <button
+        _ngcontent-ng-c1487935219="" maticonbutton="" matbadgeposition="after"
+        class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-badge mat-unthemed _mat-animation-noopable mat-badge-overlap mat-badge-above mat-badge-after mat-badge-small mat-badge-hidden ng-star-inserted"
+        mat-ripple-loader-class-name="mat-mdc-button-ripple" mat-ripple-loader-centered="" aria-label="Clear search"
+        jslog="325147;track:generic_click,impression">
+        <span class="mat-mdc-button-persistent-ripple mdc-icon-button__ripple"></span>
+        <gem-icon _ngcontent-ng-c1487935219="" _nghost-ng-c206654976="">
+            <mat-icon _ngcontent-ng-c206654976="" role="img"
+                class="mat-icon notranslate gds-icon-xl google-symbols mat-ligature-font mat-icon-no-color ng-star-inserted"
+                aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="close" data-mat-icon-namespace=""
+                fonticon="close">
+            </mat-icon>
+        </gem-icon>
+        <span class="mat-focus-indicator"></span>
+        <span class="mat-mdc-button-touch-target"></span>
+        <span class="mat-ripple mat-mdc-button-ripple"></span>
+    </button>
+</gem-icon-button>`,
+};
+
+export const Icons = {
+    GLH_SVG: `
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
+    xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512.001 512.001" xml:space="preserve"
+    height="20" width="20" class="glh-logo-icon">
+    <defs>
+        <!-- Shield outline clipping mask to keep the 4 quadrant segments within borders -->
+        <mask id="shieldMask">
+            <path fill="#FFFFFF" d="M255.997,10.768
+                C190.62,49.372,122.234,78.586,48.452,98.8v110.042c0,206.456,178.555,292.387,207.545,292.387
+                c28.994,0,207.554-85.931,207.554-292.387V98.8C393.962,79.732,321.16,49.242,255.997,10.768z" />
+        </mask>
+    </defs>
+
+    <!-- 1. The 4-Segmented Quadrant Base (Divided meeting perfectly in the middle) -->
+    <g mask="url(#shieldMask)">
+        <!-- Top-Left: Soft Sky Blue -->
+        <rect x="0" y="0" width="256" height="256" fill="#4F86DE" />
+
+        <!-- Top-Right: Pure Royal Blue -->
+        <rect x="256" y="0" width="256" height="256" fill="#2563EB" />
+
+        <!-- Bottom-Left: Glowing Mid Blue -->
+        <rect x="0" y="256" width="256" height="256" fill="#4F86DE" />
+
+        <!-- Bottom-Right: Medium Indigo/Violet Blue -->
+        <rect x="256" y="256" width="256" height="256" fill="#2563EB" />
+    </g>
+
+    <!-- 2. The solid white outer border outline with a 1px (2.5px scale) sharp black border outline -->
+    <path fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linejoin="round" d="M466.395,88.411
+        C395.95,69.109,325.091,39.054,261.478,1.496c-3.379-1.995-7.572-1.995-10.95,0
+        C185.08,40.133,118.05,68.562,45.605,88.411c-4.68,1.281-7.924,5.535-7.924,10.388v110.046
+        c0,113.323,52.279,188.335,96.137,231.306c47.216,46.265,102.216,71.85,122.185,71.85c19.967,0,74.967-25.585,122.183-71.85
+        c43.857-42.97,96.133-117.983,96.133-231.306V98.798C474.319,93.946,471.075,89.692,466.395,88.411z M452.779,208.844
+        c0,105.843-48.761,175.838-89.669,215.92c-46.431,45.495-96.074,65.695-107.107,65.695c-11.033,0-60.679-20.2-107.111-65.695
+        c-40.907-40.083-89.67-110.077-89.67-215.92V106.974C128.5,87.304,193.018,59.853,256.005,23.25
+        c61.414,35.632,129.151,64.448,196.774,83.72V208.844z" />
+
+    <!-- 3. Giant Dual-Tone Gemini Sparkle centered perfectly in the middle of the shield (Split vertically) -->
+    <!-- Left Side: Pure Bright White -->
+    <path fill="#FFFFFF" d="M 256,151 Q 256,256 151,256 Q 256,256 256,361 Z" />
+
+    <!-- Right Side: Shaded Silver White -->
+    <path fill="#E2E8F0" d="M 256,151 Q 256,256 361,256 Q 256,256 256,361 Z" />
+</svg>`,
+
+    // TODO: move all mat icons here as well.
 };

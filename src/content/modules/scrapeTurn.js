@@ -4,7 +4,6 @@ import * as Events from "content/core/customEvents.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
-import { extractRelevantRules } from "content/dom/extractStyles.js";
 
 /**
  * @typedef {Object} TurnCompletedEvent
@@ -96,8 +95,7 @@ export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
  * @param {HTMLElement} userQuery
  * @param {HTMLElement} modelResponse
  * @param {HTMLElement} clonedTurn
- * @returns {{ title: string, turnData: {outerHtml: string, plaintext: string} }}
- }}
+ * @returns {{ title: string, turnData: {outerHtml: string, promptText: string, responseText: string} }}
  */
 function buildTurnData(userQuery, modelResponse, clonedTurn) {
     const queryLines = userQuery.querySelectorAll(".query-text-line");
@@ -121,7 +119,8 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
 
     const turnData = {
         outerHtml: clonedTurn.outerHTML,
-        plaintext: `${promptText}\n\n${responseText}`,
+        promptText,
+        responseText,
     };
 
     return { title, turnData };
@@ -191,7 +190,9 @@ async function scrapeSheets(turnContainer) {
         await new Promise((resolve) => requestIdleCallback(resolve));
 
         // Now run the heavy work.
-        const cssText = extractRelevantRules(sheet, turnContainer);
+        const rules = Array.from(sheet.cssRules);
+        const cssText = rules.map((r) => r.cssText).join("\n");
+
         if (!cssText.length) continue;
 
         newStyleIds.push(hash);

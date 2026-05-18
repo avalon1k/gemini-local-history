@@ -172,7 +172,7 @@ async function handleViewSwitch(event, refs) {
     State.clickedUrlLock = false; // handles UI re-rendering race condition (in sidebar.js)
 
     // Defensive: unhide the container if it was hidden by sidebar.js to prevent flicker
-    Styles.toggleSidenavFlicker(false);
+    Styles.toggleViewFlicker(false);
 }
 
 /**

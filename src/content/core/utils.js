@@ -82,7 +82,6 @@ export async function waitForElement(finderFn, intervalMs = 100) {
  * Converts an HTML string into a single HTMLElement.
  * @param {string} html - The HTML string to parse.
  * @returns {HTMLElement} The parsed DOM element.
- * @throws {Error} If the template string results in no valid HTMLElement.
  */
 export function createElementFromTemplate(html) {
     const template = document.createElement("template");
@@ -91,6 +90,22 @@ export function createElementFromTemplate(html) {
     const element = template.content.firstElementChild;
 
     if (!(element instanceof HTMLElement)) return null;
+
+    return element;
+}
+
+/**
+ * Converts an HTML string into a single SVGElement.
+ * @param {string} html - The HTML string to parse.
+ * @returns {SVGElement} The parsed DOM SVGelement.
+ */
+export function createSvgElementFromTemplate(html) {
+    const template = document.createElement("template");
+    template.innerHTML = html; // doesn't work with .trim() either.
+
+    const element = template.content.firstElementChild;
+
+    if (!(element instanceof SVGElement)) return null;
 
     return element;
 }
@@ -257,4 +272,107 @@ export function unwrapElement(target) {
 
     // 3. Remove the empty target wrapper
     parent.removeChild(target);
+}
+
+/**
+ * Safely escapes HTML special characters.
+ * @param {string} text - The raw text to escape.
+ * @returns {string} The escaped safe HTML string.
+ */
+export function escapeHtml(text) {
+    if (!text) return "";
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+/**
+ * Escapes regex special characters to prevent search queries from breaking RegExp.
+ * @param {string} string - The raw search query.
+ * @returns {string} The regex-safe escaped string.
+ */
+export function escapeRegExp(string) {
+    if (!string) return "";
+    return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Wraps matched search queries in standard <mark> tags after safely escaping HTML.
+ * @param {string} snippet - The surrounding snippet.
+ * @param {string} query - The search query.
+ * @param {string} [className=""] - Optional class to apply to the mark tag.
+ * @returns {string} The safely highlighted HTML snippet.
+ */
+export function safeHighlight(snippet, query, className = "") {
+    const safeText = escapeHtml(snippet);
+    if (!query) return safeText;
+
+    const escapedQuery = escapeRegExp(query);
+    const regex = new RegExp(`(${escapedQuery})`, "gi");
+    const classAttr = className ? ` class="${className}"` : "";
+    return safeText.replace(regex, `<mark${classAttr}>$1</mark>`);
+}
+
+/**
+ * Extracts a snippet around the matched keyword.
+ * @param {string} text - The raw body text of the turn.
+ * @param {string} query - The query keyword.
+ * @param {number} [padding=97] - Number of characters to take on the left and right.
+ * @returns {string} The text snippet.
+ */
+export function extractSurroundingSnippet(text, query, padding = 97) {
+    if (!text) return "";
+    const cleanText = text.replace(/\s+/g, " ").trim();
+    const index = cleanText.toLowerCase().indexOf(query.toLowerCase());
+
+    if (index === -1) {
+        if (cleanText.length <= padding * 2) return cleanText;
+        return cleanText.slice(0, padding * 2) + "...";
+    }
+
+    const start = Math.max(0, index - padding);
+    const end = Math.min(cleanText.length, index + query.length + padding);
+
+    let snippet = cleanText.slice(start, end);
+    if (start > 0) snippet = "..." + snippet;
+    if (end < cleanText.length) snippet = snippet + "...";
+
+    return snippet;
+}
+
+/**
+ * Formats a timestamp into a Gemini-style date string.
+ * Format: "May 9" (current year) or "Nov 16, 2025" (different year)
+ * @param {number} timestamp - The timestamp in milliseconds.
+ * @returns {string} The formatted date string.
+ */
+export function formatDate(timestamp) {
+    const date = new Date(timestamp);
+    const now = new Date();
+
+    const months = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+    ];
+    const month = months[date.getMonth()];
+    const day = date.getDate();
+    const year = date.getFullYear();
+
+    if (year === now.getFullYear()) {
+        return `${month} ${day}`;
+    }
+    return `${month} ${day}, ${year}`;
 }

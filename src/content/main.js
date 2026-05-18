@@ -6,6 +6,7 @@ import * as Utils from "content/core/utils";
 import { State } from "content/core/state.js";
 import { unHideInputArea } from "content/dom/viewStyles.js";
 import { initDB } from "content/db.js";
+import { initSearch } from "content/modules/search.js";
 import {
     // TODO: make this into namespace
     cleanupAppObservers,
@@ -17,6 +18,10 @@ import {
 
 // src/content/main.js
 console.log("!!! MANIFEST INJECTION SUCCESSFUL !!!", `${State.instanceId}`);
+
+// NOTE: hour 160 UPDATE: The extension SOMEHOW works basically perfectly on mobile! I haven't even tested it until now. Core functionality works.
+// There are some slight style issues on the sidebar text on mobile, but it's fine. I may or may not fix it.
+// Only actual issue I have noticed is that there is a back arrow button in the /search page. Our clone does not handle that. (gemini's listeners are dead) search is not a huge deal though. You can still search and click on results.
 
 /**
  * TODO: write description for this
@@ -58,12 +63,17 @@ async function startExtension() {
     try {
         await initDB();
 
+        // Initialize /search listeners
+        initSearch();
+
         // Always run global observers (Activity, Sidebar, Overlays)
         initGlobalObservers();
 
-        // Initial check for /app (before message listener is ready)
+        // Initial check for /app or /search (before message listener is ready)
         if (Router.isAppUrl(window.location.href)) {
             initAppObservers();
+        } else if (Router.isSearchUrl(window.location.href)) {
+            Events.dispatch(Events.Type.APP_SEARCH_ROUTE, {});
         }
 
         // TODO: make a JSDoc for this
@@ -147,6 +157,9 @@ function setupLocalStorageListener() {
     browser.storage.onChanged.addListener(async (changes, area) => {
         if (area !== "local") return;
 
+        // TODO: need to store activity with email
+        // Because currently, if you have 2 tabs open, one activity OFF and one activity ON, they will interfere with each other
+
         if ("EXTENSION_STATUS" in changes || "ACTIVITY_STATUS" in changes) {
             const {
                 EXTENSION_STATUS: extensionStatus = true,
@@ -155,6 +168,9 @@ function setupLocalStorageListener() {
                 "EXTENSION_STATUS",
                 "ACTIVITY_STATUS",
             ]);
+            // TODO: I'm seeing this log when I don't change activityStatus or extensionStatus
+            // Its only happening when I create a second tab of gemini
+            // My guard in detector.js SHOULD be preventing this. Its not.
 
             console.log("Gemini Local History: Status change detected", {
                 extensionStatus,
@@ -171,6 +187,7 @@ function setupLocalStorageListener() {
             } else if (!isRunning && shouldRun) {
                 startExtension();
             }
+            // TODO: ^^^ we are thankfully dodging this condition because its (`isRunning` && `shouldRun`)
         }
     });
 }

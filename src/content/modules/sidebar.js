@@ -6,9 +6,11 @@ import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Find from "content/dom/finder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
-import * as Styles from "content/dom/viewStyles.js";
 import * as Dialogs from "content/modules/dialogs.js";
 import { State } from "content/core/state.js";
+import { navigateToChat } from "content/core/router";
+
+// TODO: I can remove a lot of redundant instanceof guards from here.
 
 /**
  * @typedef {Object} ChatListRecord
@@ -35,7 +37,7 @@ export function initSidebar(infiniteScroller) {
         // Initial check: if sidebar is already open
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
             console.log("Gemini Local History: Sidebar is open");
-            refreshLocalHistorySidebar(infiniteScroller);
+            renderLocalHistorySidebar(infiniteScroller);
         }
         State.initialSidebarOpen = true;
     }
@@ -43,17 +45,30 @@ export function initSidebar(infiniteScroller) {
     if (!State.sidebarInitialized) {
         /* ------- Sidebar Event Listeners ------- */
         Events.listen(Events.Type.APP_URL_UPDATE, async () => {
+            // TODO: this is not working anymore.
+            // I have to close/open sidebar for live chat to show up in the sidebar
+
             console.log("APP_URL_UPDATE");
 
-            // Get the new live chat record
+            if (!RelativeFind.isSidebarOpen(infiniteScroller)) return; // TODO: I should probably be guarding this on every sidebar listener
+
+            const convContainer = infiniteScroller.querySelector(
+                Selectors.Gemini.SIDEBAR_CONVERSATIONS_CONTAINER,
+            );
+            // If we early returned on initial renderLocalHistorySidebar() call due to:
+            // (records.length === 0)
+            // we need to rebuild
+            if (!convContainer) {
+                console.log("Gemini Local History: !convContainer");
+                renderLocalHistorySidebar(infiniteScroller);
+                return;
+            }
+            console.log("Gemini Local History: convContainer exists");
+
+            // Else use the existing convContainer and just prepend the new live chat record
             const records = await Db.getRecentChatList(1, State.email);
             const newRecord = records[0];
             if (!newRecord) return;
-
-            const convContainer = infiniteScroller.querySelector(
-                ".conversations-container", // NOTE: should prob make a find fn for this
-            );
-            if (!convContainer) return;
 
             const newItem = createSidebarItem(newRecord);
             if (newItem) convContainer.prepend(newItem);
@@ -79,7 +94,7 @@ export function initSidebar(infiniteScroller) {
             item.remove();
 
             const convContainer = infiniteScroller.querySelector(
-                ".conversations-container", // TODO: ^^ find fn refactor
+                "#conversations-list-0", // TODO: ^^ find fn refactor
             );
             if (!convContainer) return;
 
@@ -88,10 +103,10 @@ export function initSidebar(infiniteScroller) {
         Events.listen(Events.Type.APP_CHAT_UNPINNED, () => {
             // This is needed because the unpinned item could be in or out of the sidebar after this.
             // We don't care, so just reset
-            refreshLocalHistorySidebar(infiniteScroller);
+            renderLocalHistorySidebar(infiniteScroller);
         });
         Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
-            refreshLocalHistorySidebar(infiniteScroller);
+            renderLocalHistorySidebar(infiniteScroller);
         });
         Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
             removeSidebarElements(); // defensive (dupe guard)
@@ -115,7 +130,7 @@ export function initSidebar(infiniteScroller) {
                 // Only try and render the new live view chat if sidebar is open
                 if (RelativeFind.isSidebarOpen(infiniteScroller)) {
                     console.log("SIDEBAR BROADCAST_SYNC_HISTORY");
-                    refreshLocalHistorySidebar(infiniteScroller);
+                    renderLocalHistorySidebar(infiniteScroller);
                 }
             }
         });
@@ -134,8 +149,10 @@ export function initSidebar(infiniteScroller) {
  *
  * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
  */
-export async function refreshLocalHistorySidebar(infiniteScroller) {
+export async function renderLocalHistorySidebar(infiniteScroller) {
     removeSidebarElements();
+
+    // TODO: this should remove the nagBox and insert header, convList, and GLH SVG when there are no chats.
 
     // TODO: Check if a sidebar item with data-glh-sidebar-url already exists in the sidebar. If it does, update its title or pin class inline, instead of replacing it.
 
@@ -162,7 +179,7 @@ export async function refreshLocalHistorySidebar(infiniteScroller) {
     const nagBox = Find.nagBox();
 
     // Impure condition (convList will exist on subsequent toggles)
-    if (nagBox) {
+    if (!convList) {
         // We create the whole missing block (Wrapper + List) in one go
         const shim = Utils.createElementFromTemplate(
             Templates.Sidebar.SHIMMED_CONVERSATION_LIST,
@@ -204,6 +221,8 @@ function createFragmentFromRecords(records) {
     const convContainer = Utils.createElementFromTemplate(
         Templates.Sidebar.CONVERSATION_CONTAINER,
     );
+    // THIS IS SO CLEAN!!!!!
+    const glhIcon = Utils.createSvgElementFromTemplate(Templates.Icons.GLH_SVG);
 
     if (!header || !convContainer) {
         console.error(
@@ -219,6 +238,7 @@ function createFragmentFromRecords(records) {
 
     // 3. Assemble the tree
     convContainer.append(...items);
+    header.prepend(glhIcon);
     fragment.append(header, convContainer);
 
     return fragment;
@@ -283,65 +303,20 @@ async function handleSidebarClick(e) {
         return;
     }
 
-    if (State.clickedUrlLock) return;
-    State.clickedUrlLock = true;
-
     const item = e.target.closest("[data-glh-sidebar-url]");
-    if (!(item instanceof HTMLElement)) {
-        State.clickedUrlLock = false;
-        return;
-    }
+    if (!(item instanceof HTMLElement)) return;
 
     const clickedUrl = item.getAttribute("data-glh-sidebar-url");
     if (!clickedUrl) {
         console.warn(
             "Gemini Local History: Sidebar item missing URL attribute.",
         );
-        State.clickedUrlLock = false;
         return;
     }
 
     setSidebarItemAsSelected(item); // this is purposefully before the clickedUrl guard.
 
-    // Guard: Prevent re-rendering what we're already looking at
-    if (clickedUrl === State.currentViewUrl) {
-        console.log("ClickedUrl === State.currentViewUrl");
-        State.clickedUrlLock = false;
-        return;
-    }
-
-    const onApp = window.location.href.includes("/app");
-
-    if (!onApp) {
-        // This is so we don't lose our liveView chat URL
-        const url = clickedUrl === State.liveViewUrl ? clickedUrl : "/app";
-
-        console.log(
-            `Gemini Local History: Outside /app. Navigating to ${url} first.`,
-        );
-
-        Styles.toggleSidenavFlicker(true);
-
-        history.pushState(null, "", url);
-        window.dispatchEvent(new Event("popstate"));
-
-        // Wait for observers to re-init and wrap the newly rendered chat stage
-        const pollForArchive = () => document.getElementById("archiveView");
-        const { promise } = await Utils.waitForElement(pollForArchive, 100);
-        await promise;
-    }
-
-    const mode =
-        clickedUrl === State.liveViewUrl
-            ? Events.Mode.LIVE
-            : Events.Mode.ARCHIVE;
-
-    Events.dispatch(
-        Events.Type.APP_VIEW_SWITCH,
-        /** @type {import("content/modules/views.js").ViewSwitchEvent} */
-        { mode, url: clickedUrl },
-    );
-    // NOTE: we unlock in views.js handleViewSwitch() to avoid race condition here
+    await navigateToChat(clickedUrl);
 }
 
 /**
@@ -360,4 +335,21 @@ export function setSidebarItemAsSelected(item) {
 
     // Add highlight to the new item if one was provided
     if (itemLink) itemLink.classList.add("glh-selected");
+}
+
+/**
+ * @param {string} url
+ * @returns {void}
+ */
+export function setSidebarItemAsSelectedByUrl(url) {
+    const sidebarItem = document.querySelector(
+        `glh-sidebar[data-glh-sidebar-url="${url}"]`,
+    );
+    if (!(sidebarItem instanceof HTMLElement)) {
+        console.warn(
+            `Gemini Local History: Sidebar item for URL "${url}" not found.`,
+        );
+        return;
+    }
+    setSidebarItemAsSelected(sidebarItem);
 }
