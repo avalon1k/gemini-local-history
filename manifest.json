@@ -30,8 +30,8 @@
                 "src/styles/custom.css",
                 "src/styles/cdk-overlay-vendor-dump.css",
                 "src/styles/progress-bar-vendor-dump.css",
-                "src/styles/search-vender-dump.css",
-                "src/styles/sidebar-vender-dump.css"
+                "src/styles/search-vendor-dump.css",
+                "src/styles/sidebar-vendor-dump.css"
             ]
         }
     ],
