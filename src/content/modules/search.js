@@ -6,6 +6,7 @@ import * as Selectors from "content/core/selectors.js";
 import * as Templates from "content/core/templates.js";
 import * as Db from "content/db.js";
 import { State } from "content/core/state.js";
+import { Logger } from "content/core/logger.js";
 import { setSidebarItemAsSelectedByUrl } from "content/modules/sidebar.js";
 import { isSearchUrl, navigateToChat } from "content/core/router.js";
 
@@ -22,36 +23,19 @@ import { isSearchUrl, navigateToChat } from "content/core/router.js";
 const MAX_CHARS_IN_SEARCH_RESULT_BODY = 200;
 
 /** @type {ChatWithTurns[]} */
-let cachedChats = [];
-
-// Setup file-scoped BroadcastChannel to sync cache updates in background
-const bc = new BroadcastChannel(Events.Type.BROADCAST);
-bc.onmessage = async (event) => {
-    const onSearch = isSearchUrl(State.currentViewUrl);
-    if (!onSearch) return;
-
-    const message = event.data;
-    if (message && message.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
-        console.log(
-            "Gemini Local History: Sync history event. Re-hydrating cache.",
-        );
-        await refreshCachedChats();
-    }
-};
+let cachedChats = []; // TODO: make this into State
 
 /**
  * Initializes the search module listeners.
- * Uses a State.searchInitialized guard to prevent duplicate listeners.
  * @returns {void}
  */
 export function initSearch() {
-    if (State.searchInitialized) return;
-    State.searchInitialized = true;
+    if (State.Search.initialized) return;
+    State.Search.initialized = true;
 
     Events.listen(Events.Type.APP_SEARCH_ROUTE, async () => {
-        console.log("Gemini Local History: APP_SEARCH_ROUTE triggered.");
+        Logger.Search.LOG_ROUTE_TRIGGERED();
 
-        // 1. Hydrate memory cache once on search page entry
         await refreshCachedChats();
 
         const { promise } = await Utils.waitForElement(
@@ -59,23 +43,36 @@ export function initSearch() {
         );
         const nativeSearch = await promise;
         if (!nativeSearch) {
-            console.warn("Gemini Local History: searchContainer not found");
+            Logger.Search.WARN_NO_CONTAINER();
             return;
         }
         createSearchWrapper(nativeSearch);
     });
 
-    console.log("Gemini Local History: initSearch() initialized");
+    // Sync cache when history changes in another tab
+    Events.onBroadcast(async (data) => {
+        if (!isSearchUrl(State.Nav.currentViewUrl)) return;
+
+        if (data?.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
+            Logger.Search.LOG_SYNC();
+            await refreshCachedChats();
+        }
+    });
+
+    Logger.Search.LOG_INITIALIZED();
 }
 
 /**
- * Clones and hides the native search container, injecting our custom `#glh-search-window-container`.
- * Sets up references and attaches key listeners.
- * @param {HTMLElement} nativeSearch - The native search container.
+ * Creates the /search wrapper
+ * - Clones native search container
+ * - Hides native search container
+ * - Injects the cloned as a replacement
+ * - Displays initial "Recent" results
+ * @param {HTMLElement} nativeSearch
  * @returns {void}
  */
 function createSearchWrapper(nativeSearch) {
-    console.log("Gemini Local History: Setting up local search DOM.");
+    Logger.Search.LOG_DOM_SETUP();
 
     // Clone and tag
     const search = /** @type {HTMLElement} */ (nativeSearch.cloneNode(true));
@@ -84,6 +81,10 @@ function createSearchWrapper(nativeSearch) {
     // Hide native search
     nativeSearch.style.display = "none";
 
+    // TODO: we can probably simplify this.
+    // if (noRecent) -> createTemplate
+    // else use existing noRecent
+    //
     // Remove this nag (we will add it back if no recent chats)
     const noRecent = search.querySelector(
         Selectors.Gemini.SEARCH_NO_RECENT_CONVERSATIONS,
@@ -97,7 +98,7 @@ function createSearchWrapper(nativeSearch) {
     // Get input element
     const searchInput = search.querySelector(Selectors.Gemini.SEARCH_INPUT);
     if (!(searchInput instanceof HTMLInputElement)) {
-        console.warn("Gemini Local History: searchInput not found");
+        Logger.Search.WARN_NO_INPUT();
         return;
     }
     searchInput.focus();
@@ -113,13 +114,13 @@ function createSearchWrapper(nativeSearch) {
     );
     if (!(clearBtn instanceof HTMLElement)) return;
 
-    clearBtn.classList.add("glh-clear-btn-hidden"); // hide
+    clearBtn.classList.add("glh-clear-btn-hidden"); // hide // TODO: this should be using new Selectors.Custom
 
     const searchInputContainer = search.querySelector(
         Selectors.Gemini.SEARCH_CONTAINER,
     );
     if (!(searchInputContainer instanceof HTMLElement)) {
-        console.warn("Gemini Local History: searchContainer not found");
+        Logger.Search.WARN_NO_CONTAINER();
         return;
     }
     searchInputContainer.style.userSelect = "auto";
@@ -130,9 +131,10 @@ function createSearchWrapper(nativeSearch) {
         Selectors.Gemini.SEARCH_ZERO_STATE,
     );
     if (!(resultsContainer instanceof HTMLElement)) {
-        console.warn("Gemini Local History: resultsContainer not found");
+        Logger.Search.WARN_NO_CONTAINER();
         return;
     }
+
     const recentHeading = Utils.createElementFromTemplate(
         Templates.Search.RECENT_CONVERSATIONS_HEADING,
     );
@@ -154,20 +156,13 @@ function createSearchWrapper(nativeSearch) {
     clearBtn.addEventListener("click", () =>
         handleClearInput(clearBtn, searchInput, search),
     );
-
-    console.log("Gemini Local History: Target elements found in search DOM", {
-        search,
-        searchInput,
-        searchInputContainer,
-        resultsContainer,
-    });
 }
 
 /**
  * Handles input events in the search text field.
- * @param {Event} event - The input event.
- * @param {HTMLElement} clearBtn - The clear input button element.
- * @param {HTMLElement} search - Our custom search container wrapper.
+ * @param {Event} event
+ * @param {HTMLElement} clearBtn
+ * @param {HTMLElement} search
  * @returns {void}
  */
 function handleSearchInput(event, clearBtn, search) {
@@ -186,21 +181,21 @@ function handleSearchInput(event, clearBtn, search) {
 
 /**
  * Handles click events on the clear button.
- * @param {HTMLElement} clearBtn - The clear input button element.
- * @param {HTMLInputElement} searchInput - The search input text field.
- * @param {HTMLElement} search - Our custom search container wrapper.
+ * @param {HTMLElement} clearBtn
+ * @param {HTMLInputElement} searchInput
+ * @param {HTMLElement} search
  * @returns {void}
  */
 function handleClearInput(clearBtn, searchInput, search) {
     searchInput.value = "";
-    clearBtn.classList.add("glh-clear-btn-hidden");
+    clearBtn.classList.add("glh-clear-btn-hidden"); // TODO: use Selectors.Custom for this
     renderSearchResults(search, "");
 }
 
 /**
  * Filters the cached chats and renders the search results.
- * @param {HTMLElement} search - Our custom search container wrapper.
- * @param {string} query - The lowercase, trimmed, search query.
+ * @param {HTMLElement} search
+ * @param {string} query
  * @returns {void}
  */
 function renderSearchResults(search, query) {
@@ -208,7 +203,7 @@ function renderSearchResults(search, query) {
         Selectors.Gemini.SEARCH_ZERO_STATE,
     );
     if (!resultsContainer) {
-        console.warn("Gemini Local History: resultsContainer not found");
+        Logger.Search.WARN_NO_CONTAINER();
         return;
     }
 
@@ -231,7 +226,6 @@ function renderSearchResults(search, query) {
 
     // State 3: Active Search Query -> loop cached chats and get at most 20 results
     const results = matchChats(cachedChats, query);
-
     if (results.length === 0) {
         const noResults = Utils.createElementFromTemplate(
             Templates.Search.NO_RESULTS,
@@ -239,15 +233,14 @@ function renderSearchResults(search, query) {
         resultsContainer.replaceChildren(noResults);
         return;
     }
-
     const fragment = createSearchResultsFragment(results, query);
     resultsContainer.replaceChildren(fragment);
 }
 
 /**
  * Creates a DocumentFragment containing the "Recent" heading and list of recent chats.
- * @param {ChatWithTurns[]} chats - Array of recent chats to display.
- * @returns {DocumentFragment} The created fragment.
+ * @param {ChatWithTurns[]} chats
+ * @returns {DocumentFragment}
  */
 function createRecentChatsFragment(chats) {
     const fragment = document.createDocumentFragment();
@@ -275,36 +268,28 @@ function createRecentChatsFragment(chats) {
 }
 
 /**
- * Creates an individual recent chat item element and binds standard action listeners.
- * @param {ChatWithTurns} chat - The recent chat data.
- * @returns {HTMLElement} The created item element.
+ * Creates an individual recent chat item element and binds action listeners.
+ * @param {ChatWithTurns} chat
+ * @returns {HTMLElement}
  */
 function createRecentChatItem(chat) {
     const item = Utils.createElementFromTemplate(Templates.Search.RECENT_ITEM);
 
-    const titleEl = item.querySelector(".title");
-    const dateEl = item.querySelector(".date");
+    item.querySelector(".title").textContent = chat.title;
+    item.querySelector(".date").textContent = Utils.formatDate(chat.timestamp);
 
-    titleEl.textContent = chat.title;
-    dateEl.textContent = Utils.formatDate(chat.timestamp);
-
-    // <----Recent item event listeners----------------------------------------->
-    item.addEventListener("click", async () => {
+    // <----Result item event listeners----------------------------------------->
+    const onActivate = async () => {
         await navigateToChat(chat.url);
-        if (State.sidebarOpen) {
-            setSidebarItemAsSelectedByUrl(chat.url);
-        }
-    });
+        if (State.Sidebar.isOpen) setSidebarItemAsSelectedByUrl(chat.url);
+    };
 
     // TODO: make arrow keys focus items
-    // Keyboard Enter navigation
+    item.addEventListener("click", onActivate);
     item.addEventListener("keydown", async (/** @type {KeyboardEvent} */ e) => {
         if (e.key === "Enter") {
             e.preventDefault();
-            await navigateToChat(chat.url);
-            if (State.sidebarOpen) {
-                setSidebarItemAsSelectedByUrl(chat.url);
-            }
+            await onActivate();
         }
     });
     // <------------------------------------------------------------------------>
@@ -346,7 +331,7 @@ function createSearchResultsFragment(results, query) {
 
 /**
  * Creates a single search result list item with highlighted matches and surrounding snippet.
- * @param {{chatWithTurns: ChatWithTurns, titleMatch: boolean, matchedTurn: Turn|null, isPromptMatch: boolean}} result - The search result record.
+ * @param {{chatWithTurns: ChatWithTurns, titleMatch: boolean, matchedTurn: Turn|null, isPromptMatch: boolean}} result
  * @param {string} query - The search query string.
  * @returns {HTMLElement} The created search result item.
  */
@@ -361,7 +346,6 @@ function createSearchResultItem(result, query) {
 
     // TODO: `"`, `""`, `'`, `''` all types of quotes are not being highlighted
     // (happens on titles and turns)
-    //
     // TODO: also not highlighting matched words inside of a codeblock
 
     // 1. Highlight or set title
@@ -405,21 +389,18 @@ function createSearchResultItem(result, query) {
     dateEl.textContent = Utils.formatDate(chatWithTurns.timestamp);
 
     // <----Result item event listeners----------------------------------------->
-    item.addEventListener("click", async () => {
+    const onActivate = async () => {
         await navigateToChat(chatWithTurns.url);
-        if (State.sidebarOpen) {
+        if (State.Sidebar.isOpen)
             setSidebarItemAsSelectedByUrl(chatWithTurns.url);
-        }
-    });
+    };
 
     // TODO: make arrow keys focus items
+    item.addEventListener("click", onActivate);
     item.addEventListener("keydown", async (/** @type {KeyboardEvent} */ e) => {
         if (e.key === "Enter") {
             e.preventDefault();
-            await navigateToChat(chatWithTurns.url);
-            if (State.sidebarOpen) {
-                setSidebarItemAsSelectedByUrl(chatWithTurns.url);
-            }
+            await onActivate();
         }
     });
     // <------------------------------------------------------------------------>
@@ -472,40 +453,25 @@ export function matchChats(cachedChats, query) {
 }
 
 /**
- * Refresh cachedChats with latest data from the DB.
+ * Refreshes cachedChats with latest data from the DB.
  * @returns {Promise<void>}
  */
 async function refreshCachedChats() {
     try {
-        const chats = await Db.getAllChats(State.email);
+        const chats = await Db.getAllChats(State.Session.email);
         const turns = await Db.getAllTurns();
 
-        // Normalize prompt/response text inside each turn with a simple fallback
         cachedChats = chats.map((chat) => {
-            const chatTurns = turns.filter((t) => t.url === chat.url);
+            const chatTurns = turns
+                .filter((t) => t.url === chat.url)
+                .sort((a, b) => a.timestamp - b.timestamp); // Sort turns chronologically to preserve turn sequence
 
-            // Sort turns chronologically to preserve turn sequence
-            chatTurns.sort(
-                /**
-                 * @param {Turn} a
-                 * @param {Turn} b
-                 */
-                (a, b) => a.timestamp - b.timestamp,
-            );
-
-            return {
-                ...chat,
-                turns: chatTurns, // TODO: this can probably just be promptText and responseText
-            };
+            // TODO: For `turns` this can probably just be promptText and responseText
+            return { ...chat, turns: chatTurns };
         });
 
-        console.log(
-            `Gemini Local History: Refreshed chat cache with: ${cachedChats.length} chats.`,
-        );
+        Logger.Search.LOG_CACHE_REFRESHED(cachedChats.length);
     } catch (e) {
-        console.error(
-            "Gemini Local History: Failed to refresh cached chats",
-            e,
-        );
+        Logger.Search.ERR_CACHE_FAILED(e);
     }
 }

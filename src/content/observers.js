@@ -5,28 +5,33 @@ import * as Utils from "content/core/utils.js";
 import { initSidebar } from "content/modules/sidebar.js";
 import { initViews } from "content/modules/views.js";
 import { initScrapeTurn } from "content/modules/scrapeTurn.js";
-import { initNewChat } from "content/modules/newChat.js";
 import { State } from "content/core/state.js";
+import { Logger } from "content/core/logger.js";
 
 /**
- * Initializes observers for the Chat Stage (Scraping, Views, Turns)
+ * Initializes observers for the Chat Stage (Scraping, Views, Turns).
  * Only intended to run on /app routes.
+ *
+ * NOTE: Callers are responsible for guarding against duplicate calls
+ * (check State.Observers.appActive before invoking).
+ * router.js::handleNavigation() and lifecycle.js::startExtension() do this.
+ *
  * @returns {void}
  */
 export function initAppObservers() {
-    if (State.appObserversActive) return; // NOTE: this should be refactored out, and have caller guard
+    State.Observers.appActive = true;
 
     // 1. Views
     Utils.waitForElement(Find.chatStage).then(({ promise, stop }) => {
-        State.appCleanup.push(stop);
+        State.Observers.appCleanup.push(stop);
 
         promise.then(({ chatHistory, infiniteScroller }) => {
             const liveView = initViews(chatHistory, infiniteScroller);
             if (!liveView) {
-                console.error("Gemini Local History: Live view not found");
+                Logger.Observers.ERR_NO_LIVE_VIEW();
                 return;
             }
-            initScrapeTurn(); // this only needs to be called once, but is safe, and here for consistency/readability.
+            initScrapeTurn(); // TODO: this should be called in lifecycle.js as it does not depend on an element
 
             const observer = Utils.watchElement(liveView, {
                 onAttribute: () => Detect.responseCompletion(liveView),
@@ -35,26 +40,29 @@ export function initAppObservers() {
                     childList: true,
                     subtree: true,
                 },
-                msg: "Gemini Local History: Views Observer Initialized",
             });
-            State.appCleanup.push(observer);
+            Logger.Observers.LOG_VIEWS();
+            State.Observers.appCleanup.push(observer);
         });
     });
-
-    State.appObserversActive = true;
 }
 
 /**
- * Initializes observers for persistent UI components (Sidebar, Overlays)
+ * Initializes observers for persistent UI components (Sidebar, Overlays).
  * These run on ALL Gemini routes where the elements exist.
+ *
+ * NOTE: Callers are responsible for guarding against duplicate calls
+ * (check State.Observers.globalActive before invoking).
+ * lifecycle.js::startExtension() does this.
+ *
  * @returns {void}
  */
 export function initGlobalObservers() {
-    if (State.globalObserversActive) return;
+    State.Observers.globalActive = true;
 
-    // 2. Sidebar
+    // Sidebar
     Utils.waitForElement(Find.sidebarScroller).then(({ promise, stop }) => {
-        State.globalCleanup.push(stop);
+        State.Observers.globalCleanup.push(stop);
 
         promise.then((infiniteScroller) => {
             initSidebar(infiniteScroller);
@@ -67,42 +75,18 @@ export function initGlobalObservers() {
                     subtree: false,
                     attributeFilter: ["class"],
                 },
-                msg: "Gemini Local History: Sidebar Observer Initialized",
             });
-            State.globalCleanup.push(observer);
+            State.Observers.globalCleanup.push(observer);
+            Logger.Observers.LOG_SIDEBAR();
         });
     });
-
-    // 3. New Chat dialog
-    Utils.waitForElement(Find.overlayContainer, 1000).then(
-        ({ promise, stop }) => {
-            State.globalCleanup.push(stop);
-
-            promise.then((overlayContainer) => {
-                initNewChat();
-
-                const observer = Utils.watchElement(overlayContainer, {
-                    onAdded: () => Detect.newChatDialogFound(overlayContainer),
-                    config: {
-                        attributes: false,
-                        childList: true,
-                        subtree: true,
-                    },
-                    msg: "Gemini Local History: New Chat Observer Initialized",
-                });
-                State.globalCleanup.push(observer);
-            });
-        },
-    );
-
-    State.globalObserversActive = true;
 }
 
 /**
- * NOTE: this observer has to run 24/7 to detect new activity status.
- * This is the only observer that is never cleaned up.
+ * NOTE: This observer runs 24/7 to detect activity status changes.
+ * It is intentionally never cleaned up.
  *
- * @returns {Promise<Boolean>} - Activity ON or OFF (false === OFF, true === ON)
+ * @returns {Promise<boolean>} - true = Activity ON, false = Activity OFF
  */
 export async function initActivityObserver() {
     // WARN: Google is changing this (A/B testing currently).
@@ -119,10 +103,10 @@ export async function initActivityObserver() {
                     config: {
                         attributes: false,
                         childList: true,
-                        subtree: false, // nagBox is a direct child of .chat-history
+                        subtree: false, // nagBox is a direct child of activityAnchor
                     },
-                    msg: "Gemini Local History: Activity Observer Initialized",
                 });
+                Logger.Observers.LOG_ACTIVITY();
                 // inverted because no nagBox -> Activity ON
                 return !Boolean(Find.nagBox());
             });
@@ -131,24 +115,23 @@ export async function initActivityObserver() {
 }
 
 /**
- * Tears down app observers.
+ * Tears down app observers and resets related state.
  * @returns {void}
  */
 export function cleanupAppObservers() {
-    console.log("Gemini Local History: Cleanup app observers.");
-    State.appCleanup.forEach((stop) => stop());
-    State.appCleanup = [];
-    State.appObserversActive = false;
-    State.previousClickedUrl = null;
+    Logger.Observers.LOG_CLEANUP_APP();
+    State.Observers.appCleanup.forEach((stop) => stop());
+    State.Observers.appCleanup = [];
+    State.Observers.appActive = false;
 }
 
 /**
- * Tears down global observers (Sidebar, Overlays).
+ * Tears down global observers (Sidebar, Overlays) and resets related state.
  * @returns {void}
  */
 export function cleanupGlobalObservers() {
-    console.log("Gemini Local History: Cleanup global observers.");
-    State.globalCleanup.forEach((stop) => stop());
-    State.globalCleanup = [];
-    State.globalObserversActive = false;
+    Logger.Observers.LOG_CLEANUP_GLOBAL();
+    State.Observers.globalCleanup.forEach((stop) => stop());
+    State.Observers.globalCleanup = [];
+    State.Observers.globalActive = false;
 }

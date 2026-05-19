@@ -4,9 +4,10 @@ import * as Selectors from "content/core/selectors.js";
 import * as Db from "content/db.js";
 import * as Styles from "content/dom/viewStyles.js";
 import { State } from "content/core/state.js";
+import { Logger } from "content/core/logger.js";
 
 /**
- * @typedef {Object} RendererRefs
+ * @typedef {Object} Refs
  * @property {HTMLElement} liveView
  * @property {HTMLElement} archiveView
  * @property {HTMLElement} archiveScroller
@@ -19,72 +20,74 @@ import { State } from "content/core/state.js";
  */
 
 /**
- * Sets up initial #liveView and #archiveView DOM structure
+ * Sets up initial #liveView and #archiveView DOM structure.
  * @param {HTMLElement} chatHistory
  * @param {HTMLElement} infiniteScroller
  * @returns {HTMLElement | null}
  */
 export function initViews(chatHistory, infiniteScroller) {
-    // Defensive
-    if (chatHistory.parentElement?.id === "liveView") {
-        console.log("Gemini Local History: chatHistory already wrapped.");
-        return chatHistory.parentElement;
-    }
-
-    // Defensive: Clean up old wrappers if they exist elsewhere
-    document.getElementById("liveView")?.remove();
-    document.getElementById("archiveView")?.remove();
+    const existing = resolveExistingViews(chatHistory);
+    if (existing) return existing;
 
     const liveView = createLiveView(chatHistory);
     if (!liveView) {
-        console.error(
-            "Gemini Local History: Failed to create liveView wrapper.",
-        );
+        Logger.Views.ERR_NO_LIVE_VIEW();
         return null;
     }
+    // <------------------------------------------------------------------------------>
 
     const archiveRefs = createArchiveView(chatHistory, infiniteScroller);
     if (!archiveRefs) {
-        console.error(
-            "Gemini Local History: Failed to create archiveView wrapper.",
-        );
+        Logger.Views.ERR_NO_ARCHIVE_VIEW();
         return null;
     }
 
     const { archiveView, archiveScroller } = archiveRefs;
     liveView.insertAdjacentElement("afterend", archiveView);
 
-    // Defensive (could be a const)
-    State.viewRefs = {
-        liveView,
-        archiveView,
-        archiveScroller,
-    };
+    // Defensive (could be a const) // NOTE: why do I have this as State? Makes no sense.
+    State.Views.refs = { liveView, archiveView, archiveScroller };
 
-    if (!State.viewsInitialized) {
+    if (!State.Views.initialized) {
         Events.listen(Events.Type.APP_VIEW_SWITCH, (e) => {
             handleViewSwitch(
                 /** @type {ViewSwitchEvent} */ (/** @type {any} */ (e).detail),
-                State.viewRefs,
+                State.Views.refs,
             );
         });
-        State.viewsInitialized = true;
+        State.Views.initialized = true;
     }
-    console.log("Gemini Local History: initViews() initialized.");
+
+    Logger.Views.LOG_INITIALIZED();
     return liveView;
 }
 
 /**
- * Helper: for initChatStage
+ * Handles the already-wrapped and orphaned-view cases before init.
+ * Returns the existing liveView if already initialized, null otherwise.
+ * @param {HTMLElement} chatHistory
+ * @returns {HTMLElement | null}
+ */
+function resolveExistingViews(chatHistory) {
+    if (chatHistory.parentElement?.id === "liveView") {
+        Logger.Views.LOG_ALREADY_WRAPPED();
+        return chatHistory.parentElement;
+    }
+    // Cleanup any orphaned view elements from a previous init cycle.
+    document.getElementById("liveView")?.remove();
+    document.getElementById("archiveView")?.remove();
+    return null;
+}
+
+/**
+ * Wraps chatHistory (and autosuggest scrim if present) in a #liveView div.
  * @param {HTMLElement} chatHistory
  * @returns {HTMLElement | null}
  */
 function createLiveView(chatHistory) {
     const parent = chatHistory.parentElement;
     if (!parent) {
-        console.error(
-            "Gemini Local History: chatHistory has no parent element.",
-        );
+        Logger.Views.ERR_NO_PARENT();
         return null;
     }
 
@@ -106,35 +109,31 @@ function createLiveView(chatHistory) {
 }
 
 /**
- * Helper: for initChatStage
+ * Creates the #archiveView and #archiveScroller wrapper elements.
  * @param {HTMLElement} chatHistory
  * @param {HTMLElement} infiniteScroller
- * @returns {{archiveView: HTMLElement, archiveScroller: HTMLElement} | null}
+ * @returns {{ archiveView: HTMLElement, archiveScroller: HTMLElement } | null}
  */
 function createArchiveView(chatHistory, infiniteScroller) {
     const archiveView = document.createElement("div");
-    archiveView.id = "archiveView";
-    archiveView.classList.add("glh-element"); // used for cleanup during activity OFF -> ON
+    archiveView.id = "archiveView"; // TODO: make selector
+    archiveView.classList.add("glh-element"); // used for cleanup during activity OFF -> ON // TODO: make selector
     archiveView.style.display = "none";
 
     const archiveChatHistory = chatHistory.cloneNode(false);
     if (!(archiveChatHistory instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: Failed to clone chatHistory for archive.",
-        );
+        Logger.Views.ERR_CLONE_FAILED();
         return null;
     }
-    archiveChatHistory.id = "archiveChatHistory";
+    archiveChatHistory.id = "archiveChatHistory"; // TODO: make selector
 
     const archiveScroller = infiniteScroller.cloneNode(false);
     if (!(archiveScroller instanceof HTMLElement)) {
-        console.error(
-            "Gemini Local History: Failed to clone infiniteScroller for archive.",
-        );
+        Logger.Views.ERR_CLONE_FAILED();
         return null;
     }
-    archiveScroller.id = "archiveScroller";
-    archiveScroller.removeAttribute("data-test-id");
+    archiveScroller.id = "archiveScroller"; // TODO: make selector
+    archiveScroller.removeAttribute("data-test-id"); // TODO: make selector
 
     archiveChatHistory.appendChild(archiveScroller);
     archiveView.appendChild(archiveChatHistory);
@@ -143,21 +142,20 @@ function createArchiveView(chatHistory, infiniteScroller) {
 }
 
 /**
- * handles "glh-view-switch" events
+ * Handles APP_VIEW_SWITCH events.
  * @param {ViewSwitchEvent} event
- * @param {RendererRefs} refs
+ * @param {Refs} refs
  * @returns {Promise<void>}
  */
 async function handleViewSwitch(event, refs) {
     const { mode, url } = event;
 
     if (mode === Events.Mode.ARCHIVE) {
-        console.log("Gemini Local History: Archive view switch");
+        Logger.Views.LOG_ARCHIVE_SWITCH();
         if (!url) {
-            console.error(
-                "Gemini Local History: Cannot swap to ARCHIVE without a URL.",
-            );
-            State.clickedUrlLock = false;
+            Logger.Views.ERR_NO_URL();
+            // NOTE: Release the navigation lock on error path.
+            State.Nav.navigating = false;
             return;
         }
         await switchToArchive(refs, url);
@@ -165,19 +163,23 @@ async function handleViewSwitch(event, refs) {
         mode === Events.Mode.LIVE ||
         mode === Events.Mode.RESET_TO_LIVE
     ) {
-        console.log("Gemini Local History: Live view switch");
+        Logger.Views.LOG_LIVE_SWITCH();
         switchToLive(refs);
     }
-    State.currentViewUrl = url;
-    State.clickedUrlLock = false; // handles UI re-rendering race condition (in sidebar.js)
 
-    // Defensive: unhide the container if it was hidden by sidebar.js to prevent flicker
+    State.Nav.currentViewUrl = url;
+
+    // NOTE: Releases the navigation lock set in router.js::navigateToChat().
+    // Must happen here — after the full async render chain completes.
+    // See state.js State.Nav.navigating for full rationale.
+    State.Nav.navigating = false;
+
     Styles.toggleViewFlicker(false);
 }
 
 /**
- * Switches to archive mode by rendering saved turn containers from DB
- * @param {RendererRefs} refs
+ * Switches to archive mode by rendering saved turn containers from DB.
+ * @param {Refs} refs
  * @param {string} url
  * @returns {Promise<void>}
  */
@@ -188,9 +190,7 @@ async function switchToArchive(refs, url) {
 
     const { turns, styles } = await Db.getArchiveData(url);
     if (!turns.length || !styles.length) {
-        console.error(
-            "Gemini Local History: Failed to fetch {turns, styles} from DB",
-        );
+        Logger.Views.ERR_DB_FETCH_FAILED();
         return;
     }
 
@@ -203,7 +203,7 @@ async function switchToArchive(refs, url) {
 
     // same thing for cssText
     let cssText = styles.map((style) => style.cssText).join("");
-    const p = /(^|[\s,>+~()])p(?=[\s,>+~().:{]|$)/g; // yeah imma be real. This one is beyond me. Works tho!
+    const p = /(^|[\s,>+~()])p(?=[\s,>+~().:{]|$)/g;
     cssText = cssText.replace(p, "$1gemini-p");
     Styles.injectArchiveStyles(cssText);
 
@@ -217,18 +217,15 @@ async function switchToArchive(refs, url) {
 
 /**
  * Switches back to the live Gemini view.
- * @param {RendererRefs} refs
+ * NOTE: Safe to call when going from non-app route -> click liveView item.
+ * @param {Refs} refs
  * @returns {void}
  */
 function switchToLive(refs) {
-    // NOTE: this triggers when going from non-app route -> click liveView item
-    // it's safe though.
     const { liveView, archiveView, archiveScroller } = refs;
 
     Styles.showLiveView(liveView, archiveView);
-
     archiveScroller.innerHTML = "";
     Styles.removeArchiveStyles();
-
     Styles.toggleInputArea(true);
 }

@@ -165,6 +165,11 @@ export async function getRecentChatList(limit = 25, email) {
 export async function getArchiveData(url) {
     const chat = await db.chats.get(url);
 
+    // OPTIMIZE: This is causing 1-2s of noticeable delay.
+    // we should not be returning styles that already exist in the DOM.
+    // Make this only return the `styles` that are NOT currently in the DOM.
+    // We will have to use createHashFromSheet() -> only bulkGet() hashes that are inside `chat` and NOT found in DOM.
+
     // This is mostly defensive (caller gets URL from a sidebar item's data attribute)
     if (!chat) return { turns: [], styles: [] };
 

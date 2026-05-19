@@ -11,7 +11,7 @@ import { State } from "content/core/state.js";
 export function downloadChat(url) {}
 
 /**
- * Pins a specific chat to the top of the list.
+ * Toggles the pinned state of a chat and dispatches the result.
  * @param {string} url
  * @param {HTMLElement} item
  * @returns {Promise<void>}
@@ -30,7 +30,7 @@ export async function pinChat(url, item) {
         : "Gemini Local History: Chat unpinned.";
 
     Events.dispatch(eventType, payload, msg);
-    Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
+    Events.broadcast(Events.Mode.BROADCAST_SYNC_CRUD);
 }
 
 /**
@@ -42,10 +42,9 @@ export async function pinChat(url, item) {
  */
 export async function renameChat(url, newTitle, item) {
     try {
-        const success = await Db.updateTitle(url, newTitle);
-
         // NOTE: none of these menuActions functions should ever need to be guarded.
         // But just to be safe, since it interacts with DB.
+        const success = await Db.updateTitle(url, newTitle);
         if (!success) throw new Error(`renameChat failed for url: ${url}`);
 
         Events.dispatch(
@@ -53,14 +52,14 @@ export async function renameChat(url, newTitle, item) {
             { item, newTitle },
             "Gemini Local History: Chat renamed.",
         );
-        Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
+        Events.broadcast(Events.Mode.BROADCAST_SYNC_CRUD);
     } catch (e) {
         console.error("Gemini Local History: ", e);
     }
 }
 
 /**
- * Deletes a specific chat from the database and UI.
+ * Deletes a specific chat from the database and updates the UI.
  * @param {string} url
  * @param {HTMLElement} item
  * @returns {Promise<void>}
@@ -76,7 +75,7 @@ export async function deleteChat(url, item) {
             "Gemini Local History: Chat deleted.",
         );
 
-        if (url === State.currentViewUrl) {
+        if (url === State.Nav.currentViewUrl) {
             Events.dispatch(
                 Events.Type.APP_VIEW_SWITCH,
                 { mode: Events.Mode.RESET_TO_LIVE },

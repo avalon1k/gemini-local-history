@@ -76,5 +76,5 @@
 
 ### 🛠 Project Status
 - Current Phase: Feature Development (CRUD).
-- Stats: 2k LOC (JS) | 170+ hours invested.
+- Stats: 2k LOC (JS) | 300+ hours invested.
 - Stability: questionable. I want to say very stable, but I just fixed a major bug that has been hidden for ~80 hours. Core features reliably work, that's all I can say.

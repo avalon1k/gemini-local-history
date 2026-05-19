@@ -4,53 +4,51 @@ import * as Events from "content/core/customEvents.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
+import { Logger } from "content/core/logger.js";
 
 /**
  * @typedef {Object} TurnCompletedEvent
- * @property {HTMLElement} turnContainer
- * @property {string} url
+ * @property {HTMLElement} turnSnapshot
+ * @property {string} urlAtCompletion
  */
 
 /**
  * Initializes the scraper by listening for completed DOM turns.
- * NOTE: This also captures cancelled inferences, as Gemini sets the avatar
- * status to "completed" when a user manually stops the generation.
+ * NOTE: Also captures cancelled inferences — Gemini sets avatar
+ * status to "completed" when the user manually stops generation.
  * @returns {void}
  */
 export function initScrapeTurn() {
-    if (!State.scrapeTurnInitialized) {
-        Events.listen(
-            Events.Type.DOM_TURN_COMPLETED,
-            (/** @type {CustomEvent} */ { detail }) => {
-                const { turnSnapshot, urlAtCompletion } = detail;
-                if (turnSnapshot instanceof HTMLElement) {
-                    scrapeAndSave(turnSnapshot, urlAtCompletion);
-                } else {
-                    console.warn(
-                        "Gemini Local History: scrapeTurn.js(): turnSnapshot is not an HTMLElement.",
-                        turnSnapshot,
-                    );
-                }
-            },
-        );
-        State.scrapeTurnInitialized = true;
-    }
-    console.log("Gemini Local History: initScrapeTurn() initialized");
+    if (State.Scrape.initialized) return;
+    State.Scrape.initialized = true;
+
+    Events.listen(
+        Events.Type.DOM_TURN_COMPLETED,
+        (/** @type {CustomEvent} */ { detail }) => {
+            const { turnSnapshot, urlAtCompletion } = detail;
+            if (turnSnapshot instanceof HTMLElement) {
+                scrapeAndSave(turnSnapshot, urlAtCompletion);
+            } else {
+                Logger.ScrapeTurn.WARN_BAD_SNAPSHOT(turnSnapshot);
+            }
+        },
+    );
+
+    Logger.ScrapeTurn.LOG_INITIALIZED();
 }
 
 /**
  * Extracts a completed turn from the conversation container and saves it.
  * @param {HTMLElement} turnSnapshot - The cloned turn container.
  * @param {string} urlAtCompletion - The URL at the moment of completion.
+ * @returns {Promise<void>}
  */
 export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
     const { userQuery, modelResponse } =
         RelativeFind.turnComponents(turnSnapshot);
     try {
         if (!userQuery || !modelResponse) {
-            console.warn(
-                "Gemini Local History: Missing turn elements inside turn snapshot.",
-            );
+            Logger.ScrapeTurn.WARN_MISSING_ELEMENTS();
             return;
         }
 
@@ -63,29 +61,29 @@ export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
         const url = resolveUrl(urlAtCompletion);
 
         const chatData = {
-            url: url,
-            email: State.email,
-            title: title,
+            url,
+            email: State.Session.email,
+            title,
         };
 
-        const styleData = await scrapeSheets(turnSnapshot);
+        const styleData = await scrapeSheets();
 
         await Db.saveChatTurn(chatData, turnData, styleData);
 
         // This avoids sending unnecessary update events to sidebar.js
-        if (!State.browserUrl.has(url)) {
-            console.log("Unique URL change event in scrapeAndSave");
+        if (!State.Nav.browserUrl.has(url)) {
+            Logger.ScrapeTurn.LOG_UNIQUE_URL();
             Events.dispatch(Events.Type.APP_URL_UPDATE, {});
-            State.browserUrl.add(url);
-            State.liveViewUrl = url;
+            State.Nav.browserUrl.add(url);
+            State.Nav.liveViewUrl = url;
         }
 
         // sync state to other tabs
         Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
 
-        console.log("Gemini Local History: Turn saved successfully.");
+        Logger.ScrapeTurn.LOG_SAVED();
     } catch (err) {
-        console.error("Gemini Local History: Failed to save turn.", err);
+        Logger.ScrapeTurn.ERR_SAVE_FAILED(err);
     }
 }
 
@@ -95,7 +93,7 @@ export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
  * @param {HTMLElement} userQuery
  * @param {HTMLElement} modelResponse
  * @param {HTMLElement} clonedTurn
- * @returns {{ title: string, turnData: {outerHtml: string, promptText: string, responseText: string} }}
+ * @returns {{ title: string, turnData: { outerHtml: string, promptText: string, responseText: string } }}
  */
 function buildTurnData(userQuery, modelResponse, clonedTurn) {
     const queryLines = userQuery.querySelectorAll(".query-text-line");
@@ -117,29 +115,24 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
             ? promptText.substring(0, 35) + "..."
             : promptText;
 
-    const turnData = {
-        outerHtml: clonedTurn.outerHTML,
-        promptText,
-        responseText,
+    return {
+        title,
+        turnData: { outerHtml: clonedTurn.outerHTML, promptText, responseText },
     };
-
-    return { title, turnData };
 }
 
 /**
  * Determines the final URL for a chat record.
- * Handles all existing/valid chats and:
- * Fresh Chats:
- *   Google's URL hash bug on canceled prompts
- *   Edge case where URL hash hydrates extremely late
+ * Handles:
+ * - all existing/valid chats and
+ * - fresh chats: Google's URL hash bug on canceled prompts
+ * - potential edge case where URL hash hydrates extremely late.
  * @param {string} urlAtCompletion
  * @returns {string}
  */
 function resolveUrl(urlAtCompletion) {
-    const isGeneric = /** @param {string} url */ (url) =>
-        url.match(/\/app($|\?)/);
-    const isValid = /** @param {string} url */ (url) =>
-        url.includes("/app/") && !isGeneric(url);
+    const isGeneric = (url) => url.match(/\/app($|\?)/);
+    const isValid = (url) => url.includes("/app/") && !isGeneric(url);
 
     const currentUrl = window.location.href;
 
@@ -166,17 +159,17 @@ function resolveUrl(urlAtCompletion) {
 }
 
 /**
- * @param {HTMLElement} turnContainer
+ * Scrapes all new (unseen) document stylesheets and returns their data.
  * @returns {Promise<import("content/db.js").StyleData>}
  */
-async function scrapeSheets(turnContainer) {
+async function scrapeSheets() {
     const sheets = Array.from(document.styleSheets);
     const newStyleIds = [];
     const newStyles = [];
 
     for (const sheet of sheets) {
-        if (State.processedSheets.has(sheet)) continue;
-        State.processedSheets.add(sheet);
+        if (State.Scrape.processedSheets.has(sheet)) continue;
+        State.Scrape.processedSheets.add(sheet);
 
         const hash = await Utils.createHashFromSheet(sheet);
         if (!hash) continue; // Fail fast on CORS/Inaccessible sheets
@@ -186,20 +179,15 @@ async function scrapeSheets(turnContainer) {
             newStyleIds.push(hash);
             continue;
         }
-        // Await the idle period
-        await new Promise((resolve) => requestIdleCallback(resolve));
 
-        // Now run the heavy work.
+        // Scrape all sheets in DOM (only reliable solution)
         const rules = Array.from(sheet.cssRules);
         const cssText = rules.map((r) => r.cssText).join("\n");
 
         if (!cssText.length) continue;
 
         newStyleIds.push(hash);
-        newStyles.push({
-            styleId: hash,
-            cssText: cssText,
-        });
+        newStyles.push({ styleId: hash, cssText });
     }
 
     return { newStyleIds, newStyles };

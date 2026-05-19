@@ -14,15 +14,15 @@ function getOrCreateOverlayContainer() {
     let overlayContainer = Find.overlayContainer();
     if (!overlayContainer) {
         overlayContainer = document.createElement("div");
-        overlayContainer.className = "cdk-overlay-container"; // NOTE: this should prob be a selector
+        overlayContainer.className = "cdk-overlay-container";
         document.body.appendChild(overlayContainer);
     }
     return overlayContainer instanceof HTMLElement ? overlayContainer : null;
 }
 
 /**
- * Creates and initializes the item action menu
- * @param {HTMLElement} menuBtnContainer - The container of the button that triggered the menu
+ * Creates and initializes the item action menu.
+ * @param {HTMLElement} menuBtnContainer - The container of the button that triggered the menu.
  * @returns {void}
  */
 export function sidebarActionMenu(menuBtnContainer) {
@@ -53,9 +53,9 @@ export function sidebarActionMenu(menuBtnContainer) {
 }
 
 /**
- * Applies fixed positioning to the menu bounding box relative to the trigger button
- * @param {HTMLElement} boundingBox - The menu container element
- * @param {DOMRect} triggerRect - The bounding rect of the triggering button
+ * Applies fixed positioning to the menu bounding box relative to the trigger button.
+ * @param {HTMLElement} boundingBox
+ * @param {DOMRect} triggerRect
  * @returns {void}
  */
 function applyMenuPosition(boundingBox, triggerRect) {
@@ -72,8 +72,8 @@ function applyMenuPosition(boundingBox, triggerRect) {
 }
 
 /**
- * Closes the menu by clearing the overlay container
- * @param {HTMLElement} overlayContainer - The container to clear
+ * Closes the menu by clearing the overlay container.
+ * @param {HTMLElement} overlayContainer
  * @returns {void}
  */
 function handleCloseMenu(overlayContainer) {
@@ -81,9 +81,9 @@ function handleCloseMenu(overlayContainer) {
 }
 
 /**
- * Handles keyboard events for the menu
+ * Handles keyboard events for the menu.
  * @param {KeyboardEvent} event
- * @param {HTMLElement} overlayContainer - The container to clear if Escape is pressed
+ * @param {HTMLElement} overlayContainer
  * @returns {void}
  */
 function handleKeyDown(event, overlayContainer) {
@@ -93,10 +93,10 @@ function handleKeyDown(event, overlayContainer) {
 }
 
 /**
- * Handles clicks on menu items and triggers corresponding actions
- * @param {MouseEvent} event - The click event
- * @param {HTMLElement} overlayContainer - The container to clear after action
- * @param {HTMLElement} menuBtnContainer - The container of the button that triggered the menu
+ * Handles clicks on menu items and triggers corresponding actions.
+ * @param {MouseEvent} event
+ * @param {HTMLElement} overlayContainer
+ * @param {HTMLElement} menuBtnContainer
  * @returns {void}
  */
 function handleMenuClick(event, overlayContainer, menuBtnContainer) {
@@ -163,7 +163,6 @@ function showDeleteDialog(url, item) {
     cancelBtn.addEventListener("click", () =>
         handleCloseMenu(overlayContainer),
     );
-
     backdrop.addEventListener("click", () => handleCloseMenu(overlayContainer));
 
     overlayContainer.addEventListener("keydown", (e) =>
@@ -194,9 +193,7 @@ function showRenameDialog(url, currentTitle, item) {
 
     input.value = currentTitle;
 
-    // TODO: this needs to auto focus
-    // TODO: the style is also kinda bugged. I'm seeing default focused style (should not)
-    // TODO: needs to bind 'Enter' event as well
+    // TODO: auto-focus, Enter key binding, fix default focus style
 
     input.addEventListener("input", () => {
         const isDiff = input.value.trim() !== currentTitle;
@@ -206,7 +203,7 @@ function showRenameDialog(url, currentTitle, item) {
 
     renameBtn.addEventListener("click", () => {
         const newTitle = input.value.trim();
-        if (!newTitle) return; // do not let them rename to whitespace
+        if (!newTitle) return;
         handleCloseMenu(overlayContainer);
         MenuActions.renameChat(url, newTitle, item);
     });
@@ -214,7 +211,6 @@ function showRenameDialog(url, currentTitle, item) {
     cancelBtn.addEventListener("click", () =>
         handleCloseMenu(overlayContainer),
     );
-
     backdrop.addEventListener("click", () => handleCloseMenu(overlayContainer));
 
     overlayContainer.addEventListener("keydown", (e) =>

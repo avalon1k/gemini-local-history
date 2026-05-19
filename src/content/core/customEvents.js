@@ -20,8 +20,6 @@ export const Type = Object.freeze({
     DOM_TURN_COMPLETED: "DOM_TURN_COMPLETED",
     DOM_TURN_COMPLETED_SIGNAL: "DOM_TURN_COMPLETED_SIGNAL",
 
-    DOM_NEW_CHAT_DIALOG_FOUND: "DOM_NEW_CHAT_DIALOG_FOUND",
-
     APP_NAVIGATE_AWAY_FROM_APP: "APP_NAVIGATE_AWAY_FROM_APP",
     APP_SEARCH_ROUTE: "APP_SEARCH_ROUTE",
 
@@ -40,7 +38,7 @@ export const Type = Object.freeze({
 });
 
 /**
- * Enum for custom event names.
+ * Enum for custom event modes.
  * @readonly
  * @enum {CustomEventMode}
  */
@@ -49,16 +47,17 @@ export const Mode = Object.freeze({
     ARCHIVE: "ARCHIVE",
     RESET_TO_LIVE: "RESET_TO_LIVE",
     BROADCAST_SYNC_HISTORY: "BROADCAST_SYNC_HISTORY",
+    BROADCAST_SYNC_CRUD: "BROADCAST_SYNC_CRUD",
     BROADCAST_SYNC_ACTIVITY: "BROADCAST_SYNC_ACTIVITY",
     BROWSER_URL_CHANGE: "BROWSER_URL_CHANGE",
 });
 
 /**
  * Dispatches a custom event on the window object.
- *
- * @param {CustomEventName} eventName - Must be a value from the EVENTS enum.
+ * @param {CustomEventName} eventName - Must be a value from the Type enum.
  * @param {object} detail - The data object to be passed in event.detail.
- * @param {string} msg
+ * @param {string} [msg]
+ * @returns {void}
  */
 export function dispatch(eventName, detail, msg = "") {
     if (msg) console.log(msg);
@@ -70,43 +69,44 @@ export function dispatch(eventName, detail, msg = "") {
 }
 
 /**
+ * Adds a window event listener and returns a cleanup function.
  * @param {CustomEventName} eventName
  * @param {EventListener} callback
  * @returns {function(): void}
  */
 export function listen(eventName, callback) {
     window.addEventListener(eventName, callback);
-
     return () => {
         window.removeEventListener(eventName, callback);
     };
 }
 
-// This is the ONLY broadcast instance in the program
+// The single BroadcastChannel instance for the entire program.
 const bc = new BroadcastChannel(Type.BROADCAST);
 
 /**
+ * Broadcasts a message to all other tabs.
  * @param {Object} mode
- * @param {Object} data
+ * @param {Object} [data]
  * @returns {void}
  */
 export function broadcast(mode, data = {}) {
     bc.postMessage({
         ...data,
         mode,
-        senderId: State.instanceId,
+        senderId: State.Session.instanceId,
     });
 }
 
 /**
- * TODO: FOOTGUN! This is not able to be used more than once due to `bc =` assignment.
- *
+ * Registers a listener on the shared BroadcastChannel.
+ * Uses addEventListener (not onmessage) to support multiple callers.
+ * Returns a cleanup function for symmetry with listen().
  * @param {Function} callback
- * @returns {void}
+ * @returns {function(): void}
  */
 export function onBroadcast(callback) {
-    bc.onmessage = (msg) => {
-        console.log("onMessage senderId: ", msg.data.senderId);
-        callback(msg.data);
-    };
+    const handler = (msg) => callback(msg.data);
+    bc.addEventListener("message", handler);
+    return () => bc.removeEventListener("message", handler);
 }

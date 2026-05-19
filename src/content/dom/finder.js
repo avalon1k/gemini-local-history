@@ -14,7 +14,6 @@ export function chatStage() {
     const infiniteScroller = chatHistory.querySelector(
         Selectors.Gemini.CHAT_STAGE_SCROLLER,
     );
-
     if (!(infiniteScroller instanceof HTMLElement)) return null;
 
     return { chatHistory, infiniteScroller };
@@ -22,6 +21,7 @@ export function chatStage() {
 
 /**
  * Finds the native Gemini sidebar scroller.
+ * Guards until either convList or nagBox is present (needed for sidebar init).
  * @returns {HTMLElement | null}
  */
 export function sidebarScroller() {
@@ -31,8 +31,8 @@ export function sidebarScroller() {
     const convList = scroller.querySelector(
         Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
     );
-    // these also need to exist at time of sidebar init
     if (convList || nagBox()) return scroller;
+    return null;
 }
 
 /**
@@ -43,21 +43,19 @@ export function overlayContainer() {
     const container = document.querySelector(
         Selectors.Gemini.OVERLAY_CONTAINER,
     );
-
     if (!(container instanceof HTMLElement)) return null;
-
     return container;
 }
 
 /**
- * Finds the email from the profile picture <a> tag's aria-label
+ * Finds the email from the profile picture <a> tag's aria-label.
  * @returns {string | null}
  */
 export function email() {
     const profilePic = document.querySelector(Selectors.Gemini.GOOGLE_ACCOUNT);
     if (!(profilePic instanceof HTMLElement)) return null;
 
-    const label = profilePic.getAttribute("aria-label"); // Target the aria-label
+    const label = profilePic.getAttribute("aria-label");
     if (!label) return null;
 
     // Regex to capture content inside the first set of parentheses
@@ -65,30 +63,6 @@ export function email() {
 
     // match[1] is just the captured group: "user@gmail.com"
     return match ? match[1] : null;
-}
-
-/**
- *   NOTE: unused
- *
- * @returns {HTMLElement | null} The last .conversation-container
- */
-export function turnContainer() {
-    const turns = Array.from(
-        document.querySelectorAll(Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER),
-    );
-    const last = turns[turns.length - 1];
-
-    return last instanceof HTMLElement ? last : null;
-}
-
-/**
- * @returns {HTMLElement | null}
- */
-export function chatSidenavContent() {
-    const el = document.querySelector(
-        Selectors.Gemini.CHAT_STAGE_SIDENAV_CONTENT,
-    );
-    return el instanceof HTMLElement ? el : null;
 }
 
 /**
@@ -103,7 +77,7 @@ export function nagBox() {
 /**
  * Finds the .chat-history element inside the sidebar scroller.
  * Used as the stable anchor for the activity observer.
- * Guards until nagBox or convList is present — same pattern as sidebarScroller().
+ * Guards until nagBox or convList is present.
  * @returns {HTMLElement | null}
  */
 export function activityAnchor() {
@@ -127,11 +101,13 @@ export function searchWindowContainer() {
 }
 
 /**
- * NOTE: unused
- *
- * Checks if the live view element exists in the DOM.
- * @returns {boolean}
+ * Finds the bard-sidenav-content element.
+ * Used by viewStyles.js to toggle flicker shielding.
+ * @returns {HTMLElement | null}
  */
-export function liveViewExists() {
-    return Boolean(document.querySelector("#liveView"));
+export function chatSidenavContent() {
+    const el = document.querySelector(
+        Selectors.Gemini.CHAT_STAGE_SIDENAV_CONTENT,
+    );
+    return el instanceof HTMLElement ? el : null;
 }

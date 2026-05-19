@@ -4,10 +4,11 @@ import * as Events from "content/core/customEvents.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
+import { Logger } from "content/core/logger.js";
 
 /**
- * Detects <model-response> completion via the "thumb-up-button" as a signal.
- * Uses a WeakSet (processedTurns) to avoid dupe entries in the DB
+ * Detects <model-response> completion via the bardAvatarCompletion() as a signal.
+ * Uses a Set (processedTurns) to avoid dupe entries in the DB.
  * @param {HTMLElement} liveView
  * @returns {void}
  */
@@ -19,22 +20,16 @@ export function responseCompletion(liveView) {
 
     if (!(turnContainer instanceof HTMLElement)) return;
 
-    // TODO: this is somehow failing on inline code again.
-    // I have NO idea how. I changed nothing. Must be a google update.
-
-    // NOTE: bardAvatar unfortunately misses some sheets.
-    // So we have to do the BS 1s timeout/snapshot below
+    // NOTE: bardAvatar unfortunately misses some sheets. (Sources)
+    // So we have to do the 1s timeout/snapshot below.
     const bardAvatar = RelativeFind.bardAvatarCompletion(turnContainer);
     if (!bardAvatar) return;
 
-    if (State.processedTurns.has(turnContainer)) return;
-    State.processedTurns.add(turnContainer);
+    if (State.Scrape.processedTurns.has(turnContainer)) return;
+    State.Scrape.processedTurns.add(turnContainer);
 
-    console.log(
-        "Gemini Local History: bardAvatar completion & passed processedTurns",
-        "turnContainer: ",
-        turnContainer,
-    );
+    Logger.ScrapeTurn.LOG_BARD_COMPLETION(turnContainer);
+
     // 📸 THE SNAPSHOT (0ms)
     // We capture these immediately because the user might navigate away
     // during the 1s wait-for-styles-hydration delay.
@@ -56,12 +51,12 @@ export function responseCompletion(liveView) {
                 },
                 msg,
             ),
-
         1000,
     );
 }
 
 /**
+ * Detects sidebar open/close via class changes on the infiniteScroller.
  * @param {HTMLElement} infiniteScroller
  * @returns {void}
  */
@@ -69,36 +64,15 @@ export function sidebarToggle(infiniteScroller) {
     // Defensive: this is really not necessary because of the animation time -> impossible to trigger that fast
     const isOpen = RelativeFind.isSidebarOpen(infiniteScroller);
 
-    if (State.sidebarOpen === isOpen) return;
-    State.sidebarOpen = isOpen;
+    if (State.Sidebar.isOpen === isOpen) return;
+    State.Sidebar.isOpen = isOpen;
 
-    let event;
-    let msg = "Gemini Local History: ";
+    const event = isOpen
+        ? Events.Type.DOM_SIDEBAR_OPENED
+        : Events.Type.DOM_SIDEBAR_CLOSED;
 
-    if (!isOpen) {
-        event = Events.Type.DOM_SIDEBAR_CLOSED;
-        msg += "DOM_SIDEBAR_CLOSED Event Dispatched";
-    } else {
-        event = Events.Type.DOM_SIDEBAR_OPENED;
-        msg += "DOM_SIDEBAR_OPENED Event Dispatched";
-    }
-    Events.dispatch(event, { infiniteScroller: infiniteScroller }, msg);
-}
-
-/**
- * @param {HTMLElement} overlayContainer
- * @returns {void}
- */
-export function newChatDialogFound(overlayContainer) {
-    const confirmButton = RelativeFind.confirmButton(overlayContainer);
-    if (!confirmButton) return;
-
-    if (State.processedConfirmButtons.has(confirmButton)) return;
-    State.processedConfirmButtons.add(confirmButton);
-
-    const msg = "Gemini Local History: NEW_CHAT_DIALOG_EVENT_FOUND Dispatched";
-
-    Events.dispatch(Events.Type.DOM_NEW_CHAT_DIALOG_FOUND, confirmButton, msg);
+    const msg = `Gemini Local History: ${event} Event Dispatched`;
+    Events.dispatch(event, { infiniteScroller }, msg);
 }
 
 /**
@@ -113,12 +87,12 @@ export function newChatDialogFound(overlayContainer) {
  * @returns {Promise<void>}
  */
 export async function activityStatus(node) {
-    if (State.activityStatusLock) return;
+    if (State.Scrape.activityStatusLock) return;
 
     // Guard: only react to the nag box itself, not the shim or other children
     if (!node.matches?.(Selectors.Gemini.SIDEBAR_NAG_BOX)) return;
 
-    State.activityStatusLock = true;
+    State.Scrape.activityStatusLock = true;
 
     // Removed → activity ON (true); Added → activity OFF (false)
     const currentStatus = !node.isConnected;
@@ -131,9 +105,12 @@ export async function activityStatus(node) {
     const storage = await browser.storage.local.get("ACTIVITY_STATUS");
     const lastKnownStatus = storage.ACTIVITY_STATUS;
 
-    if (lastKnownStatus === currentStatus) return;
+    if (lastKnownStatus === currentStatus) {
+        State.Scrape.activityStatusLock = false;
+        return;
+    }
 
     await browser.storage.local.set({ ACTIVITY_STATUS: currentStatus });
 
-    State.activityStatusLock = false;
+    State.Scrape.activityStatusLock = false;
 }

@@ -1,67 +1,133 @@
-/* state.js */
+/* core/state.js */
 
 /**
- * @typedef {Object} State
- * @property {Set} processedTurns
- * @property {Set} processedConfirmButtons
- * @property {string} previousClickedUrl
- * @property {string} email
- * @property {boolean} sidebarInitialized
- * @property {boolean} scrapeTurnInitialized
- * @property {boolean} newChatInitialized
- */
-
-/**
- * Global mutable state shared across modules.
+ * Global persistent state, namespaced by concern.
+ * This is the single source of truth for all cross-module state.
+ * Keeping everything here provides a complete overview of app-wide
+ * persistent state, even for flags only one module reads.
  */
 export const State = {
-    // NOTE: all 3 of these are never reset. Resetting them from newChat.js caused dupe records (still don't know why). It is safe to keep them. No dupes when I keep them.
-    processedTurns: new Set(),
-    processedConfirmButtons: new Set(),
-    processedSheets: new Set(),
 
-    // Tracks the current URL that we see.
-    // Includes urls from: liveView, archiveView, and non-app routes
-    currentViewUrl: "",
+    // ── Session ─────────────────────────────────────────────────────────
+    // Set once at bootstrap. Never reset across extension restart cycles.
+    Session: {
+        email: "",
+        instanceId: Math.random().toString(36).substr(2, 9),
+    },
 
-    // Email found in the google profile picture aria-label
-    email: "",
+    // ── Navigation ──────────────────────────────────────────────────────
+    Nav: {
+        /** The URL currently displayed (live, archive, or non-app route). */
+        currentViewUrl: "",
 
-    // Tracking flags for one-time initialization of modules
-    sidebarInitialized: false,
-    initialSidebarOpen: false,
-    scrapeTurnInitialized: false,
-    newChatInitialized: false,
-    viewsInitialized: false,
-    searchInitialized: false,
+        /** The last known live /app chat URL. Used to restore live view. */
+        liveViewUrl: "",
 
-    // Stores references to #liveView and #archiveView wrappers
-    viewRefs: null,
+        /**
+         * Tracks unique URLs seen during turn scraping.
+         * Used to gate APP_URL_UPDATE dispatches.
+         */
+        browserUrl: new Set([window.location.href]),
 
-    // Tracks unique urls found when scraping turn completion.
-    // (used to determine when to send APP_URL_UPDATE events)
-    browserUrl: new Set([window.location.href]),
+        /**
+         * Prevents sidebar double-click from firing a second navigation
+         * while the first is still async-rendering.
+         *
+         * NOTE: Set in router.js::navigateToChat(). Released in
+         * views.js::handleViewSwitch() after the full render chain
+         * completes. This intentional cross-module coupling is inherent
+         * to the event-driven architecture — the lock must span the
+         * async APP_VIEW_SWITCH dispatch boundary.
+         */
+        navigating: false,
+    },
 
-    /** The last known live URL in the app, used to restore the view when switching back from an archive. */
-    liveViewUrl: "",
+    // ── Scraping ────────────────────────────────────────────────────────
+    // processedTurns/Sheets are never reset. Resetting caused dupe records.
+    Scrape: {
+        processedTurns: new Set(),
+        processedSheets: new Set(),
 
-    // debug (ignore)
-    instanceId: Math.random().toString(36).substr(2, 9),
+        /**
+         * Guards activityStatus() against re-entrancy during the async
+         * browser.storage read/write in detector.js.
+         */
+        activityStatusLock: false,
 
-    // Tracks whether observers are currently active (avoids duplicates)
-    appObserversActive: false,
-    globalObserversActive: false,
+        /** One-time init guard for scrapeTurn.js listener registration. */
+        initialized: false,
+    },
 
-    // Stores refs to cleanup callback function from observers.js
-    appCleanup: [],
-    globalCleanup: [],
+    // ── Observer Lifecycle ──────────────────────────────────────────────
+    Observers: {
+        appActive: false,
+        globalActive: false,
 
-    // TODO: JSDocs here
-    browserListener: null,
+        /**
+         * Cleanup callbacks for app-scoped observers (waitForElement stops,
+         * watchElement stops). Called by cleanupAppObservers().
+         */
+        appCleanup: [],
 
-    activityStatusLock: false,
-    clickedUrlLock: false,
+        /**
+         * Cleanup callbacks for global observers (sidebar, overlays).
+         * Called by cleanupGlobalObservers().
+         */
+        globalCleanup: [],
+    },
 
-    // NOTE: This ONLY tracks subsequent sidebar toggles (does not tell you initial state)
-    sidebarOpen: null, // Tracks last known sidebar state to avoid dupe dispatches
+    // ── Lifecycle ───────────────────────────────────────────────────────
+    Lifecycle: {
+        /**
+         * Reference to the browser.runtime.onMessage listener.
+         * Stored here so removeBrowserListener() can deregister it.
+         */
+        browserListener: null,
+    },
+
+    // ── Sidebar ─────────────────────────────────────────────────────────
+    Sidebar: {
+        /**
+         * Tracks the initial open-state check. Needed to handle the
+         * activity OFF → ON → OFF cycle without UI flicker.
+         */
+        initialOpen: false,
+
+        /**
+         * Last known sidebar open/closed state.
+         * null = unknown (before first toggle observed).
+         * NOTE: Only tracks *subsequent* toggles, not the initial state.
+         */
+        isOpen: null,
+
+        /** One-time init guard for sidebar.js listener registration. */
+        initialized: false,
+    },
+
+    // ── Views ────────────────────────────────────────────────────────────
+    Views: {
+        /**
+         * References to the injected view wrapper elements.
+         * Set by views.js::initViews(). Null until first /app init.
+         * @type {import("content/modules/views.js").Refs | null}
+         */
+        refs: null,
+
+        /** One-time init guard for views.js listener registration. */
+        initialized: false,
+    },
+
+    // ── Search ───────────────────────────────────────────────────────────
+    Search: {
+        /** One-time init guard for search.js listener registration. */
+        initialized: false,
+    },
+
+    // NOTE: Modules do NOT clean up their internal event listeners on
+    // cleanupGlobalObservers() / cleanupAppObservers(). The `initialized`
+    // flags above are the dedup guards preventing duplicate listener
+    // registration across extension restart cycles (e.g. activity OFF → ON → OFF).
+    //
+    // If full listener cleanup is ever implemented per-module, these flags
+    // become unnecessary and can be removed.
 };

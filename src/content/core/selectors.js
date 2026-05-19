@@ -1,3 +1,5 @@
+/* core/selectors.js */
+
 /**
  * @typedef {keyof typeof Gemini} GeminiSelector
  */
@@ -53,6 +55,9 @@ export const Gemini = Object.freeze({
     MODEL_RESPONSE_CITATION_IMG: "img.icon.stacked",
     MODEL_RESPONSE_SOURCES_LIST: "sources-list",
 
+    BARD_AVATAR_COMPLETION:
+        'div.avatar_primary_animation[data-test-lottie-animation-status="completed"]',
+
     GOOGLE_ACCOUNT: 'a[href^="https://accounts.google.com/SignOutOptions"]',
 
     ACTIVITY_CHAT_HISTORY:
@@ -67,18 +72,33 @@ export const Gemini = Object.freeze({
 });
 
 /**
- * WARN: DO NOT USE! (REFERENCE ONLY) (also legacy)
+ * Custom GLH selectors. All values are valid querySelector strings.
+ *
+ * NOTE: `Custom.ELEMENT` is applied only to top-level extension-injected
+ * DOM nodes (e.g. the shim wrapper, archiveView). It is the cleanup
+ * marker used by `cleanupExtension()` to remove all GLH footprint on
+ * extension disable or activity change.
  *
  * @readonly
- * @enum {Event}
+ * @enum {string}
  */
-const Custom = Object.freeze({
-    SIDEBAR: "glh-sidebar",
-    SIDEBAR_SELECTED: ".glh-sidebar.selected",
-    SIDEBAR_URL: "data-glh-sidebar-url",
-    ACTIVE: "active",
+export const Custom = Object.freeze({
+    // Cleanup marker — top-level GLH nodes only
+    ELEMENT: ".glh-element",
 
+    // Sidebar injected elements
+    SIDEBAR_ITEM: ".glh-sidebar",
+    SIDEBAR_SELECTED: ".glh-selected",
+    SIDEBAR_CONV_CONTAINER: "#conversations-list-0",
+    HIDDEN_NAG_BOX: ".glh-hidden-nag-box",
+
+    // View wrappers
+    LIVE_VIEW: "#liveView",
     ARCHIVE_VIEW: "#archiveView",
     ARCHIVE_SCROLLER: "#archiveScroller",
     ARCHIVE_CHAT_HISTORY: "#archiveChatHistory",
+    ARCHIVE_STYLE: "#archiveStyle",
+
+    // Other injected UI
+    PROGRESS_BAR: ".glh-progress-bar-wrapper",
 });

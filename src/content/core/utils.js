@@ -12,13 +12,7 @@
  */
 export function watchElement(
     targetNode,
-    {
-        onAdded = null,
-        onRemoved = null,
-        onAttribute = null,
-        config = {},
-        msg = "",
-    } = {},
+    { onAdded = null, onRemoved = null, onAttribute = null, config = {} } = {},
 ) {
     if (!(targetNode instanceof HTMLElement)) {
         console.error("watchElement: targetNode must be an HTMLElement");
@@ -40,7 +34,6 @@ export function watchElement(
         onRemoved: onRemoved,
         onAttribute: onAttribute,
     });
-    if (msg) console.log(msg);
 
     return () => observer.stop();
 }
