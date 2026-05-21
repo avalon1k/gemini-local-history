@@ -47,9 +47,6 @@ export function removeArchiveStyles() {
     const style = document.querySelector(Selectors.Custom.ARCHIVE_STYLE);
     if (style) {
         style.textContent = "";
-    } else {
-        // NOTE: this triggers when going from non-app route -> click liveView item. Expected.
-        Logger.Styles.WARN_NO_ARCHIVE_STYLE();
     }
 }
 
@@ -121,11 +118,15 @@ export function toggleInputArea(show) {
     const inputContainer = document.querySelector(
         Selectors.Gemini.INPUT_CONTAINER,
     );
+    const inputGradient = document.querySelector(
+        Selectors.Gemini.INPUT_GRADIENT,
+    );
 
-    if (!inputContainer) {
+    if (!inputContainer || !inputGradient) {
         Logger.Styles.WARN_NO_INPUT();
         return;
     }
+    inputGradient.classList.toggle("glh-hide-input-gradient", !show);
     inputContainer.classList.toggle("glh-hidden", !show);
 }
 

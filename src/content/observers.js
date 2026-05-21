@@ -2,6 +2,8 @@
 import * as Find from "content/dom/finder.js";
 import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
+import { ScrapeController } from "content/core/scrapeController.js";
+import { StyleController } from "content/core/styleController.js";
 import { initSidebar } from "content/modules/sidebar.js";
 import { initViews } from "content/modules/views.js";
 import { initScrapeTurn } from "content/modules/scrapeTurn.js";
@@ -33,8 +35,13 @@ export function initAppObservers() {
             }
             initScrapeTurn(); // TODO: this should be called in lifecycle.js as it does not depend on an element
 
+            State.Scrape.controller = new ScrapeController(800);
+
             const observer = Utils.watchElement(liveView, {
-                onAttribute: () => Detect.responseCompletion(liveView),
+                onAttribute: (el) =>
+                    State.Scrape.controller?.handleMutation(el, liveView),
+                onAdded: (el) =>
+                    State.Scrape.controller?.handleMutation(el, liveView),
                 config: {
                     attributes: true,
                     childList: true,
@@ -80,6 +87,22 @@ export function initGlobalObservers() {
             Logger.Observers.LOG_SIDEBAR();
         });
     });
+
+    // Style scraping — persistent until extension is disabled or activity turns ON.
+    // No waitForElement() needed — document.head always exists.
+    // processedSheets resets per chat; knownHashes persists for the session.
+    State.Scrape.styleController = new StyleController();
+
+    const observer = Utils.watchElement(document.head, {
+        onAdded: (el) => State.Scrape.styleController.handleNode(el),
+        config: {
+            childList: true,
+            attributes: false,
+            subtree: false,
+        },
+    });
+    State.Observers.globalCleanup.push(observer);
+    State.Scrape.styleController.init();
 }
 
 /**
@@ -94,6 +117,8 @@ export async function initActivityObserver() {
     // My existing code might still handle it though. I still saw nagBox in the sidebar.
     //
     // UPDATE: on subsequent clicks, it actually does redirect me. I'm so confused.
+    //
+    // TODO: this is also broken. ON -> OFF did not automatically start extension
     return await Utils.waitForElement(Find.activityAnchor).then(
         async ({ promise }) => {
             return promise.then((anchor) => {
@@ -120,6 +145,10 @@ export async function initActivityObserver() {
  */
 export function cleanupAppObservers() {
     Logger.Observers.LOG_CLEANUP_APP();
+    if (State.Scrape.controller) {
+        State.Scrape.controller.flush();
+        State.Scrape.controller = null;
+    }
     State.Observers.appCleanup.forEach((stop) => stop());
     State.Observers.appCleanup = [];
     State.Observers.appActive = false;

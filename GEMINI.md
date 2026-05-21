@@ -76,7 +76,7 @@
 ---
 
 ### 🛠 Project Status
-- Current Phase: Feature Development (CRUD).
+- Current Phase: The new May 19 2026 gemini update destroyed a lot. I am in a cleanup phase currently.
 - Recent Milestones: Worked on and merged `refactor/architecture-v3`.
 - Stats: 2k LOC (JS) | 300+ hours invested.
-- Stability: questionable. I want to say very stable, but I just fixed a major bug that has been hidden for ~80 hours. Core features reliably work, that's all I can say.
+- Stability: most things still work, but scraping and sidebar are completely broken. View swapping  and search still work.

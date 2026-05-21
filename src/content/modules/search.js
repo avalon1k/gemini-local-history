@@ -1,5 +1,6 @@
 /* src/content/modules/search.js */
 import * as Find from "content/dom/finder.js";
+import * as RelativeFinder from "content/dom/relativeFinder.js";
 import * as Events from "content/core/customEvents.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
@@ -278,10 +279,15 @@ function createRecentChatItem(chat) {
     item.querySelector(".title").textContent = chat.title;
     item.querySelector(".date").textContent = Utils.formatDate(chat.timestamp);
 
-    // <----Result item event listeners----------------------------------------->
+    // <----Recent item event listeners----------------------------------------->
     const onActivate = async () => {
         await navigateToChat(chat.url);
-        if (State.Sidebar.isOpen) setSidebarItemAsSelectedByUrl(chat.url);
+        const infiniteScroller = /** @type {HTMLElement} */ (
+            document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER)
+        );
+        if (RelativeFinder.isSidebarOpen(infiniteScroller)) {
+            setSidebarItemAsSelectedByUrl(chat.url);
+        }
     };
 
     // TODO: make arrow keys focus items
@@ -361,28 +367,24 @@ function createSearchResultItem(result, query) {
 
     // 2. Format matching body snippet
     if (matchedTurn) {
-        const prefix = isPromptMatch ? "User: " : "Gemini: ";
-        const padding = (MAX_CHARS_IN_SEARCH_RESULT_BODY - prefix.length) / 2;
         const snippet = Utils.extractSurroundingSnippet(
             isPromptMatch ? matchedTurn.promptText : matchedTurn.responseText,
             query,
-            padding,
+            MAX_CHARS_IN_SEARCH_RESULT_BODY,
         );
         const highlightedMatch = Utils.safeHighlight(
             snippet,
             query,
             "glh-search-highlight",
         );
-        textEl.innerHTML = `${prefix}${highlightedMatch}`;
+        textEl.innerHTML = `${highlightedMatch}`;
     } else {
-        // Title-only match fallback: show first turn's prompt with "User: " prefix
+        // Title-only match fallback: show first turn's prompt
         const firstTurn = chatWithTurns.turns[0];
-        const prefix = "User: ";
-        const padding = MAX_CHARS_IN_SEARCH_RESULT_BODY - prefix.length;
         const truncated = firstTurn
-            ? firstTurn.promptText.slice(0, padding)
+            ? firstTurn.promptText.slice(0, MAX_CHARS_IN_SEARCH_RESULT_BODY)
             : "";
-        textEl.innerHTML = `${prefix}${Utils.escapeHtml(truncated)}`;
+        textEl.innerHTML = `${Utils.escapeHtml(truncated)}`;
     }
 
     // 3. Format Date
@@ -391,8 +393,12 @@ function createSearchResultItem(result, query) {
     // <----Result item event listeners----------------------------------------->
     const onActivate = async () => {
         await navigateToChat(chatWithTurns.url);
-        if (State.Sidebar.isOpen)
+        const infiniteScroller = /** @type {HTMLElement} */ (
+            document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER)
+        );
+        if (RelativeFinder.isSidebarOpen(infiniteScroller)) {
             setSidebarItemAsSelectedByUrl(chatWithTurns.url);
+        }
     };
 
     // TODO: make arrow keys focus items

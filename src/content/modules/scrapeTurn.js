@@ -3,13 +3,14 @@ import * as Db from "content/db.js";
 import * as Events from "content/core/customEvents.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
+import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
 /**
  * @typedef {Object} TurnCompletedEvent
- * @property {HTMLElement} turnSnapshot
- * @property {string} urlAtCompletion
+ * @property {HTMLElement} turnContainer
+ * @property {string} url
  */
 
 /**
@@ -25,11 +26,11 @@ export function initScrapeTurn() {
     Events.listen(
         Events.Type.DOM_TURN_COMPLETED,
         (/** @type {CustomEvent} */ { detail }) => {
-            const { turnSnapshot, urlAtCompletion } = detail;
-            if (turnSnapshot instanceof HTMLElement) {
-                scrapeAndSave(turnSnapshot, urlAtCompletion);
+            const { turnContainer, url } = detail;
+            if (turnContainer instanceof HTMLElement) {
+                scrapeAndSave(turnContainer, url);
             } else {
-                Logger.ScrapeTurn.WARN_BAD_SNAPSHOT(turnSnapshot);
+                Logger.ScrapeTurn.WARN_BAD_SNAPSHOT(turnContainer);
             }
         },
     );
@@ -39,26 +40,41 @@ export function initScrapeTurn() {
 
 /**
  * Extracts a completed turn from the conversation container and saves it.
- * @param {HTMLElement} turnSnapshot - The cloned turn container.
+ * @param {HTMLElement} turnContainer - The active live turn container.
  * @param {string} urlAtCompletion - The URL at the moment of completion.
  * @returns {Promise<void>}
  */
-export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
+export async function scrapeAndSave(turnContainer, urlAtCompletion) {
     const { userQuery, modelResponse } =
-        RelativeFind.turnComponents(turnSnapshot);
+        RelativeFind.turnComponents(turnContainer);
     try {
         if (!userQuery || !modelResponse) {
             Logger.ScrapeTurn.WARN_MISSING_ELEMENTS();
             return;
         }
 
+        // Calculate the turnIndex relative to all turns currently in the DOM
+        const turnContainers = Array.from(
+            document.querySelectorAll(
+                Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER,
+            ),
+        );
+        const turnIndex = turnContainers.indexOf(turnContainer);
+        if (turnIndex === -1) {
+            console.error(
+                "Gemini Local History: turnContainer is not present in the DOM during scraping.",
+            ); // TODO: this should be a logger.
+            return;
+        }
+
         const { title, turnData } = buildTurnData(
             userQuery,
             modelResponse,
-            turnSnapshot,
+            turnContainer,
+            turnIndex,
         );
 
-        const url = resolveUrl(urlAtCompletion);
+        const url = resolveUrl(urlAtCompletion); // this is still needed for canceled prompts
 
         const chatData = {
             url,
@@ -66,14 +82,12 @@ export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
             title,
         };
 
-        const styleData = await scrapeSheets();
-
-        await Db.saveChatTurn(chatData, turnData, styleData);
+        await Db.saveChatTurn(chatData, turnData);
 
         // This avoids sending unnecessary update events to sidebar.js
         if (!State.Nav.browserUrl.has(url)) {
             Logger.ScrapeTurn.LOG_UNIQUE_URL();
-            Events.dispatch(Events.Type.APP_URL_UPDATE, {});
+            Events.dispatch(Events.Type.APP_URL_UPDATE, { url });
             State.Nav.browserUrl.add(url);
             State.Nav.liveViewUrl = url;
         }
@@ -92,10 +106,11 @@ export async function scrapeAndSave(turnSnapshot, urlAtCompletion) {
  * plus the cleaned cloned turn HTML.
  * @param {HTMLElement} userQuery
  * @param {HTMLElement} modelResponse
- * @param {HTMLElement} clonedTurn
- * @returns {{ title: string, turnData: { outerHtml: string, promptText: string, responseText: string } }}
+ * @param {HTMLElement} turnContainer
+ * @param {number} turnIndex
+ * @returns {{ title: string, turnData: { outerHtml: string, promptText: string, responseText: string, turnIndex: number } }}
  */
-function buildTurnData(userQuery, modelResponse, clonedTurn) {
+function buildTurnData(userQuery, modelResponse, turnContainer, turnIndex) {
     const queryLines = userQuery.querySelectorAll(".query-text-line");
 
     let promptText = Array.from(queryLines)
@@ -117,7 +132,12 @@ function buildTurnData(userQuery, modelResponse, clonedTurn) {
 
     return {
         title,
-        turnData: { outerHtml: clonedTurn.outerHTML, promptText, responseText },
+        turnData: {
+            outerHtml: turnContainer.outerHTML,
+            promptText,
+            responseText,
+            turnIndex,
+        },
     };
 }
 
@@ -158,37 +178,3 @@ function resolveUrl(urlAtCompletion) {
     return patchedUrl;
 }
 
-/**
- * Scrapes all new (unseen) document stylesheets and returns their data.
- * @returns {Promise<import("content/db.js").StyleData>}
- */
-async function scrapeSheets() {
-    const sheets = Array.from(document.styleSheets);
-    const newStyleIds = [];
-    const newStyles = [];
-
-    for (const sheet of sheets) {
-        if (State.Scrape.processedSheets.has(sheet)) continue;
-        State.Scrape.processedSheets.add(sheet);
-
-        const hash = await Utils.createHashFromSheet(sheet);
-        if (!hash) continue; // Fail fast on CORS/Inaccessible sheets
-
-        // If it's in IDB, we just need the ID to link to the Chat record
-        if (await Db.styleExists(hash)) {
-            newStyleIds.push(hash);
-            continue;
-        }
-
-        // Scrape all sheets in DOM (only reliable solution)
-        const rules = Array.from(sheet.cssRules);
-        const cssText = rules.map((r) => r.cssText).join("\n");
-
-        if (!cssText.length) continue;
-
-        newStyleIds.push(hash);
-        newStyles.push({ styleId: hash, cssText });
-    }
-
-    return { newStyleIds, newStyles };
-}

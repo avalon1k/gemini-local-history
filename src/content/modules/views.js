@@ -188,7 +188,10 @@ async function switchToArchive(refs, url) {
 
     Styles.toggleLoadingBar(liveView);
 
-    const { turns, styles } = await Db.getArchiveData(url);
+    const knownHashes = State.Scrape.styleController?.knownHashes ?? new Set(); // TODO: let's just have this state start as a new Set()
+    // TODO: we can just pass the knownHashes as a detail in APP_VIEW_SWITCH and drill it down to here
+    // Or maybe we just don't optimize this part. Making 80 hashes is like 5ms
+    const { turns, styles } = await Db.getArchiveData(url, knownHashes);
     if (!turns.length || !styles.length) {
         Logger.Views.ERR_DB_FETCH_FAILED();
         return;

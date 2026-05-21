@@ -38,7 +38,8 @@ export const Gemini = Object.freeze({
     OVERLAY_DELETE_DIALOG_CANCEL: '[data-test-id="cancel-button"]',
     OVERLAY_DELETE_DIALOG_CONFIRM: '[data-test-id="confirm-button"]',
 
-    INPUT_CONTAINER: "input-container.input-gradient",
+    INPUT_GRADIENT: ".content-container > chat-window",
+    INPUT_CONTAINER: "chat-window input-container",
     INPUT_FIELDSET: "input-container fieldset.input-area-container",
 
     CHAT_STAGE_SCROLLER:

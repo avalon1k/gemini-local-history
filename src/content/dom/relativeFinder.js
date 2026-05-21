@@ -33,15 +33,16 @@ export function turnComponents(turnContainer) {
 }
 
 /**
- * find the sibling of a menuBtn, and its title.
  * @param {HTMLElement | null} menuContainer
  * @returns {{ item: HTMLElement, title: string } | null}
  */
 export function sidebarItem(menuContainer) {
     if (!(menuContainer instanceof HTMLElement)) return null;
 
-    const item = menuContainer.parentElement;
+    const item = menuContainer.closest(".glh-item");
     if (!(item instanceof HTMLElement)) return null;
+    console.log("menuContainer: ", menuContainer);
+    console.log("item: ", item);
 
     const title = item.textContent?.trim() || "";
     return { item, title };
@@ -145,4 +146,18 @@ export function renameDialogElements(fragment) {
 
     Logger.Dialogs.WARN_RENAME_ELEMENTS();
     return null;
+}
+
+/**
+ * Finds the newest (last) turn container within liveView.
+ * @param {HTMLElement} liveView
+ * @returns {HTMLElement | null}
+ */
+export function newestTurnContainer(liveView) {
+    const turns = liveView.querySelectorAll(
+        Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER,
+    );
+    return turns.length > 0
+        ? /** @type {HTMLElement} */ (turns[turns.length - 1])
+        : null;
 }

@@ -43,10 +43,16 @@ export const State = {
     },
 
     // ── Scraping ────────────────────────────────────────────────────────
-    // processedTurns/Sheets are never reset. Resetting caused dupe records.
     Scrape: {
-        processedTurns: new Set(),
-        processedSheets: new Set(),
+        /**
+         * Persistent StyleController instance. Created once in initGlobalObservers().
+         * Owns processedSheets and knownHashes internally.
+         * @type {import("content/core/styleController.js").StyleController | null}
+         */
+        styleController: null,
+
+        /** @type {import("content/core/scrapeController.js").ScrapeController | null} */
+        controller: null,
 
         /**
          * Guards activityStatus() against re-entrancy during the async

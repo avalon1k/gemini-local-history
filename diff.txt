@@ -1,0 +1,464 @@
+diff --git a/src/content/core/templates.js b/src/content/core/templates.js
+index a60fe43..23a6fea 100644
+--- a/src/content/core/templates.js
++++ b/src/content/core/templates.js
+@@ -1,44 +1,122 @@
+ /* src/content/core/templates.js */
+ 
+ export const Sidebar = {
+-    // NOTE: glh-element is unnecessary since SHIMMED_CONVERSATION_LIST has it (parent)
+-    HEADER: `
+-<div class="title-container glh-sidebar glh-element">
+-    <h1 class="title glh-sidebar gds-label-l">Local History</h1>
+-</div>`,
++    SHIMMED_SIDEBAR: `
++<expandable-section id="glh-sidebar-shim" _ngcontent-ng-c942779932="" data-test-id="chats-expandable-section" storagekey="chats"
++    _nghost-ng-c3635736960="" class="glh-cleanup-sidebar expanded ng-star-inserted">
++    <button _ngcontent-ng-c3635736960=""
++        data-test-id="expandable-section-toggle" class="expandable-section-header" aria-expanded="true"
++        aria-controls="sidenav-section-content-chats" aria-label="Toggle Local History">
++    <span _ngcontent-ng-c3635736960="" class="expandable-section-title gds-body-s">Local History</span>
++    <gem-icon _ngcontent-ng-c3635736960=""
++            class="toggle-icon" _nghost-ng-c206654976="">
++    <mat-icon id="glh-expand-icon" _ngcontent-ng-c206654976="" role="img"
++                class="mat-icon notranslate lm-icon-s mat-icon-no-color ng-star-inserted lumi-symbols mat-ligature-font"
++                aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="keyboard_arrow_down"
++                data-mat-icon-namespace="lumi-symbols" fonticon="keyboard_arrow_down">
++    </mat-icon>
++    </gem-icon>
++    </button>
++    <div _ngcontent-ng-c3635736960="" data-test-id="expandable-section-content" class="expandable-section-content"
++        id="sidenav-section-content-chats">
++        <div _ngcontent-ng-c3635736960="" class="expandable-section-content-inner">
++            <div _ngcontent-ng-c942779932="" class="chat-history ng-star-inserted">
++                <div _ngcontent-ng-c942779932="" class="chat-history-list ng-star-inserted">
++    <conversations-list _ngcontent-ng-c942779932="" data-test-id="all-conversations" class="sidenav-style-updates ng-tns-c3836186471-25 ia-redesign side-nav-style-updates enable-sidenav-v2 lr26 ng-star-inserted" _nghost-ng-c3836186471="">
++    <mat-nav-list id="glh-item-list" _ngcontent-ng-c3836186471="" role="navigation" gem-sidenav-list="" class="mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c3836186471-25 ng-star-inserted" aria-disabled="false">
++    </mat-nav-list>
++    </conversations-list>
++                    <div _ngcontent-ng-c942779932="" class="loading-history-spinner-container ng-star-inserted">
++                        <mat-progress-spinner _ngcontent-ng-c942779932="" role="progressbar" tabindex="-1"
++                            data-test-id="loading-history-spinner" mode="indeterminate" diameter="24"
++                            aria-label="Loading conversation history"
++                            class="mat-mdc-progress-spinner mdc-circular-progress mat-progress-spinner-reduced-motion mat-primary mdc-circular-progress--indeterminate"
++                            aria-valuemin="0" aria-valuemax="100"
++                            style="width: 24px; height: 24px; --mat-progress-spinner-size: 24px; --mat-progress-spinner-active-indicator-width: 24px;">
++                            <div aria-hidden="true" class="mdc-circular-progress__determinate-container"><svg
++                                    xmlns="http://www.w3.org/2000/svg" focusable="false"
++                                    class="mdc-circular-progress__determinate-circle-graphic" viewBox="0 0 16.4 16.4">
++                                    <circle cx="50%" cy="50%" class="mdc-circular-progress__determinate-circle"
++                                        style="stroke-dasharray: 43.9823px; stroke-width: 10%;" r="7"></circle>
++                                </svg></div>
++                            <div aria-hidden="true" class="mdc-circular-progress__indeterminate-container">
++                                <div class="mdc-circular-progress__spinner-layer">
++                                    <div
++                                        class="mdc-circular-progress__circle-clipper mdc-circular-progress__circle-left">
++                                        <svg xmlns="http://www.w3.org/2000/svg" focusable="false"
++                                            class="mdc-circular-progress__indeterminate-circle-graphic ng-star-inserted"
++                                            viewBox="0 0 16.4 16.4">
++                                            <circle cx="50%" cy="50%"
++                                                style="stroke-dasharray: 43.9823px; stroke-dashoffset: 21.9911px; stroke-width: 10%;"
++                                                r="7"></circle>
++                                        </svg>
++                                    </div>
++                                    <div class="mdc-circular-progress__gap-patch"><svg
++                                            xmlns="http://www.w3.org/2000/svg" focusable="false"
++                                            class="mdc-circular-progress__indeterminate-circle-graphic ng-star-inserted"
++                                            viewBox="0 0 16.4 16.4">
++                                            <circle cx="50%" cy="50%"
++                                                style="stroke-dasharray: 43.9823px; stroke-dashoffset: 21.9911px; stroke-width: 10%;"
++                                                r="7"></circle>
++                                        </svg></div>
++                                    <div
++                                        class="mdc-circular-progress__circle-clipper mdc-circular-progress__circle-right">
++                                        <svg xmlns="http://www.w3.org/2000/svg" focusable="false"
++                                            class="mdc-circular-progress__indeterminate-circle-graphic ng-star-inserted"
++                                            viewBox="0 0 16.4 16.4">
++                                            <circle cx="50%" cy="50%"
++                                                style="stroke-dasharray: 43.9823px; stroke-dashoffset: 21.9911px; stroke-width: 10%;"
++                                                r="7"></circle>
++                                        </svg>
++                                    </div>
++                                </div>
++                            </div>
++                        </mat-progress-spinner>
++                    </div>
++                </div>
++            </div>
++        </div>
++    </div>
++</expandable-section>`,
+ 
+-    // NOTE: glh-element is unnecessary since SHIMMED_CONVERSATION_LIST has it (parent)
+     ITEM: `
+-<div class="conversation-items-container glh-sidebar side-nav-opened glh-element">
+-    <a class="conversation glh-sidebar" role="button">
+-        <div class="conversation-title gds-label-l glh-sidebar"></div>
+-        <div class="glh-trailing-spacer glh-sidebar" aria-hidden="true"></div>
++<gem-nav-list-item id="glh-item" _ngcontent-ng-c3836186471="" data-test-id="conversation" _nghost-ng-c1004263765=""
++    class="ng-tns-c3836186471-25 has-hovered-trailing-content ng-star-inserted">
++    <a _ngcontent-ng-c1004263765=""
++        mat-list-item="" theme="lm" gemtooltipposition="right"
++        class="mat-mdc-list-item mdc-list-item mat-mdc-tooltip-trigger gem-nav-list-item gmat-override mat-mdc-list-item-interactive is-active mdc-list-item--activated mdc-list-item--with-leading-icon mdc-list-item--with-trailing-meta mat-mdc-list-item-both-leading-and-trailing _mat-animation-noopable mat-mdc-tooltip-disabled lm-enabled mat-mdc-list-item-single-line mdc-list-item--with-one-line ng-star-inserted"
++        aria-label="<Chat_Title_Goes_Here>" tabindex="0"
++        aria-disabled="false" aria-current="page">
++        <div _ngcontent-ng-c1004263765="" matlistitemicon=""
++            class="mat-mdc-list-item-icon leading-icon-container removed mdc-list-item__start"></div><span
++            class="mdc-list-item__content"><span
++                class="mat-mdc-list-item-unscoped-content mdc-list-item__primary-text"><span
++                    _ngcontent-ng-c1004263765="" class="label-and-badge ng-star-inserted"><span
++                        id="glh-item-title" _ngcontent-ng-c1004263765="" class="title-text gds-emphasized-body-s">
++                    </span></span></span></span>
++        <div _ngcontent-ng-c1004263765="" matlistitemmeta=""
++            class="mat-mdc-list-item-meta mdc-list-item__end trailing-content gmat-override"></div>
++        <div class="mat-focus-indicator"></div>
+     </a>
+-    <div class="conversation-actions-container side-nav-opened glh-sidebar">
+-        <button type="button" class="glh-sidebar mat-mdc-menu-trigger conversation-actions-menu-button"
+-            data-test-id="actions-menu-button" aria-label="More options" aria-haspopup="menu" aria-expanded="false">
+-            <gem-icon class="glh-sidebar" size="large" data-test-id="actions-menu-icon gds-icon-l">
+-                <mat-icon role="img"
+-                    class="glh-sidebar mat-icon notranslate gds-icon-l google-symbols mat-ligature-font mat-icon-no-color"
+-                    aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="more_vert"
+-                    fonticon="more_vert"></mat-icon>
+-            </gem-icon>
+-        </button>
+-    </div>
+-</div>`,
+-
+-    // do not put glh-sidebar on anything in this shim.
+-    SHIMMED_CONVERSATION_LIST: `
+-<div class="chat-history-list glh-element">
+-    <conversations-list 
+-        data-test-id="all-conversations"
+-        class="sidenav-style-updates ia-redesign side-nav-style-updates">
+-    </conversations-list>
+-</div>`,
+-
+-    // NOTE: glh-element is unnecessary since SHIMMED_CONVERSATION_LIST has it (parent)
+-    CONVERSATION_CONTAINER: `
+-<div role="region" class="glh-sidebar conversations-container glh-element" id="conversations-list-0"></div>`,
++    <div _ngcontent-ng-c1004263765="" class="hovered-trailing-content ng-star-inserted">
++    <gem-icon-button
++            _ngcontent-ng-c3836186471="" type="onSurface" theme="lm" data-test-id="actions-menu-button"
++            class="mat-mdc-menu-trigger gem-conversation-actions-menu-button gem-button gem-button-badge-size-small gem-button-size-xsmall gem-button-type-on-surface lm-enabled"
++            _nghost-ng-c1487935219="" aria-haspopup="menu" aria-expanded="false">
++        <button id="glh-item-button" _ngcontent-ng-c1487935219=""
++                maticonbutton="" matbadgeposition="after"
++                class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-badge mat-unthemed _mat-animation-noopable mat-badge-overlap mat-badge-above mat-badge-after mat-badge-small mat-badge-hidden ng-star-inserted"
++                mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="mat-mdc-button-ripple"
++                mat-ripple-loader-centered="" aria-label="More options for <Chat_Title_Goes_Here>"><span
++                    class="mat-mdc-button-persistent-ripple mdc-icon-button__ripple"></span><gem-icon
++                    _ngcontent-ng-c1487935219="" _nghost-ng-c206654976=""><mat-icon _ngcontent-ng-c206654976=""
++                        role="img"
++                        class="mat-icon notranslate lm-icon-m lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted"
++                        aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="more_vert"
++                        data-mat-icon-namespace="lumi-symbols" fonticon="more_vert"></mat-icon></gem-icon><span
++                    class="mat-focus-indicator"></span><span
++                    class="mat-mdc-button-touch-target"></span></button></gem-icon-button></div>
++</gem-nav-list-item>`,
+ };
+ 
+ export const Views = {
+@@ -154,7 +232,7 @@ export const Overlay = {
+                                 _ngcontent-ng-c2311401154="" mat-button="" color="primary" data-test-id="confirm-button"
+                                 class="mdc-button mat-mdc-button-base mat-mdc-button mat-primary _mat-animation-noopable ng-star-inserted"
+                                 mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="mat-mdc-button-ripple"
+-                                jslog="186009;track:generic_click,impression;BardVeMetadataKey:[null,null,null,null,null,null,null,[&quot;c_6faee7d4d01b9e51&quot;,null,0]];mutable:true"><span
++                                ><span
+                                     class="mat-mdc-button-persistent-ripple mdc-button__ripple"></span><span
+                                     class="mdc-button__label"> Delete </span><span
+                                     class="mat-focus-indicator"></span><span
+@@ -231,7 +309,7 @@ export const Overlay = {
+                                 _ngcontent-ng-c2986760901="" mat-button="" data-test-id="save-button" color="primary"
+                                 class="mdc-button mat-mdc-button-base mat-mdc-button mat-primary mat-mdc-button-disabled _mat-animation-noopable ng-star-inserted"
+                                 mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="mat-mdc-button-ripple"
+-                                mat-ripple-loader-disabled="" jslog="186010;track:generic_click,impression"
++                                mat-ripple-loader-disabled=""
+                                 disabled="true"><span
+                                     class="mat-mdc-button-persistent-ripple mdc-button__ripple"></span><span
+                                     class="mdc-button__label"><span
+@@ -255,7 +333,7 @@ export const Search = {
+     // catchall for no results
+     NO_RESULTS: `
+ <div _ngcontent-ng-c2424161555="" role="status" class="no-results gds-body-m ng-star-inserted"
+-jslog="267940;track:generic_click,impression" style="">
++style="">
+     <span _ngcontent-ng-c2424161555="" class="ng-star-inserted">No results found</span>
+ </div>`,
+ 
+@@ -270,7 +348,7 @@ jslog="267940;track:generic_click,impression" style="">
+     // shows most recent chats
+     RECENT_ITEM: `
+ <div _ngcontent-ng-c3721346340="" tabindex="0" role="option" class="conversation-container ng-star-inserted"
+-    jslog="320465;track:generic_click,impression">
++    >
+     <div _ngcontent-ng-c3721346340="" class="left-content-container">
+         <div _ngcontent-ng-c3721346340="" class="title gds-body-m"></div>
+     </div>
+@@ -289,7 +367,7 @@ jslog="267940;track:generic_click,impression" style="">
+     // Insert results into the <ul> in here
+     RESULT_CONTAINER: `
+ <div _ngcontent-ng-c2424161555="" class="results-scroll-container ng-star-inserted"
+-    jslog="267884;track:generic_click,impression" style="">
++    style="">
+     <infinite-scroller _ngcontent-ng-c2424161555=""
+         class="results-list" _nghost-ng-c2398426375="">
+         <ul _ngcontent-ng-c2424161555="" role="list" class="search-results-list ng-star-inserted"></ul>
+@@ -309,7 +387,7 @@ jslog="267940;track:generic_click,impression" style="">
+         tabindex="0" _nghost-ng-c36748317="">
+         <div _ngcontent-ng-c36748317="" role="button" tabindex="0"
+             class="snippet-container ng-star-inserted"
+-            jslog="251350;track:generic_click,impression;BardVeMetadataKey:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,[14,null,0]]">
++            >
+             <div _ngcontent-ng-c36748317="" class="snippet-content">
+                 <div _ngcontent-ng-c36748317="" class="result">
+                     <div _ngcontent-ng-c36748317="" class="title gds-title-m"></div>
+@@ -330,7 +408,7 @@ jslog="267940;track:generic_click,impression" style="">
+         _ngcontent-ng-c1487935219="" maticonbutton="" matbadgeposition="after"
+         class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-badge mat-unthemed _mat-animation-noopable mat-badge-overlap mat-badge-above mat-badge-after mat-badge-small mat-badge-hidden ng-star-inserted"
+         mat-ripple-loader-class-name="mat-mdc-button-ripple" mat-ripple-loader-centered="" aria-label="Clear search"
+-        jslog="325147;track:generic_click,impression">
++        >
+         <span class="mat-mdc-button-persistent-ripple mdc-icon-button__ripple"></span>
+         <gem-icon _ngcontent-ng-c1487935219="" _nghost-ng-c206654976="">
+             <mat-icon _ngcontent-ng-c206654976="" role="img"
+diff --git a/src/content/modules/sidebar.js b/src/content/modules/sidebar.js
+index d39214a..cd0eccd 100644
+--- a/src/content/modules/sidebar.js
++++ b/src/content/modules/sidebar.js
+@@ -3,7 +3,6 @@ import * as Db from "content/db.js";
+ import * as Events from "content/core/customEvents.js";
+ import * as Templates from "content/core/templates.js";
+ import * as RelativeFind from "content/dom/relativeFinder.js";
+-import * as Find from "content/dom/finder.js";
+ import * as Utils from "content/core/utils.js";
+ import * as Selectors from "content/core/selectors.js";
+ import * as Dialogs from "content/modules/dialogs.js";
+@@ -52,31 +51,29 @@ export function initSidebar(infiniteScroller) {
+             // Guard here — no point prepending if sidebar is collapsed.
+             if (!RelativeFind.isSidebarOpen(infiniteScroller)) return;
+ 
+-            const convContainer = infiniteScroller.querySelector(
+-                Selectors.Custom.SIDEBAR_CONV_CONTAINER,
+-            );
++            const itemList = infiniteScroller.querySelector("#glh-item-list");
+ 
+             // If we early returned on initial renderLocalHistorySidebar() call due to:
+             // (records.length === 0)
+             // we need to rebuild
+-            if (!convContainer) {
++            if (!itemList) {
+                 renderLocalHistorySidebar(infiniteScroller);
+                 return;
+             }
+ 
+-            // Else use the existing convContainer and just prepend the new live chat record
++            // Else use the existing itemList and just prepend the new live chat record
+             const records = await Db.getRecentChatList(1, State.Session.email);
+             const newRecord = records[0];
+             if (!newRecord) return;
+ 
+             const newItem = createSidebarItem(newRecord);
+-            if (newItem) convContainer.prepend(newItem);
++            itemList.prepend(newItem);
+         });
+ 
+         Events.listen(Events.Type.APP_CHAT_RENAMED, (e) => {
+             const { item, newTitle } =
+                 /** @type {CustomEvent<ChatRenamedEvent>} */ (e).detail;
+-            const titleEl = item.querySelector(".conversation-title");
++            const titleEl = item.querySelector("#glh-item-title");
+             if (titleEl) titleEl.textContent = newTitle;
+         });
+ 
+@@ -92,11 +89,9 @@ export function initSidebar(infiniteScroller) {
+             // move item from existing location to top
+             item.remove();
+ 
+-            const convContainer = infiniteScroller.querySelector(
+-                Selectors.Custom.SIDEBAR_CONV_CONTAINER,
+-            );
+-            if (!convContainer) return;
+-            convContainer.prepend(item);
++            const itemList = infiniteScroller.querySelector("#glh-item-list");
++            if (!itemList) return; // Defensive
++            itemList.prepend(item);
+         });
+ 
+         Events.listen(Events.Type.APP_CHAT_UNPINNED, () => {
+@@ -170,40 +165,34 @@ export async function renderLocalHistorySidebar(infiniteScroller) {
+     const records = await Db.getRecentChatList(25, State.Session.email);
+     if (records.length === 0) return;
+ 
+-    const fragment = createFragmentFromRecords(records);
+-    if (!fragment) {
+-        Logger.Sidebar.ERR_FRAGMENT_FAILED();
+-        return;
+-    }
+-
+-    let convList = infiniteScroller.querySelector(
+-        Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
++    const shim = createFragmentFromRecords(records); // includes the items and has ".glh-sidebar" for cleanup
++    const expandableEl = /** @type {HTMLElement} */ (shim.firstElementChild);
++    expandableEl.addEventListener("click", () =>
++        handleExpandableClick(expandableEl),
+     );
+ 
+-    const nagBox = Find.nagBox();
+-
+-    // Impure condition (convList will exist on subsequent calls)
+-    if (!convList) {
+-        // We create the whole missing block (Wrapper + List) in one go
+-        const shim = Utils.createElementFromTemplate(
+-            Templates.Sidebar.SHIMMED_CONVERSATION_LIST,
+-        );
+-
+-        convList = shim.querySelector(
+-            Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
+-        );
+-        nagBox.insertAdjacentElement("beforebegin", shim);
+-
+-        // TODO: this should be using a Selector
+-        nagBox.classList.add("glh-hidden-nag-box"); // hide, don't remove — activity observer uses presence as sentinel
+-    }
++    const anchor = infiniteScroller.querySelector(".chat-history");
++    anchor.parentNode.insertBefore(shim, anchor.nextSibling);
++    anchor.classList.add("glh-anchor-hidden"); // This hides the nagBox but preserves the existing chat DOM
++}
+ 
+-    // Now convList is either the native one or the one we just pulled out of the shim
+-    if (convList) {
+-        convList.appendChild(fragment);
+-    } else {
+-        Logger.Sidebar.WARN_NO_CONV_LIST();
+-    }
++/**
++ * @param {HTMLElement} expandableEl
++ * @returns {void}
++ */
++function handleExpandableClick(expandableEl) {
++    expandableEl.classList.toggle("expanded");
++    const isExpanded = expandableEl.classList.contains("expanded");
++
++    const btn = expandableEl.firstElementChild;
++    btn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
++
++    const icon = expandableEl.querySelector("#glh-expand-icon");
++    const iconType = isExpanded
++        ? "keyboard_arrow_right"
++        : "keyboard_arrow_down";
++    icon.setAttribute("data-mat-icon-name", iconType);
++    icon.setAttribute("name", iconType);
+ }
+ 
+ /**
+@@ -215,17 +204,10 @@ function createFragmentFromRecords(records) {
+     const fragment = document.createDocumentFragment();
+ 
+     // 1. Create top-level structural components
+-    const header = Utils.createElementFromTemplate(Templates.Sidebar.HEADER);
+-    const convContainer = Utils.createElementFromTemplate(
+-        Templates.Sidebar.CONVERSATION_CONTAINER,
++    const shim = Utils.createElementFromTemplate(
++        Templates.Sidebar.SHIMMED_SIDEBAR,
+     );
+-    // THIS IS SO CLEAN!!!!!
+-    const glhIcon = Utils.createSvgElementFromTemplate(Templates.Icons.GLH_SVG);
+-
+-    if (!header || !convContainer) {
+-        Logger.Sidebar.ERR_FRAGMENT_FAILED();
+-        return null;
+-    }
++    const itemList = shim.querySelector("#glh-item-list");
+ 
+     // 2. Map records to element nodes
+     const items = records
+@@ -233,10 +215,7 @@ function createFragmentFromRecords(records) {
+         .filter(Boolean);
+ 
+     // 3. Assemble the tree
+-    convContainer.append(...items);
+-    header.prepend(glhIcon);
+-    fragment.append(header, convContainer);
+-
++    itemList.append(...items);
+     return fragment;
+ }
+ 
+@@ -247,16 +226,20 @@ function createFragmentFromRecords(records) {
+  */
+ function createSidebarItem(record) {
+     const item = Utils.createElementFromTemplate(Templates.Sidebar.ITEM);
++    item.setAttribute("data-glh-sidebar-url", record.url);
+ 
+-    const itemTitle = item.querySelector(".conversation-title"); // TODO: make selector for this
+-    if (itemTitle) itemTitle.textContent = record.title;
++    const titleEl = item.querySelector("#glh-item-title");
++    titleEl.textContent = record.title;
+ 
+-    item.setAttribute("data-glh-sidebar-url", record.url);
++    const itemLink = item.querySelector("a");
++    itemLink.setAttribute("aria-label", record.title);
++
++    const btn = item.querySelector("#glh-item-button");
++    btn.setAttribute("aria-label", `More options for ${record.title}`);
+ 
+     // Mark the currently active chat as selected by default
+     if (record.url === State.Nav.currentViewUrl) {
+-        const itemLink = item.querySelector("a");
+-        if (itemLink) itemLink.classList.add("glh-selected");
++        itemLink.classList.add("glh-selected");
+     }
+ 
+     return item;
+@@ -267,7 +250,7 @@ function createSidebarItem(record) {
+  * @returns {void}
+  */
+ export function removeSidebarElements() {
+-    Utils.removeElementsByClass("glh-sidebar");
++    Utils.removeElementsByClass("glh-cleanup-sidebar"); // removes our top level shim
+ }
+ 
+ /**
+@@ -279,15 +262,14 @@ async function handleSidebarClick(e) {
+     if (!(e.target instanceof HTMLElement)) return;
+     e.preventDefault();
+ 
+-    const menuBtn = e.target.closest(
+-        Selectors.Gemini.SIDEBAR_CONVERSATION_ACTIONS_MENU_BUTTON,
+-    );
++    const menuBtn = e.target.closest("#glh-item-button");
+     if (menuBtn instanceof HTMLElement) {
+-        Dialogs.sidebarActionMenu(menuBtn.parentElement); // why does this need the parent? We should just make the parent into a Selector in that case.
++        // we target the btn, then drill up, because the btn has a smaller hitbox
++        Dialogs.sidebarActionMenu(menuBtn.parentElement);
+         return;
+     }
+ 
+-    const item = e.target.closest("[data-glh-sidebar-url]");
++    const item = e.target.closest("#glh-item[data-glh-sidebar-url]");
+     if (!(item instanceof HTMLElement)) return;
+ 
+     const clickedUrl = item.getAttribute("data-glh-sidebar-url");
+@@ -313,9 +295,8 @@ export function setSidebarItemAsSelected(item) {
+         .forEach((el) => el.classList.remove("glh-selected"));
+ 
+     if (!item) return;
+-    const itemLink = item.querySelector("a.conversation");
+-
+-    if (itemLink) itemLink.classList.add("glh-selected");
++    const itemLink = item.querySelector("a");
++    itemLink.classList.add("glh-selected");
+ }
+ 
+ /**
+@@ -325,7 +306,7 @@ export function setSidebarItemAsSelected(item) {
+  */
+ export function setSidebarItemAsSelectedByUrl(url) {
+     const sidebarItem = document.querySelector(
+-        `${Selectors.Custom.SIDEBAR_ITEM}[data-glh-sidebar-url="${url}"]`,
++        `#glh-item[data-glh-sidebar-url="${url}"]`,
+     );
+     if (!(sidebarItem instanceof HTMLElement)) {
+         Logger.Sidebar.WARN_ITEM_NOT_FOUND(url);

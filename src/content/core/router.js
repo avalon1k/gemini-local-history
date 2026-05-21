@@ -1,10 +1,11 @@
 /* core/router.js */
 import * as Events from "content/core/customEvents.js";
-import { State } from "content/core/state.js";
-import { initAppObservers, cleanupAppObservers } from "content/observers";
 import * as Styles from "content/dom/viewStyles.js";
 import * as Utils from "content/core/utils.js";
+import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
+import { removeArchiveStyles } from "content/dom/viewStyles.js";
+import { initAppObservers, cleanupAppObservers } from "content/observers";
 
 /**
  * Toggle observer lifecycle when the URL changes.
@@ -12,6 +13,10 @@ import { Logger } from "content/core/logger.js";
  * @returns {void}
  */
 export function handleNavigation(url) {
+    if (State.Scrape.controller) {
+        State.Scrape.controller.flush(); // TODO: this is not working. We are getting "turnContainer is not present in the DOM during scraping" error during navigation.
+    }
+
     const onApp = isAppUrl(url);
     const onSearch = isSearchUrl(url);
     State.Nav.currentViewUrl = url;
@@ -22,6 +27,7 @@ export function handleNavigation(url) {
     }
 
     if (!onApp && State.Observers.appActive) {
+        removeArchiveStyles(); // safe
         cleanupAppObservers();
         Events.dispatch(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, {});
     }

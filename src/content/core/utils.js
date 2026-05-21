@@ -195,16 +195,20 @@ export class MutationWatcher {
  * @param {Function} cb
  */
 export function createTimer(ms, cb) {
-    let timeoutId = setTimeout(cb, ms);
+    let timeoutId = null;
 
     return {
-        /** @param {number}extraMs */
-        restart(extraMs) {
+        /**
+         * Starts or restarts the timer.
+         * @param {number} [extraMs] - Optional override for the timeout duration.
+         */
+        start(extraMs) {
             clearTimeout(timeoutId);
-            timeoutId = setTimeout(cb, extraMs);
+            timeoutId = setTimeout(cb, extraMs || ms);
         },
         cancel() {
             clearTimeout(timeoutId);
+            timeoutId = null;
         },
     };
 }

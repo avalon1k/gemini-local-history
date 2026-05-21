@@ -30,7 +30,7 @@ export async function pinChat(url, item) {
         : "Gemini Local History: Chat unpinned.";
 
     Events.dispatch(eventType, payload, msg);
-    Events.broadcast(Events.Mode.BROADCAST_SYNC_CRUD);
+    Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
 }
 
 /**
@@ -52,7 +52,7 @@ export async function renameChat(url, newTitle, item) {
             { item, newTitle },
             "Gemini Local History: Chat renamed.",
         );
-        Events.broadcast(Events.Mode.BROADCAST_SYNC_CRUD);
+        Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
     } catch (e) {
         console.error("Gemini Local History: ", e);
     }

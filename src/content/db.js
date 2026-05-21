@@ -18,6 +18,7 @@ import Dexie from "dexie";
  * @property {number=} id
  * @property {string} url
  * @property {number} timestamp
+ * @property {number} turnIndex
  * ---------TurnData-----------
  * @property {string} outerHtml
  * @property {string} promptText
@@ -43,12 +44,13 @@ import Dexie from "dexie";
  * @property {string} outerHtml
  * @property {string} promptText
  * @property {string} responseText
+ * @property {number} turnIndex
  */
 
 /**
  * @typedef {Object} StyleData
- * @property {string[]} newStyleIds - Each hash for each sheet matched this turn
- * @property {Style[]} newStyles - The new `Style`s to insert into IDB. Each object is one record.
+ * @property {string[]} newStyleIds - Hashes to link to the chat record.
+ * @property {Style[]} newStyles - Net-new `Style` records to insert into IDB.
  */
 
 /*--------------------------------------------------*/
@@ -68,7 +70,7 @@ const db = /** @type {GeminiLocalHistoryDB} */ (
 
 db.version(1).stores({
     chats: "url, email, timestamp",
-    turns: "++id, url, timestamp",
+    turns: "++id, url, timestamp, [url+turnIndex]",
     styles: "styleId",
 });
 
@@ -85,52 +87,86 @@ export async function initDB() {
 /**
  * @param {ChatData} chatData
  * @param {TurnData} turnData
- * @param {StyleData} styleData
  * @returns {Promise<void>}
  */
-export async function saveChatTurn(chatData, turnData, styleData) {
+export async function saveChatTurn(chatData, turnData) {
     const now = Date.now();
 
-    return await db.transaction(
-        "rw",
-        [db.chats, db.turns, db.styles],
-        async () => {
-            // 1. Add new Styles (only the ones we haven't seen before)
-            if (styleData.newStyles.length > 0) {
-                await db.styles.bulkAdd(styleData.newStyles);
-            }
+    return await db.transaction("rw", [db.chats, db.turns], async () => {
+        // 1. Update/Create Chat Metadata
+        const existingChat = await db.chats.get(chatData.url);
 
-            // 2. Update/Create Chat Metadata
-            const existingChat = await db.chats.get(chatData.url);
+        await db.chats.put({
+            url: chatData.url,
+            timestamp: now,
+            title: existingChat?.title || chatData.title,
+            email: chatData.email,
+            styleIds: existingChat?.styleIds ?? [], // we set this in saveStyles()
+        });
 
-            // Merge hashes: old ones from IDB + new ones from this scrape
-            const mergedStyleIds = existingChat
-                ? Array.from(
-                      new Set([
-                          ...existingChat.styleIds,
-                          ...styleData.newStyleIds,
-                      ]),
-                  )
-                : styleData.newStyleIds;
+        // 2. Upsert the Turn
+        const match = await db.turns
+            .where("[url+turnIndex]")
+            .equals([chatData.url, turnData.turnIndex])
+            .first(); // this either returns the match, or undefined
 
-            await db.chats.put({
-                url: chatData.url,
-                timestamp: now,
-                title: existingChat?.title || chatData.title,
-                email: chatData.email,
-                styleIds: mergedStyleIds,
-            });
-
-            // 3. Add the Turn
-            await db.turns.add({
-                url: chatData.url,
+        if (match) {
+            await db.turns.update(match.id, {
                 timestamp: now,
                 outerHtml: turnData.outerHtml,
                 promptText: turnData.promptText,
                 responseText: turnData.responseText,
             });
-        },
-    );
+        } else {
+            await db.turns.add({
+                url: chatData.url,
+                turnIndex: turnData.turnIndex,
+                timestamp: now,
+                outerHtml: turnData.outerHtml,
+                promptText: turnData.promptText,
+                responseText: turnData.responseText,
+            });
+        }
+        // <------ FUTURE PROOF GUARD (not necessary now) ------------------------------------------>
+        // Prune any stale future turns from edited prompt branches
+        await db.turns
+            .where("[url+turnIndex]")
+            .between(
+                [chatData.url, turnData.turnIndex + 1],
+                [chatData.url, 999999], // practical infinity
+            )
+            .delete();
+        // <-------------------------------------------------------------------------------------->
+    });
+}
+
+/**
+ * Persists new style records and links their hashes to a chat record.
+ * Called exclusively by StyleController — never by the turn scraping path.
+ * Uses bulkPut to safely handle hashes that already exist in the styles table
+ * (e.g. after processedSheets resets on a new chat).
+ * @param {string} url
+ * @param {StyleData} styleData
+ * @returns {Promise<void>}
+ */
+export async function saveStyles(url, { newStyleIds, newStyles }) {
+    if (!newStyleIds.length) return; // TODO: is this defensive or necessary? Does caller also guard this?
+
+    return await db.transaction("rw", [db.chats, db.styles], async () => {
+        // 1. Upsert new Style records (bulkPut avoids primary-key conflicts on
+        //    processedSheets reset, where the same sheet is re-encountered).
+        // TODO: is this defensive or necessary? Can there ever be no hashes, but styles? I don't think so.
+        if (newStyles.length > 0) {
+            await db.styles.bulkPut(newStyles);
+        }
+
+        // 2. Merge hashes into the chat's styleIds array.
+        const chat = await db.chats.get(url);
+        if (!chat) return; // Defensive: chat record hasnt been created by saveChatTurn
+
+        const merged = Array.from(new Set([...chat.styleIds, ...newStyleIds]));
+        await db.chats.update(url, { styleIds: merged });
+    });
 }
 
 /**
@@ -159,35 +195,32 @@ export async function getRecentChatList(limit = 25, email) {
 
 /**
  * Retrieves all archive data for a given URL.
+ * Filters styleIds against knownHashes (styles already in the DOM this session)
+ * and only fetches + returns the ones that need to be re-injected.
+ * This significantly optimizes CSSOM parsing on view swaps
+ *
  * @param {string} url
+ * @param {Set<string>} knownHashes - From StyleController.knownHashes.
  * @returns {Promise<{turns: Turn[], styles: Style[]}>}
  */
-export async function getArchiveData(url) {
+export async function getArchiveData(url, knownHashes) {
     const chat = await db.chats.get(url);
 
-    // OPTIMIZE: This is causing 1-2s of noticeable delay.
-    // we should not be returning styles that already exist in the DOM.
-    // Make this only return the `styles` that are NOT currently in the DOM.
-    // We will have to use createHashFromSheet() -> only bulkGet() hashes that are inside `chat` and NOT found in DOM.
-
     // This is mostly defensive (caller gets URL from a sidebar item's data attribute)
-    if (!chat) return { turns: [], styles: [] };
+    if (!chat) return { turns: [], styles: [] }; // safe (caller guards length)
+
+    // Only fetch styles that are NOT already in the DOM this session.
+    const missingIds = chat.styleIds.filter((id) => !knownHashes.has(id));
 
     const [turns, styles] = await Promise.all([
         db.turns.where("url").equals(url).toArray(),
-        db.styles.bulkGet(chat.styleIds),
+        db.styles.bulkGet(missingIds),
     ]);
 
-    return { turns, styles };
-}
+    // Sort turns by turnIndex (with fallback to creation order id for v1 backward compatibility)
+    turns.sort((a, b) => a.turnIndex - b.turnIndex);
 
-/**
- * @param {string} hash
- * @returns {Promise<boolean>}
- */
-export async function styleExists(hash) {
-    const count = await db.styles.where("styleId").equals(hash).count();
-    return count > 0;
+    return { turns, styles };
 }
 
 /**

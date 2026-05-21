@@ -6,54 +6,6 @@ import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-/**
- * Detects <model-response> completion via the bardAvatarCompletion() as a signal.
- * Uses a Set (processedTurns) to avoid dupe entries in the DB.
- * @param {HTMLElement} liveView
- * @returns {void}
- */
-export function responseCompletion(liveView) {
-    const turns = liveView.querySelectorAll(
-        Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER,
-    );
-    const turnContainer = turns[turns.length - 1];
-
-    if (!(turnContainer instanceof HTMLElement)) return;
-
-    // NOTE: bardAvatar unfortunately misses some sheets. (Sources)
-    // So we have to do the 1s timeout/snapshot below.
-    const bardAvatar = RelativeFind.bardAvatarCompletion(turnContainer);
-    if (!bardAvatar) return;
-
-    if (State.Scrape.processedTurns.has(turnContainer)) return;
-    State.Scrape.processedTurns.add(turnContainer);
-
-    Logger.ScrapeTurn.LOG_BARD_COMPLETION(turnContainer);
-
-    // 📸 THE SNAPSHOT (0ms)
-    // We capture these immediately because the user might navigate away
-    // during the 1s wait-for-styles-hydration delay.
-    const urlAtCompletion = window.location.href;
-    const turnSnapshot = turnContainer.cloneNode(true);
-
-    const msg = "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched";
-
-    // NOTE: this is a poor man's solution. But it is very reliable in testing.
-    // What I need is a perfect signal. I don't think it exists though.
-    setTimeout(
-        () =>
-            Events.dispatch(
-                Events.Type.DOM_TURN_COMPLETED,
-                // NOTE: this is working perfectly. I believe the snapshot is the issue.
-                {
-                    turnSnapshot,
-                    urlAtCompletion,
-                },
-                msg,
-            ),
-        1000,
-    );
-}
 
 /**
  * Detects sidebar open/close via class changes on the infiniteScroller.

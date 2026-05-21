@@ -19,8 +19,7 @@ Logger.Lifecycle.LOG_INJECTED(State.Session.instanceId);
 async function bootstrap() {
     const email = Find.email(); // this always exists at document_end
     if (!email) {
-        // NOTE: we currently do not supported signed out gemini because nagBox and activityStatus
-        // in the future if I do support it, I should just make a custom "signed_out" email here.
+        // NOTE: we do not support signed out gemini because you can't open sidebar.
         Logger.Lifecycle.ERR_NO_EMAIL();
         return;
     }

@@ -8,13 +8,13 @@ gemini-p {
 }
 
 /* toggled on click of an item */
-a.conversation.glh-selected {
-    background-color: #1f3760 !important;
+a.glh-selected {
+    background-color: var(--lumi-sys-color--surface-dim) !important;
     color: white !important;
 }
-a.conversation.glh-selected
-    ~ .conversation-actions-container
-    .conversation-actions-menu-button {
+a.glh-selected
+    ~ .hovered-trailing-content
+    .gem-conversation-actions-menu-button {
     visibility: visible;
 }
 
@@ -38,6 +38,25 @@ input-container.glh-hidden * {
     display: none !important;
 }
 
+/* used for toggling the gradient behind the input area on liveView -> archiveView. Only used when there have been no turns. (google removes the bg gradient after 1 turn.)*/
+.glh-hide-input-gradient::before {
+    display: none !important;
+}
+
+.glh-anchor-hidden {
+    display: none !important;
+}
+
+.glh-item:hover .glh-item-button {
+    visibility: visible !important;
+}
+/* Precise sizing for the local history logo icon */
+.glh-logo-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0; /* Ensure the SVG shield never shrinks */
+}
+
 #liveView {
     display: contents;
     contain: layout;
@@ -50,96 +69,7 @@ input-container.glh-hidden * {
     height: 100%;
 }
 
-/* Chat Stage styles */
-
-#archiveChatHistory {
-    height: 100%;
-    max-height: 100%;
-    width: 100%;
-    position: relative;
-    display: -webkit-box;
-    display: -webkit-flex;
-    display: -moz-box;
-    display: -ms-flexbox;
-    display: flex;
-    overflow: hidden;
-    -webkit-box-flex: 1;
-    -webkit-flex: 1;
-    -moz-box-flex: 1;
-    -ms-flex: 1;
-    flex: 1;
-}
-
-#archiveScroller {
-    overflow-y: auto;
-    overflow-x: hidden;
-
-    /* Sizing */
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-
-    /* Positioning */
-    position: relative;
-    overflow-anchor: none;
-
-    /* Flex layout (vertical column, centered items) */
-    display: -webkit-box;
-    display: -webkit-flex;
-    display: -moz-box;
-    display: -ms-flexbox;
-    display: flex;
-    -webkit-box-orient: vertical;
-    -webkit-box-direction: normal;
-    -webkit-flex-direction: column;
-    -moz-box-orient: vertical;
-    -moz-box-direction: normal;
-    -ms-flex-direction: column;
-    flex-direction: column;
-    -webkit-box-align: center;
-    -webkit-align-items: center;
-    -moz-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
-    -webkit-box-flex: 1;
-    -webkit-flex: 1;
-    -moz-box-flex: 1;
-    -ms-flex: 1;
-    flex: 1;
-    padding-top: 16px;
-    padding-bottom: 20px;
-    padding-inline: 16px;
-}
-
-@media only screen and (min-width: 768px) {
-    #archiveScroller {
-        -webkit-padding-start: 28px;
-        -moz-padding-start: 28px;
-        padding-inline-start: 28px;
-    }
-}
-
 /*<========== /search styles ======================================================>*/
 .glh-clear-btn-hidden {
     visibility: hidden;
-}
-
-/* Sidebar Title & Logo Inline Alignment */
-conversations-list .title-container.glh-sidebar {
-    display: flex;
-    align-items: center;
-    padding-left: 12px;
-}
-
-conversations-list .title-container.glh-sidebar h1.title {
-    padding-inline-start: 8px !important;
-    padding-left: 8px !important; /* Reduce left padding since the icon is directly to its left */
-    width: auto !important;       /* Override native 100% width to prevent layout overflow */
-}
-
-/* Precise sizing for the local history logo icon */
-.glh-logo-icon {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0; /* Ensure the SVG shield never shrinks */
 }

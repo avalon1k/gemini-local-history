@@ -3,7 +3,6 @@ import * as Db from "content/db.js";
 import * as Events from "content/core/customEvents.js";
 import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
-import * as Find from "content/dom/finder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Dialogs from "content/modules/dialogs.js";
@@ -52,31 +51,29 @@ export function initSidebar(infiniteScroller) {
             // Guard here — no point prepending if sidebar is collapsed.
             if (!RelativeFind.isSidebarOpen(infiniteScroller)) return;
 
-            const convContainer = infiniteScroller.querySelector(
-                Selectors.Custom.SIDEBAR_CONV_CONTAINER,
-            );
+            const itemList = infiniteScroller.querySelector("#glh-item-list");
 
             // If we early returned on initial renderLocalHistorySidebar() call due to:
             // (records.length === 0)
             // we need to rebuild
-            if (!convContainer) {
+            if (!itemList) {
                 renderLocalHistorySidebar(infiniteScroller);
                 return;
             }
 
-            // Else use the existing convContainer and just prepend the new live chat record
+            // Else use the existing itemList and just prepend the new live chat record
             const records = await Db.getRecentChatList(1, State.Session.email);
             const newRecord = records[0];
             if (!newRecord) return;
 
             const newItem = createSidebarItem(newRecord);
-            if (newItem) convContainer.prepend(newItem);
+            itemList.prepend(newItem);
         });
 
         Events.listen(Events.Type.APP_CHAT_RENAMED, (e) => {
             const { item, newTitle } =
                 /** @type {CustomEvent<ChatRenamedEvent>} */ (e).detail;
-            const titleEl = item.querySelector(".conversation-title");
+            const titleEl = item.querySelector(".glh-item-title");
             if (titleEl) titleEl.textContent = newTitle;
         });
 
@@ -92,11 +89,9 @@ export function initSidebar(infiniteScroller) {
             // move item from existing location to top
             item.remove();
 
-            const convContainer = infiniteScroller.querySelector(
-                Selectors.Custom.SIDEBAR_CONV_CONTAINER,
-            );
-            if (!convContainer) return;
-            convContainer.prepend(item);
+            const itemList = infiniteScroller.querySelector("#glh-item-list");
+            if (!itemList) return; // Defensive
+            itemList.prepend(item);
         });
 
         Events.listen(Events.Type.APP_CHAT_UNPINNED, () => {
@@ -119,21 +114,14 @@ export function initSidebar(infiniteScroller) {
 
         // Sync from other tabs
         Events.onBroadcast((data) => {
-            // NOTE: BROADCAST_SYNC_CRUD is dispatched by menuActions.js (rename/pin/delete).
-            // The individual event listeners (APP_CHAT_RENAMED, APP_CHAT_DELETED, etc.)
-            // already handle those changes surgically, so we only need to handle the
-            // cross-tab delete-while-viewing edge case here.
-            if (data.mode === Events.Mode.BROADCAST_SYNC_CRUD) {
-                if (data?.deletedUrl === State.Nav.currentViewUrl) {
-                    Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
-                        mode: Events.Mode.RESET_TO_LIVE,
-                        url: window.location.href,
-                    });
-                }
-                return;
-            }
-
             if (data.mode !== Events.Mode.BROADCAST_SYNC_HISTORY) return;
+
+            if (data?.deletedUrl === State.Nav.currentViewUrl) {
+                Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
+                    mode: Events.Mode.RESET_TO_LIVE,
+                    url: window.location.href,
+                });
+            }
 
             // New turn scraped in another tab — re-render sidebar to show it.
             Logger.Sidebar.LOG_BROADCAST_SYNC();
@@ -177,40 +165,36 @@ export async function renderLocalHistorySidebar(infiniteScroller) {
     const records = await Db.getRecentChatList(25, State.Session.email);
     if (records.length === 0) return;
 
-    const fragment = createFragmentFromRecords(records);
-    if (!fragment) {
-        Logger.Sidebar.ERR_FRAGMENT_FAILED();
-        return;
-    }
-
-    let convList = infiniteScroller.querySelector(
-        Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
+    const shim = createFragmentFromRecords(records); // includes the items and has ".glh-cleanup-sidebar" for cleanup
+    const toggleBtn = /** @type {HTMLElement} */ (
+        shim.querySelector("#glh-expand-button")
     );
+    toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
-    const nagBox = Find.nagBox();
+    const anchor = infiniteScroller.querySelector(".chat-history");
+    anchor.parentNode.insertBefore(shim, anchor.nextSibling);
+    anchor.classList.add("glh-anchor-hidden"); // This hides the nagBox but preserves the existing chat DOM
+}
 
-    // Impure condition (convList will exist on subsequent calls)
-    if (!convList) {
-        // We create the whole missing block (Wrapper + List) in one go
-        const shim = Utils.createElementFromTemplate(
-            Templates.Sidebar.SHIMMED_CONVERSATION_LIST,
-        );
+/**
+ * @param {HTMLElement} toggleBtn
+ * @returns {void}
+ */
+function handleExpandableClick(toggleBtn) {
+    const expandableEl = toggleBtn.parentElement;
+    expandableEl.classList.toggle("expanded");
 
-        convList = shim.querySelector(
-            Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
-        );
-        nagBox.insertAdjacentElement("beforebegin", shim);
+    const isExpanded = expandableEl.classList.contains("expanded");
 
-        // TODO: this should be using a Selector
-        nagBox.classList.add("glh-hidden-nag-box"); // hide, don't remove — activity observer uses presence as sentinel
-    }
+    toggleBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
 
-    // Now convList is either the native one or the one we just pulled out of the shim
-    if (convList) {
-        convList.appendChild(fragment);
-    } else {
-        Logger.Sidebar.WARN_NO_CONV_LIST();
-    }
+    const icon = toggleBtn.querySelector("#glh-expand-icon");
+    const iconType = isExpanded
+        ? "keyboard_arrow_down"
+        : "keyboard_arrow_right";
+    icon.setAttribute("data-mat-icon-name", iconType); // not necessary
+    icon.setAttribute("fonticon", iconType);
+    icon.setAttribute("name", iconType);
 }
 
 /**
@@ -222,17 +206,10 @@ function createFragmentFromRecords(records) {
     const fragment = document.createDocumentFragment();
 
     // 1. Create top-level structural components
-    const header = Utils.createElementFromTemplate(Templates.Sidebar.HEADER);
-    const convContainer = Utils.createElementFromTemplate(
-        Templates.Sidebar.CONVERSATION_CONTAINER,
+    const shim = Utils.createElementFromTemplate(
+        Templates.Sidebar.SHIMMED_SIDEBAR,
     );
-    // THIS IS SO CLEAN!!!!!
-    const glhIcon = Utils.createSvgElementFromTemplate(Templates.Icons.GLH_SVG);
-
-    if (!header || !convContainer) {
-        Logger.Sidebar.ERR_FRAGMENT_FAILED();
-        return null;
-    }
+    const itemList = shim.querySelector("#glh-item-list");
 
     // 2. Map records to element nodes
     const items = records
@@ -240,10 +217,8 @@ function createFragmentFromRecords(records) {
         .filter(Boolean);
 
     // 3. Assemble the tree
-    convContainer.append(...items);
-    header.prepend(glhIcon);
-    fragment.append(header, convContainer);
-
+    itemList.append(...items);
+    fragment.append(shim);
     return fragment;
 }
 
@@ -254,16 +229,20 @@ function createFragmentFromRecords(records) {
  */
 function createSidebarItem(record) {
     const item = Utils.createElementFromTemplate(Templates.Sidebar.ITEM);
-
-    const itemTitle = item.querySelector(".conversation-title"); // TODO: make selector for this
-    if (itemTitle) itemTitle.textContent = record.title;
-
     item.setAttribute("data-glh-sidebar-url", record.url);
+
+    const titleEl = item.querySelector(".glh-item-title");
+    titleEl.textContent = record.title;
+
+    const itemLink = item.querySelector("a");
+    itemLink.setAttribute("aria-label", record.title);
+
+    const btn = item.querySelector(".glh-item-button");
+    btn.setAttribute("aria-label", `More options for ${record.title}`);
 
     // Mark the currently active chat as selected by default
     if (record.url === State.Nav.currentViewUrl) {
-        const itemLink = item.querySelector("a");
-        if (itemLink) itemLink.classList.add("glh-selected");
+        itemLink.classList.add("glh-selected");
     }
 
     return item;
@@ -274,7 +253,7 @@ function createSidebarItem(record) {
  * @returns {void}
  */
 export function removeSidebarElements() {
-    Utils.removeElementsByClass("glh-sidebar");
+    Utils.removeElementsByClass("glh-cleanup-sidebar"); // removes our top level shim
 }
 
 /**
@@ -284,17 +263,15 @@ export function removeSidebarElements() {
  */
 async function handleSidebarClick(e) {
     if (!(e.target instanceof HTMLElement)) return;
-    e.preventDefault();
 
-    const menuBtn = e.target.closest(
-        Selectors.Gemini.SIDEBAR_CONVERSATION_ACTIONS_MENU_BUTTON,
-    );
+    const menuBtn = e.target.closest(".glh-item-button");
     if (menuBtn instanceof HTMLElement) {
-        Dialogs.sidebarActionMenu(menuBtn.parentElement); // why does this need the parent? We should just make the parent into a Selector in that case.
+        // we target the btn, then drill up, because the btn has a smaller hitbox
+        Dialogs.sidebarActionMenu(menuBtn.parentElement);
         return;
     }
 
-    const item = e.target.closest("[data-glh-sidebar-url]");
+    const item = e.target.closest(".glh-item[data-glh-sidebar-url]");
     if (!(item instanceof HTMLElement)) return;
 
     const clickedUrl = item.getAttribute("data-glh-sidebar-url");
@@ -316,13 +293,12 @@ async function handleSidebarClick(e) {
 export function setSidebarItemAsSelected(item) {
     // Remove highlight from whichever items currently have it
     document
-        .querySelectorAll(Selectors.Custom.SIDEBAR_SELECTED)
+        .querySelectorAll(".glh-selected")
         .forEach((el) => el.classList.remove("glh-selected"));
 
     if (!item) return;
-    const itemLink = item.querySelector("a.conversation");
-
-    if (itemLink) itemLink.classList.add("glh-selected");
+    const itemLink = item.querySelector("a");
+    itemLink.classList.add("glh-selected");
 }
 
 /**
@@ -332,7 +308,7 @@ export function setSidebarItemAsSelected(item) {
  */
 export function setSidebarItemAsSelectedByUrl(url) {
     const sidebarItem = document.querySelector(
-        `${Selectors.Custom.SIDEBAR_ITEM}[data-glh-sidebar-url="${url}"]`,
+        `.glh-item[data-glh-sidebar-url="${url}"]`,
     );
     if (!(sidebarItem instanceof HTMLElement)) {
         Logger.Sidebar.WARN_ITEM_NOT_FOUND(url);
