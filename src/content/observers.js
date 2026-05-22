@@ -2,13 +2,14 @@
 import * as Find from "content/dom/finder.js";
 import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
-import { ScrapeController } from "content/core/scrapeController.js";
+import * as ScrapeController from "content/core/scrapeController.js";
+import { Logger } from "content/core/logger.js";
+import { State } from "content/core/state.js";
 import { StyleController } from "content/core/styleController.js";
 import { initSidebar } from "content/modules/sidebar.js";
 import { initViews } from "content/modules/views.js";
 import { initScrapeTurn } from "content/modules/scrapeTurn.js";
-import { State } from "content/core/state.js";
-import { Logger } from "content/core/logger.js";
+import { initNewChat } from "content/modules/newChat.js";
 
 /**
  * Initializes observers for the Chat Stage (Scraping, Views, Turns).
@@ -22,6 +23,7 @@ import { Logger } from "content/core/logger.js";
  */
 export function initAppObservers() {
     State.Observers.appActive = true;
+    console.log("initAppObservers()");
 
     // 1. Views
     Utils.waitForElement(Find.chatStage).then(({ promise, stop }) => {
@@ -35,13 +37,12 @@ export function initAppObservers() {
             }
             initScrapeTurn(); // TODO: this should be called in lifecycle.js as it does not depend on an element
 
-            State.Scrape.controller = new ScrapeController(800);
+            ScrapeController.init(800);
 
             const observer = Utils.watchElement(liveView, {
                 onAttribute: (el) =>
-                    State.Scrape.controller?.handleMutation(el, liveView),
-                onAdded: (el) =>
-                    State.Scrape.controller?.handleMutation(el, liveView),
+                    ScrapeController.handleMutation(el, liveView),
+                onAdded: (el) => ScrapeController.handleMutation(el, liveView),
                 config: {
                     attributes: true,
                     childList: true,
@@ -103,22 +104,38 @@ export function initGlobalObservers() {
     });
     State.Observers.globalCleanup.push(observer);
     State.Scrape.styleController.init();
+
+    // 3. New Chat dialog overlay observer
+    Utils.waitForElement(Find.overlayContainer, 1000).then(
+        ({ promise, stop }) => {
+            State.Observers.globalCleanup.push(stop);
+
+            promise.then((overlayContainer) => {
+                initNewChat();
+
+                const observer = Utils.watchElement(overlayContainer, {
+                    onAdded: () => Detect.newChatDialogFound(overlayContainer),
+                    config: {
+                        childList: true,
+                        attributes: false,
+                        subtree: true, // subtree is necessary because the [New Chat] confirm btn we want doesn't exist at the exact time that the child element is added (race)
+                    },
+                });
+                State.Observers.globalCleanup.push(observer);
+            });
+        },
+    );
 }
 
 /**
  * NOTE: This observer runs 24/7 to detect activity status changes.
  * It is intentionally never cleaned up.
+ * WARN: Google is changing this (A/B testing currently).
+ * TODO: this is also broken. ON -> OFF did not automatically start extension
  *
  * @returns {Promise<boolean>} - true = Activity ON, false = Activity OFF
  */
 export async function initActivityObserver() {
-    // WARN: Google is changing this (A/B testing currently).
-    // On one of my accounts, there is an overlay on "Activity" button click instead a redirect link
-    // My existing code might still handle it though. I still saw nagBox in the sidebar.
-    //
-    // UPDATE: on subsequent clicks, it actually does redirect me. I'm so confused.
-    //
-    // TODO: this is also broken. ON -> OFF did not automatically start extension
     return await Utils.waitForElement(Find.activityAnchor).then(
         async ({ promise }) => {
             return promise.then((anchor) => {
@@ -145,10 +162,7 @@ export async function initActivityObserver() {
  */
 export function cleanupAppObservers() {
     Logger.Observers.LOG_CLEANUP_APP();
-    if (State.Scrape.controller) {
-        State.Scrape.controller.flush();
-        State.Scrape.controller = null;
-    }
+    ScrapeController.destroy();
     State.Observers.appCleanup.forEach((stop) => stop());
     State.Observers.appCleanup = [];
     State.Observers.appActive = false;

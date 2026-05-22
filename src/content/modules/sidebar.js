@@ -4,7 +4,6 @@ import * as Events from "content/core/customEvents.js";
 import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
-import * as Selectors from "content/core/selectors.js";
 import * as Dialogs from "content/modules/dialogs.js";
 import { State } from "content/core/state.js";
 import { navigateToChat } from "content/core/router";
@@ -33,14 +32,16 @@ import { Logger } from "content/core/logger.js";
  * @returns {void}
  */
 export function initSidebar(infiniteScroller) {
-    // Separate flag needed for activity OFF -> ON -> OFF
-    // Solves UI flicker on /app route -> non-app with sidebar open
-    if (!State.Sidebar.initialOpen) {
+    // prevent race from DOM_SIDEBAR_OPENED detector.js
+    // we just let this win first check, then detector.js sees `State.Sidebar.isRendered === state` and early returns
+    if (State.Sidebar.isOpen === null) {
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+            State.Sidebar.isOpen = true;
             Logger.Sidebar.LOG_SIDEBAR_OPEN();
             renderLocalHistorySidebar(infiniteScroller);
+        } else {
+            State.Sidebar.isOpen = false;
         }
-        State.Sidebar.initialOpen = true;
     }
 
     if (!State.Sidebar.initialized) {
@@ -163,9 +164,8 @@ export async function renderLocalHistorySidebar(infiniteScroller) {
      * Currently hardcoded at 25.
      */
     const records = await Db.getRecentChatList(25, State.Session.email);
-    if (records.length === 0) return;
 
-    const shim = createFragmentFromRecords(records); // includes the items and has ".glh-cleanup-sidebar" for cleanup
+    const shim = createFragmentFromRecords(records.length ? records : []); // includes the items and has ".glh-cleanup-sidebar" for cleanup
     const toggleBtn = /** @type {HTMLElement} */ (
         shim.querySelector("#glh-expand-button")
     );
@@ -277,6 +277,10 @@ async function handleSidebarClick(e) {
     const clickedUrl = item.getAttribute("data-glh-sidebar-url");
     if (!clickedUrl) {
         Logger.Sidebar.WARN_MISSING_URL();
+        return;
+    }
+    if (clickedUrl === State.Nav.currentViewUrl) {
+        console.log("Gemini Local History: clickedUrl === currentViewUrl");
         return;
     }
 

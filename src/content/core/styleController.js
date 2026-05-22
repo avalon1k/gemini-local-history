@@ -7,7 +7,7 @@ import * as Utils from "content/core/utils.js";
  * Manages continuous style scraping from document.head.
  *
  * Lifecycle:
- *  - Instantiated once in initGlobalObservers(). Never destroyed.
+ *  - Instantiated in initGlobalObservers()
  *  - handleNode() is called by the Utils.watchElement() observer in observers.js.
  *  - handleAppUrlUpdate() is called by the APP_URL_UPDATE listener in observers.js.
  *  - Both the observer stop and the listener cleanup are pushed to globalCleanup,

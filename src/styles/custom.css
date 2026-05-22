@@ -12,6 +12,35 @@ a.glh-selected {
     background-color: var(--lumi-sys-color--surface-dim) !important;
     color: white !important;
 }
+a.glh-selected .glh-item-title {
+    --gds-type-scale-default-rond: var(
+        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-rond
+    );
+    font-family:
+        Google Sans Flex,
+        Google Sans,
+        Helvetica Neue,
+        sans-serif;
+    font-size: var(
+        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-size
+    );
+    font-weight: var(
+        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-weight
+    );
+    letter-spacing: var(
+        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-tracking
+    );
+    line-height: var(
+        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-line-height
+    );
+    --gds-type-scale-default-wdth: var(
+        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-width
+    );
+    font-variation-settings:
+        var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
+        var(--gds-type-scale-default-rond);
+}
+
 a.glh-selected
     ~ .hovered-trailing-content
     .gem-conversation-actions-menu-button {

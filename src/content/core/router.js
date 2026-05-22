@@ -13,20 +13,25 @@ import { initAppObservers, cleanupAppObservers } from "content/observers";
  * @returns {void}
  */
 export function handleNavigation(url) {
-    if (State.Scrape.controller) {
-        State.Scrape.controller.flush(); // TODO: this is not working. We are getting "turnContainer is not present in the DOM during scraping" error during navigation.
-    }
-
+    State.Nav.currentViewUrl = url;
     const onApp = isAppUrl(url);
     const onSearch = isSearchUrl(url);
-    State.Nav.currentViewUrl = url;
+    const shouldCleanup = State.Observers.appActive;
 
-    if (onApp && !State.Observers.appActive) {
+    // /app -> /app/<hash> || /app/<hash> -> /app (ignore)
+    if (onApp && shouldCleanup) {
+        console.log("onApp && shouldCleanup (ignore)");
+        return;
+    }
+
+    if (onApp && !shouldCleanup) {
+        console.log("onApp && !shouldCleanup");
         initAppObservers();
         return;
     }
 
-    if (!onApp && State.Observers.appActive) {
+    if (!onApp && shouldCleanup) {
+        console.log("!onApp && shouldCleanup");
         removeArchiveStyles(); // safe
         cleanupAppObservers();
         Events.dispatch(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, {});

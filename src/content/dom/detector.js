@@ -6,16 +6,18 @@ import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-
 /**
  * Detects sidebar open/close via class changes on the infiniteScroller.
  * @param {HTMLElement} infiniteScroller
  * @returns {void}
  */
 export function sidebarToggle(infiniteScroller) {
-    // Defensive: this is really not necessary because of the animation time -> impossible to trigger that fast
+    // Ignore mutations until we check initial value in sidebar.js::initSidebar()
+    if (State.Sidebar.isOpen === null) return;
+
     const isOpen = RelativeFind.isSidebarOpen(infiniteScroller);
 
+    // if what we see is what we already have -> return
     if (State.Sidebar.isOpen === isOpen) return;
     State.Sidebar.isOpen = isOpen;
 
@@ -65,4 +67,21 @@ export async function activityStatus(node) {
     await browser.storage.local.set({ ACTIVITY_STATUS: currentStatus });
 
     State.Scrape.activityStatusLock = false;
+}
+
+/**
+ * Detects if the new chat dialog has been opened within the overlay container,
+ * and dispatches a DOM_NEW_CHAT_DIALOG_FOUND event with the confirm button if so.
+ * @param {HTMLElement} overlayContainer - The Angular CDK overlay container.
+ * @returns {void}
+ */
+export function newChatDialogFound(overlayContainer) {
+    const confirmBtn = RelativeFind.confirmButton(overlayContainer);
+    if (!confirmBtn) return;
+
+    if (State.NewChat.processedConfirmButtons.has(confirmBtn)) return;
+    State.NewChat.processedConfirmButtons.add(confirmBtn);
+
+    const msg = "Gemini Local History: NEW_CHAT_DIALOG_EVENT_FOUND Dispatched";
+    Events.dispatch(Events.Type.DOM_NEW_CHAT_DIALOG_FOUND, confirmBtn, msg);
 }

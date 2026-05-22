@@ -63,7 +63,7 @@ export function initViews(chatHistory, infiniteScroller) {
 }
 
 /**
- * Handles the already-wrapped and orphaned-view cases before init.
+ * HELPER: Handles the already-wrapped and orphaned-view cases before init.
  * Returns the existing liveView if already initialized, null otherwise.
  * @param {HTMLElement} chatHistory
  * @returns {HTMLElement | null}
@@ -192,7 +192,8 @@ async function switchToArchive(refs, url) {
     // TODO: we can just pass the knownHashes as a detail in APP_VIEW_SWITCH and drill it down to here
     // Or maybe we just don't optimize this part. Making 80 hashes is like 5ms
     const { turns, styles } = await Db.getArchiveData(url, knownHashes);
-    if (!turns.length || !styles.length) {
+    if (!turns.length) {
+        // NOTE: we don't guard styles.length because we might already have all of the styles necessary
         Logger.Views.ERR_DB_FETCH_FAILED();
         return;
     }

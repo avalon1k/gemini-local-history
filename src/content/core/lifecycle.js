@@ -99,7 +99,6 @@ export function cleanupExtension() {
     // UPDATE: Hmm. It didn't happen the second time.
 
     // state we must cleanup
-    State.Sidebar.initialOpen = false;
     State.Sidebar.isOpen = null;
 }
 

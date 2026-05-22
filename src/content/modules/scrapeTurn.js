@@ -61,9 +61,10 @@ export async function scrapeAndSave(turnContainer, urlAtCompletion) {
         );
         const turnIndex = turnContainers.indexOf(turnContainer);
         if (turnIndex === -1) {
-            console.error(
+            // TODO: this gets hit every single time I make a new chat from a live chat. It's safe, but it should probably be fixed.
+            console.warn(
                 "Gemini Local History: turnContainer is not present in the DOM during scraping.",
-            ); // TODO: this should be a logger.
+            );
             return;
         }
 
@@ -177,4 +178,3 @@ function resolveUrl(urlAtCompletion) {
 
     return patchedUrl;
 }
-

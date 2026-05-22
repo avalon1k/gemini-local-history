@@ -34,8 +34,6 @@ export function injectArchiveStyles(cssText) {
         document.head.appendChild(style);
     }
 
-    if (!cssText) Logger.Styles.WARN_EMPTY_CSS();
-
     style.textContent = cssText;
 }
 
@@ -44,9 +42,10 @@ export function injectArchiveStyles(cssText) {
  * @returns {void}
  */
 export function removeArchiveStyles() {
-    const style = document.querySelector(Selectors.Custom.ARCHIVE_STYLE);
-    if (style) {
-        style.textContent = "";
+    const styles = document.querySelectorAll(Selectors.Custom.ARCHIVE_STYLE);
+    // dupe guard (idk why it's happening, but we need this)
+    if (styles.length) {
+        styles.forEach((s) => (s.textContent = ""));
     }
 }
 

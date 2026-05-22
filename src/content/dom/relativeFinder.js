@@ -41,8 +41,6 @@ export function sidebarItem(menuContainer) {
 
     const item = menuContainer.closest(".glh-item");
     if (!(item instanceof HTMLElement)) return null;
-    console.log("menuContainer: ", menuContainer);
-    console.log("item: ", item);
 
     const title = item.textContent?.trim() || "";
     return { item, title };
@@ -160,4 +158,29 @@ export function newestTurnContainer(liveView) {
     return turns.length > 0
         ? /** @type {HTMLElement} */ (turns[turns.length - 1])
         : null;
+}
+
+/**
+ * Finds the "Confirm" button within the overlayContainer.
+ * Scopes the search using the unique Activity link to remain language-agnostic.
+ * @param {HTMLElement | null} overlayContainer - Angular CDK overlay container.
+ * @returns {HTMLElement | null} The confirm button if found, otherwise null.
+ */
+export function confirmButton(overlayContainer) {
+    if (!(overlayContainer instanceof HTMLElement)) return null;
+
+    // 1. Structural Check: Does this overlay contain the New Chat "Activity" link?
+    // This URL is universal across all languages.
+    const activityLink = overlayContainer.querySelector(
+        'a[href*="myactivity.google.com/product/gemini"]',
+    );
+    if (!activityLink) return null;
+
+    // 2. Find the specific confirm button within the same overlay.
+    const btn = overlayContainer.querySelector(
+        Selectors.Gemini.OVERLAY_NEW_CHAT_DIALOG_CONFIRM_BUTTON,
+    );
+    if (!(btn instanceof HTMLElement)) return null;
+
+    return btn;
 }

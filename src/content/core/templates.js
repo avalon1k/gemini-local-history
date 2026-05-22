@@ -92,7 +92,7 @@ export const Sidebar = {
             class="mdc-list-item__content"><span
                 class="mat-mdc-list-item-unscoped-content mdc-list-item__primary-text"><span
                     _ngcontent-ng-c1004263765="" class="label-and-badge ng-star-inserted"><span
-                        _ngcontent-ng-c1004263765="" class="glh-item-title  title-text gds-emphasized-body-s">
+                        _ngcontent-ng-c1004263765="" class="glh-item-title  title-text gds-body-s">
                     </span></span></span></span>
         <div _ngcontent-ng-c1004263765="" matlistitemmeta=""
             class="mat-mdc-list-item-meta mdc-list-item__end trailing-content gmat-override"></div>

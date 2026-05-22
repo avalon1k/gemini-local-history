@@ -7,7 +7,6 @@
  * persistent state, even for flags only one module reads.
  */
 export const State = {
-
     // ── Session ─────────────────────────────────────────────────────────
     // Set once at bootstrap. Never reset across extension restart cycles.
     Session: {
@@ -51,9 +50,6 @@ export const State = {
          */
         styleController: null,
 
-        /** @type {import("content/core/scrapeController.js").ScrapeController | null} */
-        controller: null,
-
         /**
          * Guards activityStatus() against re-entrancy during the async
          * browser.storage read/write in detector.js.
@@ -94,12 +90,6 @@ export const State = {
     // ── Sidebar ─────────────────────────────────────────────────────────
     Sidebar: {
         /**
-         * Tracks the initial open-state check. Needed to handle the
-         * activity OFF → ON → OFF cycle without UI flicker.
-         */
-        initialOpen: false,
-
-        /**
          * Last known sidebar open/closed state.
          * null = unknown (before first toggle observed).
          * NOTE: Only tracks *subsequent* toggles, not the initial state.
@@ -127,6 +117,19 @@ export const State = {
     Search: {
         /** One-time init guard for search.js listener registration. */
         initialized: false,
+    },
+
+    // ── New Chat ────────────────────────────────────────────────────────
+    NewChat: {
+        /** One-time init guard for newChat.js listener registration. */
+        initialized: false,
+
+        /**
+         * Tracks confirm buttons that have already been processed to avoid
+         * attaching duplicate listeners.
+         * @type {WeakSet<HTMLElement>}
+         */
+        processedConfirmButtons: new WeakSet(),
     },
 
     // NOTE: Modules do NOT clean up their internal event listeners on

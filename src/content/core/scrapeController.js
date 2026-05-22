@@ -4,84 +4,87 @@ import * as Events from "content/core/customEvents.js";
 import * as Selectors from "content/core/selectors.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 
+/** @type {number} */
+let currentDebounceMs = 800;
+
+/** @type {HTMLElement | null} */
+let liveTurnContainer = null;
+
+/** @type {string} */
+let liveTurnUrl = "";
+
+let timer = null;
+
 /**
- * Controller for managing turn scraping timers and synchronization.
+ * Dispatches the DOM_TURN_COMPLETED event with the current turn container and URL.
+ * @returns {void}
  */
-export class ScrapeController {
-    /**
-     * @param {number} [debounceMs=800] - Quiet time before triggering event.
-     */
-    constructor(debounceMs = 800) {
-        this.debounceMs = debounceMs;
-        /** @type {HTMLElement | null} */
-        this.liveTurnContainer = null;
-        /** @type {string} */
-        this.liveTurnUrl = "";
+function handleTurnCompleted() {
+    if (!liveTurnContainer) return;
+    Events.dispatch(
+        Events.Type.DOM_TURN_COMPLETED,
+        {
+            url: liveTurnUrl,
+            turnContainer: liveTurnContainer,
+        },
+        "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched (Debounced)",
+    );
+}
 
-        // Initialize the timer instance
-        this.timer = Utils.createTimer(this.debounceMs, () => {
-            if (!this.liveTurnContainer) return;
+/**
+ * Initialize the scrape controller with a debounce duration.
+ * @param {number} [debounceMs=800] - Quiet time before triggering event.
+ * @returns {void}
+ */
+export function init(debounceMs = 800) {
+    currentDebounceMs = debounceMs;
+    liveTurnContainer = null;
+    liveTurnUrl = "";
 
-            Events.dispatch(
-                Events.Type.DOM_TURN_COMPLETED,
-                {
-                    url: this.liveTurnUrl,
-                    turnContainer: this.liveTurnContainer,
-                },
-                "Gemini Local History: DOM_TURN_COMPLETED Event Dispatched (Debounced)"
-            );
-        });
+    if (timer) {
+        timer.cancel();
     }
 
-    /**
-     * Handle DOM mutations inside the live chat view.
-     * @param {HTMLElement} el - Mutated element.
-     * @param {HTMLElement} liveView - The overall live view element.
-     * @returns {void}
-     */
-    handleMutation(el, liveView) {
-        const newestTurn = RelativeFind.newestTurnContainer(liveView);
-        if (!newestTurn) return;
+    timer = Utils.createTimer(currentDebounceMs, handleTurnCompleted);
+}
 
-        // Only respond to mutations within the newest turn
-        const isNewest = el.closest(Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER) === newestTurn;
-        if (!isNewest) return;
+/**
+ * Handle DOM mutations inside the live chat view.
+ * @param {HTMLElement} el - Mutated element.
+ * @param {HTMLElement} liveView - The overall live view element.
+ * @returns {void}
+ */
+export function handleMutation(el, liveView) {
+    const newestTurn = RelativeFind.newestTurnContainer(liveView);
+    if (!newestTurn) return;
 
-        // Guard: Only start/restart the timer if the newest turn is fully initialized with both query and response
-        const components = RelativeFind.turnComponents(newestTurn);
-        if (!components.userQuery || !components.modelResponse) return;
+    // Only respond to mutations within the newest turn
+    const isNewest =
+        el.closest(Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER) === newestTurn;
+    if (!isNewest) return;
 
-        // If we're already observing this turn, simply restart the timer
-        if (this.liveTurnContainer === newestTurn) {
-            this.timer?.start(this.debounceMs);
-            return;
-        }
+    // Guard: Only start/restart the timer if the newest turn is fully initialized with both query and response (ignores Greeting/"New Chat")
+    const components = RelativeFind.turnComponents(newestTurn);
+    if (!components.userQuery || !components.modelResponse) return;
 
-        // A brand new turn has started, initialize tracking
-        this.liveTurnContainer = newestTurn;
-        this.liveTurnUrl = window.location.href;
-        this.timer?.start(this.debounceMs);
+    // If we're already observing this turn, simply restart the timer
+    if (liveTurnContainer === newestTurn) {
+        timer?.start(currentDebounceMs);
+        return;
     }
 
-    /**
-     * Flush any pending scrape synchronously and reset internal state.
-     * @returns {void}
-     */
-    flush() {
-        this.timer?.cancel();
+    // A brand new turn has started, initialize tracking
+    liveTurnContainer = newestTurn;
+    liveTurnUrl = window.location.href;
+    timer?.start(currentDebounceMs);
+}
 
-        if (!this.liveTurnContainer) return;
-
-        Events.dispatch(
-            Events.Type.DOM_TURN_COMPLETED,
-            {
-                url: this.liveTurnUrl,
-                turnContainer: this.liveTurnContainer,
-            },
-            "Gemini Local History: Final Scrape Flush"
-        );
-
-        this.liveTurnContainer = null;
-        this.liveTurnUrl = "";
-    }
+/**
+ * Tear down the scrape controller and reset state.
+ * @returns {void}
+ */
+export function destroy() {
+    timer?.cancel();
+    liveTurnContainer = null;
+    liveTurnUrl = "";
 }
