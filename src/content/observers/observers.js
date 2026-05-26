@@ -49,7 +49,7 @@ export function initGlobal() {
  * @returns {void}
  */
 export function initActivity() {
-    Activity.nagBoxObserver();
+    Activity.activityObserver();
 }
 
 /**

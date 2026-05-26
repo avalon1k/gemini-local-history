@@ -148,5 +148,9 @@ export async function extensionStatus() {
  */
 export async function activityStatus() {
     await Utils.waitForElement(Find.activityAnchor);
-    return !Boolean(Find.nagBox()); // Inverted: true = ON
+
+    // TODO: we should really be using strings for this. It's too confusing to track bools with OFF/ON
+
+    // if we find nagBox -> activity OFF (false), otherwise activity ON (true)
+    return !Boolean(Find.nagBox());
 }

@@ -4,7 +4,8 @@ gemini-p {
     display: block;
     margin-block-start: 1em;
     margin-block-end: 1em;
-    unicode-bidi: isolate; /* Standard UA stylesheet rules for <p> */
+    unicode-bidi: isolate;
+    /* Standard UA stylesheet rules for <p> */
 }
 
 /* toggled on click of an item */
@@ -12,38 +13,25 @@ a.glh-selected {
     background-color: var(--lumi-sys-color--surface-dim) !important;
     color: white !important;
 }
+
 a.glh-selected .glh-item-title {
-    --gds-type-scale-default-rond: var(
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-rond
-    );
+    --gds-type-scale-default-rond: var(--gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-rond);
     font-family:
         Google Sans Flex,
         Google Sans,
         Helvetica Neue,
         sans-serif;
-    font-size: var(
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-size
-    );
-    font-weight: var(
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-weight
-    );
-    letter-spacing: var(
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-tracking
-    );
-    line-height: var(
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-line-height
-    );
-    --gds-type-scale-default-wdth: var(
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-width
-    );
+    font-size: var(--gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-size);
+    font-weight: var(--gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-weight);
+    letter-spacing: var(--gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-tracking);
+    line-height: var(--gem-sys-typography-type-scale-emphasized--emphasized-body-s-line-height);
+    --gds-type-scale-default-wdth: var(--gem-sys-typography-type-scale-emphasized--emphasized-body-s-font-width);
     font-variation-settings:
         var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
         var(--gds-type-scale-default-rond);
 }
 
-a.glh-selected
-    ~ .hovered-trailing-content
-    .gem-conversation-actions-menu-button {
+a.glh-selected~.hovered-trailing-content .gem-conversation-actions-menu-button {
     visibility: visible;
 }
 
@@ -63,7 +51,7 @@ input-container.glh-hidden * {
 }
 
 /* Hides the "Activity is off" nag box while keeping it in the DOM as an activity sentinel */
-.glh-hidden-nag-box {
+.glh-activity-hidden {
     display: none !important;
 }
 
@@ -72,18 +60,16 @@ input-container.glh-hidden * {
     display: none !important;
 }
 
-.glh-anchor-hidden {
-    display: none !important;
-}
-
 .glh-item:hover .glh-item-button {
     visibility: visible !important;
 }
+
 /* Precise sizing for the local history logo icon */
 .glh-logo-icon {
     width: 20px;
     height: 20px;
-    flex-shrink: 0; /* Ensure the SVG shield never shrinks */
+    flex-shrink: 0;
+    /* Ensure the SVG shield never shrinks */
 }
 
 #liveView {

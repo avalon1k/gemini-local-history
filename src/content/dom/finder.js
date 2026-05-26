@@ -21,18 +21,13 @@ export function chatStage() {
 
 /**
  * Finds the native Gemini sidebar scroller.
- * Guards until either convList or nagBox is present (needed for sidebar init).
  * @returns {HTMLElement | null}
  */
 export function sidebarScroller() {
     const scroller = document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER);
     if (!(scroller instanceof HTMLElement)) return null;
 
-    const convList = scroller.querySelector(
-        Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
-    );
-    if (convList || nagBox()) return scroller;
-    return null;
+    return scroller;
 }
 
 /**
@@ -75,23 +70,6 @@ export function nagBox() {
 }
 
 /**
- * Finds the .chat-history element inside the sidebar scroller.
- * Used as the stable anchor for the activity observer.
- * Guards until nagBox or convList is present.
- * @returns {HTMLElement | null}
- */
-export function activityAnchor() {
-    const el = document.querySelector(Selectors.Gemini.ACTIVITY_CHAT_HISTORY);
-    if (!(el instanceof HTMLElement)) return null;
-
-    const convList = el.querySelector(
-        Selectors.Gemini.SIDEBAR_CONVERSATION_LIST,
-    );
-    if (nagBox() || convList) return el;
-    return null;
-}
-
-/**
  * Finds the native search window container on the search page.
  * @returns {HTMLElement | null}
  */
@@ -113,12 +91,24 @@ export function chatSidenavContent() {
 }
 
 /**
- * Finds the live view zero state container
- * This is used to determine when "Videos" is clicked from sidebar as there is no /videos route.
- * Google just resets to /app with a "Create videos" card in the live view.
+ * Finds the native .chat-history element.
  * @returns {HTMLElement | null}
  */
-export function videoAnchor() {
-    const el = document.querySelector(Selectors.Gemini.CHAT_STAGE_VIDEO_ANCHOR);
-    return el instanceof HTMLElement ? el : null;
+export function chatHistory() {
+    const chatHistory = document.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
+    return chatHistory instanceof HTMLElement ? chatHistory : null;
+}
+
+/**
+ * Finds the necessary prerequisite DOM anchor elements required before Find.nagBox().
+ * 
+ * NOTE: We could probably just look for <infinite-scroller>, but this is safer.
+ * 
+ * @returns {boolean} - Returns true if the native chats expandable section or chat history element exist.
+ */
+export function activityAnchor() {
+    const nativeChats = document.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHATS);
+    if (nativeChats) return true;
+    if (chatHistory()) return true;
+    return false;
 }

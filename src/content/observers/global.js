@@ -17,16 +17,20 @@ import {
 export async function sidebarObserver() {
     const signal = Events.getGroupSignal("GLOBAL");
 
-    const infiniteScroller = await Utils.waitForElement(
+    const scroller = await Utils.waitForElement(
         Find.sidebarScroller,
         100,
         signal,
     );
-    if (!infiniteScroller) return;
+    if (!scroller) return;
 
-    initSidebar(infiniteScroller);
+    // Wait for nagBox to exist (needed for sidebar init)
+    // NOTE: sidebarObserver() only fires on activity OFF, so this is safe.
+    await Utils.waitForElement(Find.nagBox, 100, signal);
 
-    const stopObserver = Utils.watchElement(infiniteScroller, {
+    initSidebar(scroller);
+
+    const stopObserver = Utils.watchElement(scroller, {
         onAttribute: Detect.sidebarMutation,
         config: {
             attributes: true,
@@ -57,3 +61,7 @@ export function styleObserver() {
 
     Logger.Observers.LOG_STYLE();
 }
+
+// TODO: we will have to restore the old overlay observer
+// so we can detect and delete the nag popup from scrolling in the sidebar
+//  ["Couldn’t load pinned chats. Try reloading this page."]

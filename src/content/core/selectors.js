@@ -10,8 +10,9 @@
  * @enum {string}
  */
 export const Gemini = Object.freeze({
-    SIDEBAR_CONVERSATION_LIST: "conversations-list",
     SIDEBAR_NAG_BOX: '[data-test-id="bard-activity-disabled-message"]',
+    SIDEBAR_NATIVE_CHAT_HISTORY: 'infinite-scroller:not([data-test-id="chat-history-container"]) > .chat-history',
+    SIDEBAR_NATIVE_CHATS: 'expandable-section[data-test-id="chats-expandable-section"]',
     SIDEBAR_SCROLLER:
         'infinite-scroller:not([data-test-id="chat-history-container"])',
     SIDEBAR_CONVERSATION_ITEMS_CONTAINER: ".conversation-items-container",
@@ -56,10 +57,6 @@ export const Gemini = Object.freeze({
         'div.avatar_primary_animation[data-test-lottie-animation-status="completed"]',
 
     GOOGLE_ACCOUNT: 'a[href^="https://accounts.google.com/SignOutOptions"]',
-
-    ACTIVITY_CHAT_HISTORY:
-        'infinite-scroller:not([data-test-id="chat-history-container"]) .chat-history',
-
     SEARCH_WINDOW_CONTAINER: ".search-window-container",
     SEARCH_INPUT: 'input[data-test-id="search-input"]',
     SEARCH_CONTAINER: ".search-container",

@@ -39,33 +39,29 @@ export function sidebarMutation(infiniteScroller) {
 }
 
 /**
- * Detects activity status changes via nagBox insertion/removal in .chat-history.
- * Called for both onAdded and onRemoved by the activity observer.
+ * Detects activity status changes by observing the addition or removal of the native .chat-history.
+ * 
+ * When activity is OFF, Gemini inserts the native .chat-history container (containing the nagBox)
+ * directly into the sidebar scroller. When activity is ON, it removes it.
  *
- * NOTE: node.isConnected is reliable here because MutationObserver callbacks fire
- * *after* the mutation is applied. A removed node is already detached (false),
- * an added node is already attached (true).
- *
- * @param {HTMLElement} node
+ * @param {HTMLElement} el - The added or removed element.
  * @returns {Promise<void>}
  */
-export async function nagBoxMutation(node) {
+export async function activityMutation(el) {
     if (activityStatusLock) return;
 
-    // TODO: this is not coming back on from activity OFF -> ON -> OFF
-    // nagBox is still showing at that point. Logs do not detect status change.
-
-    // Guard: only react to the nag box itself, not the shim or other children
-    if (!node.matches?.(Selectors.Gemini.SIDEBAR_NAG_BOX)) return;
+    // Target only the native chat history container direct child
+    if (!el.classList.contains("chat-history")) return;
 
     activityStatusLock = true;
 
-    // Removed → activity ON (true); Added → activity OFF (false)
-    const currentStatus = !node.isConnected;
+    // Detached (isConnected is false) -> activity is ON (true)
+    // Attached (isConnected is true)  -> activity is OFF (false)
+    const currentStatus = !el.isConnected;
 
-    // Purge stale hidden nagBoxes only on the onAdded path (fresh nagBox inserted)
-    if (node.isConnected) {
-        Utils.removeElementsByClass("glh-hidden-nag-box");
+    // Clean up hidden wrapper classes when the native history is added (activity OFF)
+    if (el.isConnected) {
+        Utils.removeElementsByClass("glh-activity-hidden");
     }
 
     const storage = await browser.storage.local.get("ACTIVITY_STATUS");

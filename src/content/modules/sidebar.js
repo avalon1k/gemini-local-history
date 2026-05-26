@@ -6,6 +6,7 @@ import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import * as Dialogs from "content/modules/dialogs.js";
 import * as Router from "content/core/router.js";
+import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
@@ -150,16 +151,10 @@ export function initSidebar(infiniteScroller) {
  * @returns {Promise<void>}
  */
 export async function renderLocalHistorySidebar(infiniteScroller) {
-    // NOTE: keep in mind the reason for the:
-    // ["Couldn’t load pinned chats. Try reloading this page."]
-    // overlay/tooltip nag is due to sidebar scrolling. I will most likely need an observer to fix it (immediately delete it)
-
     // TODO: maybe we should not remove existing elements.
     // The sidebar is stable while closed, so we can actually just update it while hidden.
     // I forgot why I initially did this, but I believe it was because of dupes.
     removeSidebarElements();
-
-    // TODO: this should remove the nagBox and insert header, convList, and GLH SVG when there are no chats.
 
     // TODO: Check if a sidebar item with data-glh-sidebar-url already exists in the sidebar. If it does, update its title or pin class inline, instead of replacing it.
 
@@ -175,9 +170,9 @@ export async function renderLocalHistorySidebar(infiniteScroller) {
     );
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
-    const anchor = infiniteScroller.querySelector(".chat-history");
-    anchor.parentNode.insertBefore(shim, anchor.nextSibling);
-    anchor.classList.add("glh-anchor-hidden"); // This hides the nagBox but preserves the existing chat DOM
+    const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY)
+    chatHistory.parentNode.insertBefore(shim, chatHistory);
+    chatHistory.classList.add("glh-activity-hidden");
 }
 
 /**

@@ -4,7 +4,7 @@ import * as Find from "content/dom/finder.js";
 import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
 import { Logger } from "content/core/logger.js";
-import { createWrapperDom, setupListeners } from "content/modules/views.js";
+import { createWrapperDom } from "content/modules/views.js";
 import { initScrapeTurn } from "content/modules/scrapeTurn.js";
 import {
     initTurnSignal,
