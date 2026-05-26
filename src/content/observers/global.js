@@ -5,7 +5,6 @@ import * as Detect from "content/dom/detector.js";
 import * as Utils from "content/core/utils.js";
 import { Logger } from "content/core/logger.js";
 import { initSidebar } from "content/modules/sidebar.js";
-import { initNewChat } from "content/modules/newChat.js";
 import {
     initStyleScraper,
     handleStyle,
@@ -57,32 +56,4 @@ export function styleObserver() {
     signal.addEventListener("abort", stopObserver);
 
     Logger.Observers.LOG_STYLE();
-}
-
-/**
- * Self-contained overlay observer for dialogs like New Chat.
- * @returns {Promise<void>}
- */
-export async function overlayObserver() {
-    const signal = Events.getGroupSignal("GLOBAL");
-
-    const overlayContainer = await Utils.waitForElement(
-        Find.overlayContainer,
-        1000,
-        signal,
-    );
-    if (!overlayContainer) return;
-
-    initNewChat();
-
-    const stopObserver = Utils.watchElement(overlayContainer, {
-        onAdded: () => Detect.overlayMutation(overlayContainer),
-        config: {
-            childList: true,
-            subtree: true, // subtree is necessary due to rendering race condition
-        },
-    });
-    signal.addEventListener("abort", stopObserver);
-
-    Logger.Observers.LOG_OVERLAY();
 }

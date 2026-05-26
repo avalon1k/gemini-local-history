@@ -8,6 +8,7 @@ import * as Search from "content/modules/search.js";
 import * as Db from "content/db.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
 import * as Views from "content/modules/views.js";
+import * as GlobalClick from "content/modules/globalClick.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
@@ -31,6 +32,9 @@ export async function startExtension() {
 
         // Setup app-view switching listener
         Views.setupListeners();
+
+        // Setup Global click listener
+        GlobalClick.setupListeners();
 
         // Initial check for /app or /search (before message listener is ready)
         if (Router.isAppUrl(window.location.href)) {

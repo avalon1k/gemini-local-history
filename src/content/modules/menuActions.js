@@ -65,6 +65,15 @@ export async function renameChat(url, newTitle, item) {
  * @returns {Promise<void>}
  */
 export async function deleteChat(url, item) {
+
+    // TODO: we aren't properly handling live chat deletions.
+    // Currently, if a live chat is deleted, it works, but subsequent turns in the chat do not save it again.
+    // Idk if we should be handling that edge case, or not.
+    // Regardless, RESET_TO_LIVE is wrong. It does not bring us back to the initial Greeting page.
+    // it just deletes it from our end.
+    // 
+    // we either need to reset the user to the greeting page, OR save subsequent turns after deleting the active  chat.
+    // That will require special handling in turnSignal. 
     try {
         const success = await Db.deleteFullChat(url);
         if (!success) throw new Error(`deleteChat failed for url: ${url}`);

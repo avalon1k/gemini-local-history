@@ -87,13 +87,15 @@ const groups = {};
  * @param {string} groupName
  * @param {CustomEventName | string} eventName
  * @param {EventListener} callback
+ * @param {object} [opts={}]
  * @returns {void}
  */
-export function listenGroup(groupName, eventName, callback) {
+export function listenGroup(groupName, eventName, callback, opts = {}) {
     if (!groups[groupName]) {
         groups[groupName] = new AbortController();
     }
-    window.addEventListener(eventName, callback, { signal: groups[groupName].signal });
+    opts.signal = groups[groupName].signal;
+    window.addEventListener(eventName, callback, opts);
 }
 
 /**

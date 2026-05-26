@@ -111,3 +111,14 @@ export function chatSidenavContent() {
     );
     return el instanceof HTMLElement ? el : null;
 }
+
+/**
+ * Finds the live view zero state container
+ * This is used to determine when "Videos" is clicked from sidebar as there is no /videos route.
+ * Google just resets to /app with a "Create videos" card in the live view.
+ * @returns {HTMLElement | null}
+ */
+export function videoAnchor() {
+    const el = document.querySelector(Selectors.Gemini.CHAT_STAGE_VIDEO_ANCHOR);
+    return el instanceof HTMLElement ? el : null;
+}

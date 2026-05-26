@@ -21,7 +21,6 @@ export function handleNavigation(url) {
     // /app -> /app/<hash> || /app/<hash> -> /app (ignore)
     if (onApp && wasOnApp) return;
 
-
     // /app -> non-app
     if (wasOnApp) {
         // if we had a live chat, and navigated to delete routes -> live chat is gone
@@ -30,21 +29,25 @@ export function handleNavigation(url) {
         }
 
         ViewStyles.removeArchiveStyles(); // safe
+        Logger.Route.APP_ROUTE_EXIT();
         Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
     }
 
     // /search -> non-search
     if (wasOnSearch) {
+        Logger.Route.SEARCH_ROUTE_EXIT();
         Events.dispatch(Events.Type.SEARCH_ROUTE_EXIT, {});
     }
 
     // non-app -> /app
     if (onApp) {
+        Logger.Route.APP_ROUTE_ENTERED();
         Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
         return;
     }
 
     if (onSearch) {
+        Logger.Route.SEARCH_ROUTE_ENTERED();
         Events.dispatch(Events.Type.SEARCH_ROUTE_ENTERED, {});
         return;
     }
@@ -110,14 +113,16 @@ export async function navigateToChat(clickedUrl) {
     try {
         const onApp = isAppUrl(window.location.href);
 
+        // If we're not on an app URL, we need to navigate to one to regenerate the wrapper DOM.
         if (!onApp) {
-            const url =
+            // Logic to not kill the existing liveView.
+            const restoreUrl =
                 clickedUrl === State.Nav.liveViewUrl ? clickedUrl : "/app";
 
-            Logger.Router.LOG_OUTSIDE_APP(url);
+            Logger.Router.LOG_OUTSIDE_APP(restoreUrl);
             ViewStyles.toggleViewFlicker(true);
 
-            history.pushState(null, "", url);
+            history.pushState(null, "", restoreUrl);
             window.dispatchEvent(new Event("popstate"));
 
             // Wait for observers to re-init and wrap the newly rendered chat stage
@@ -129,6 +134,17 @@ export async function navigateToChat(clickedUrl) {
             clickedUrl === State.Nav.liveViewUrl
                 ? Events.Mode.LIVE
                 : Events.Mode.ARCHIVE;
+
+        // OPTIONAL: makes archives URLs show in URL bar
+        if (mode === Events.Mode.ARCHIVE) {
+            const hash = clickedUrl.split("/app/")[1];
+            const archiveUrl = clickedUrl.replace(`/app/${hash}`, `/app#archive=${hash}`);
+
+            history.pushState(null, "", archiveUrl);
+
+        } else {
+            history.pushState(null, "", clickedUrl);
+        }
 
         Events.dispatch(
             Events.Type.APP_VIEW_SWITCH,

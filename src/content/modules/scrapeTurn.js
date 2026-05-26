@@ -110,6 +110,9 @@ export async function scrapeAndSave(turnContainer, url) {
 function buildTurnData(userQuery, modelResponse, turnContainer, turnIndex) {
     const queryLines = userQuery.querySelectorAll(".query-text-line");
 
+
+    // TODO: make this use the <title> in <head>.
+    // gemini *does* create an AI summary of the first prompt, but only in <title> for some reason.
     let promptText = Array.from(queryLines)
         .map((line) =>
             line instanceof HTMLElement ? line.textContent.trim() : "",
@@ -122,6 +125,8 @@ function buildTurnData(userQuery, modelResponse, turnContainer, turnIndex) {
             ? modelResponse.textContent.trim()
             : "";
 
+    // TODO: this should use the entire user-query text, and we should make sidebar.js truncate the displayed title.
+    // Do this so that /search can display longer results.
     const title =
         promptText.length > 35 ? promptText.substring(0, 35) : promptText;
 

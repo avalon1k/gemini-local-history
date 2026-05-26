@@ -41,8 +41,6 @@ export const Logger = {
     },
     Search: {
         LOG_INITIALIZED: () => console.log(`${p} initSearch() initialized`),
-        LOG_ROUTE_ENTERED: () => console.log(`${p} SEARCH_ROUTE_ENTERED triggered.`),
-        LOG_ROUTE_EXIT: () => console.log(`${p} SEARCH_ROUTE_EXIT triggered.`),
         LOG_DOM_SETUP: () => console.log(`${p} Setting up local search DOM.`),
         LOG_CACHE_REFRESHED: (n) => console.log(`${p} Refreshed chat cache with: ${n} chats.`),
         LOG_SYNC: () => console.log(`${p} Sync event. Re-hydrating cache.`),
@@ -76,6 +74,12 @@ export const Logger = {
         LOG_OUTSIDE_APP: (url) => console.log(`${p} Outside /app. Navigating to ${url} first.`),
         ERR_NAV_FAILED: (e) => console.error(`${p} Navigation to chat failed:`, e),
     },
+    Route: {
+        APP_ROUTE_ENTERED: () => console.log(`${p} APP_ROUTE_ENTERED`),
+        APP_ROUTE_EXIT: () => console.log(`${p} APP_ROUTE_EXIT`),
+        SEARCH_ROUTE_ENTERED: () => console.log(`${p} SEARCH_ROUTE_ENTERED`),
+        SEARCH_ROUTE_EXIT: () => console.log(`${p} SEARCH_ROUTE_EXIT`),
+    },
     Dialogs: {
         WARN_MENU_ELEMENTS: () => console.warn(`getActionMenuElements: failed to find all required elements.`),
         WARN_DELETE_ELEMENTS: () => console.warn(`getDeleteDialogElements: failed to find all required elements.`),
@@ -86,5 +90,9 @@ export const Logger = {
         WARN_NO_ARCHIVE_STYLE: () => console.warn(`${p} removeArchiveStyles() called but #archiveStyle not found.`),
         WARN_NO_INPUT: () => console.warn(`${p} Could not find input-container to toggle.`),
         ERR_NO_LIVE_VIEW: () => console.error(`${p} Live view not found`),
+    },
+    GlobalClick: {
+        LOG_INITIALIZED: () => console.log(`${p} GlobalClick listeners initialized.`),
+        LOG_CLICKED_TARGET: () => console.log(`${p} Clicked target for liveView update detected.`),
     },
 };

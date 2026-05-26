@@ -66,6 +66,8 @@ export const Gemini = Object.freeze({
     SEARCH_INPUT_CONTAINER: ".search-input-container",
     SEARCH_NO_RECENT_CONVERSATIONS: ".no-recent-conversations",
     SEARCH_ZERO_STATE: "search-zero-state",
+
+    GLOBAL_CLICK_VIDEOS: 'a[href="/videos"]',
 });
 
 

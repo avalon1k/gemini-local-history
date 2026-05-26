@@ -32,11 +32,9 @@ let cachedChats = [];
  */
 export function setupListeners() {
     Events.listenGroup("GLOBAL", Events.Type.SEARCH_ROUTE_ENTERED, () => {
-        Logger.Search.LOG_ROUTE_ENTERED();
         initSearch();
     });
     Events.listenGroup("GLOBAL", Events.Type.SEARCH_ROUTE_EXIT, () => {
-        Logger.Search.LOG_ROUTE_EXIT();
         cleanup();
     });
 }

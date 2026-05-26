@@ -41,7 +41,6 @@ export function initGlobal() {
 
     Global.sidebarObserver();
     Global.styleObserver();
-    Global.overlayObserver();
 }
 
 /**
