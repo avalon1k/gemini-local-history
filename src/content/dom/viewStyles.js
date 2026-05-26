@@ -20,7 +20,7 @@ export function toggleViewFlicker(hide) {
  * @returns {void}
  */
 export function injectArchiveStyles(cssText) {
-    let style = document.querySelector(Selectors.Custom.ARCHIVE_STYLE);
+    let style = document.querySelector("#archiveStyle");
 
     /* NOTE:
      * Fresh chats are not getting default gemini bg-color styles.
@@ -42,7 +42,7 @@ export function injectArchiveStyles(cssText) {
  * @returns {void}
  */
 export function removeArchiveStyles() {
-    const styles = document.querySelectorAll(Selectors.Custom.ARCHIVE_STYLE);
+    const styles = document.querySelectorAll("#archiveStyle");
     // dupe guard (idk why it's happening, but we need this)
     if (styles.length) {
         styles.forEach((s) => (s.textContent = ""));
@@ -142,18 +142,23 @@ export function showInputArea() {
 
 /**
  * Briefly injects the progress bar before a view switch, then removes it.
- * @param {HTMLElement} liveView
  * @returns {void}
  */
-export function toggleLoadingBar(liveView) {
+export function toggleLoadingBar() {
     const existingBarWrapper = document.querySelector(
-        Selectors.Custom.PROGRESS_BAR,
+        ".glh-progress-bar-wrapper",
     );
     if (existingBarWrapper) return;
 
     const barWrapper = Utils.createElementFromTemplate(
         Templates.Views.GLH_PROGRESS_BAR_WRAPPER,
     );
+
+    const liveView = document.querySelector("#liveView");
+    if (!liveView) {
+        Logger.Styles.ERR_NO_LIVE_VIEW();
+        return;
+    }
 
     liveView.insertAdjacentElement("beforebegin", barWrapper);
     setTimeout(() => barWrapper.remove(), 400);

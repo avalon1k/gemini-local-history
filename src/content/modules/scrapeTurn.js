@@ -1,6 +1,6 @@
 /* scrapeTurn.js */
 import * as Db from "content/db.js";
-import * as Events from "content/core/customEvents.js";
+import * as Events from "content/core/events.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
@@ -20,10 +20,8 @@ import { Logger } from "content/core/logger.js";
  * @returns {void}
  */
 export function initScrapeTurn() {
-    if (State.Scrape.initialized) return;
-    State.Scrape.initialized = true;
-
-    Events.listen(
+    Events.listenGroup(
+        "APP",
         Events.Type.DOM_TURN_COMPLETED,
         (/** @type {CustomEvent} */ { detail }) => {
             const { turnContainer, url } = detail;
@@ -41,10 +39,10 @@ export function initScrapeTurn() {
 /**
  * Extracts a completed turn from the conversation container and saves it.
  * @param {HTMLElement} turnContainer - The active live turn container.
- * @param {string} urlAtCompletion - The URL at the moment of completion.
+ * @param {string} url - The URL at the moment of turn signal event.
  * @returns {Promise<void>}
  */
-export async function scrapeAndSave(turnContainer, urlAtCompletion) {
+export async function scrapeAndSave(turnContainer, url) {
     const { userQuery, modelResponse } =
         RelativeFind.turnComponents(turnContainer);
     try {
@@ -62,9 +60,7 @@ export async function scrapeAndSave(turnContainer, urlAtCompletion) {
         const turnIndex = turnContainers.indexOf(turnContainer);
         if (turnIndex === -1) {
             // TODO: this gets hit every single time I make a new chat from a live chat. It's safe, but it should probably be fixed.
-            console.warn(
-                "Gemini Local History: turnContainer is not present in the DOM during scraping.",
-            );
+            Logger.ScrapeTurn.WARN_NOT_IN_DOM();
             return;
         }
 
@@ -75,7 +71,7 @@ export async function scrapeAndSave(turnContainer, urlAtCompletion) {
             turnIndex,
         );
 
-        const url = resolveUrl(urlAtCompletion); // this is still needed for canceled prompts
+        url = resolveUrl(url); // this is still needed for canceled prompts
 
         const chatData = {
             url,
@@ -86,10 +82,10 @@ export async function scrapeAndSave(turnContainer, urlAtCompletion) {
         await Db.saveChatTurn(chatData, turnData);
 
         // This avoids sending unnecessary update events to sidebar.js
-        if (!State.Nav.browserUrl.has(url)) {
+        if (!State.Nav.uniqueUrls.has(url)) {
             Logger.ScrapeTurn.LOG_UNIQUE_URL();
             Events.dispatch(Events.Type.APP_URL_UPDATE, { url });
-            State.Nav.browserUrl.add(url);
+            State.Nav.uniqueUrls.add(url);
             State.Nav.liveViewUrl = url;
         }
 
@@ -127,9 +123,7 @@ function buildTurnData(userQuery, modelResponse, turnContainer, turnIndex) {
             : "";
 
     const title =
-        promptText.length > 35
-            ? promptText.substring(0, 35) + "..."
-            : promptText;
+        promptText.length > 35 ? promptText.substring(0, 35) : promptText;
 
     return {
         title,
@@ -147,34 +141,23 @@ function buildTurnData(userQuery, modelResponse, turnContainer, turnIndex) {
  * Handles:
  * - all existing/valid chats and
  * - fresh chats: Google's URL hash bug on canceled prompts
- * - potential edge case where URL hash hydrates extremely late.
- * @param {string} urlAtCompletion
+ * @param {string} url
  * @returns {string}
  */
-function resolveUrl(urlAtCompletion) {
+function resolveUrl(url) {
     const isGeneric = (url) => url.match(/\/app($|\?)/);
     const isValid = (url) => url.includes("/app/") && !isGeneric(url);
 
-    const currentUrl = window.location.href;
-
     // 1. If we already had a specific chat ID at completion, use it.
-    if (isValid(urlAtCompletion)) {
-        return urlAtCompletion;
-    }
-
-    // 2. If Google upgraded the URL during our 1s wait, use that real ID!
-    if (isValid(currentUrl)) {
-        return currentUrl;
+    if (isValid(url)) {
+        return url;
     }
 
     // 3. Fallback: We are still generic  Apply a custom hash. (cancelled/bugged, forever stuck).
     const hash = Utils.generateHexHash(16);
-    const patchedUrl = urlAtCompletion.replace(/\/app.*/, `/app/${hash}`);
+    const patchedUrl = url.replace(/\/app.*/, `/app/${hash}`);
 
-    // Update the address bar only if we haven't navigated away from the generic /app page.
-    if (isGeneric(currentUrl)) {
-        history.pushState(null, "", patchedUrl); // will not cause a refresh.
-    }
+    history.pushState(null, "", patchedUrl); // will not cause a refresh.
 
     return patchedUrl;
 }

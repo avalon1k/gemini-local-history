@@ -178,17 +178,7 @@ export async function saveStyles(url, { newStyleIds, newStyles }) {
 export async function getRecentChatList(limit = 25, email) {
     const chats = await db.chats.where("email").equals(email).toArray();
 
-    chats.sort((a, b) => {
-        // 1. Pinned chats always float to the top
-        if (a.pinned && !b.pinned) return -1;
-        if (!a.pinned && b.pinned) return 1;
-
-        // 2. If both are pinned (or both are unpinned), sort newest-first
-        if (a.timestamp > b.timestamp) return -1;
-        if (a.timestamp < b.timestamp) return 1;
-
-        return 0;
-    });
+    chats.sort(pinnedAndTimestamps);
 
     return chats.slice(0, limit);
 }
@@ -281,19 +271,27 @@ export async function updateTitle(url, newTitle) {
 export async function getAllChats(email) {
     const chats = await db.chats.where("email").equals(email).toArray();
 
-    chats.sort((a, b) => {
-        // 1. Pinned chats always float to the top
-        if (a.pinned && !b.pinned) return -1;
-        if (!a.pinned && b.pinned) return 1;
-
-        // 2. If both are pinned (or both are unpinned), sort newest-first
-        if (a.timestamp > b.timestamp) return -1;
-        if (a.timestamp < b.timestamp) return 1;
-
-        return 0;
-    });
+    chats.sort(pinnedAndTimestamps);
 
     return chats;
+}
+
+/**
+ * HELPER: Sorts chats by pinned status, then timestamp descending.
+ * @param {Chat} a
+ * @param {Chat} b
+ * @returns {number}
+ */
+function pinnedAndTimestamps(a, b) {
+    // 1. Pinned chats always float to the top
+    if (a.pinned && !b.pinned) return -1;
+    if (!a.pinned && b.pinned) return 1;
+
+    // 2. If both are pinned (or both are unpinned), sort newest-first
+    if (a.timestamp > b.timestamp) return -1;
+    if (a.timestamp < b.timestamp) return 1;
+
+    return 0;
 }
 
 /**

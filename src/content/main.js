@@ -1,19 +1,15 @@
 /* main.js */
 import * as Find from "content/dom/finder.js";
+import * as Observers from "content/observers/observers.js";
+import * as Lifecycle from "content/lifecycle.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
-import {
-    startExtension,
-    extensionStatus,
-    initLocalStorageListener as setupLocalStorageListener,
-} from "content/core/lifecycle.js";
-import { initActivityObserver } from "content/observers.js";
 
 Logger.Lifecycle.LOG_INJECTED(State.Session.instanceId);
 
 /**
  * Bootstraps the extension on page load.
- * Reads email and activity status, then starts if conditions are met.
+ * Reads email, activity status, and extension status, then starts if conditions are met.
  * @returns {Promise<void>}
  */
 async function bootstrap() {
@@ -25,16 +21,26 @@ async function bootstrap() {
     }
     State.Session.email = email;
 
-    const activityStatus = await initActivityObserver();
+    // 1. Get State
+    const activityStatus = await Lifecycle.activityStatus(); // true = ON
+    const extensionStatus = await Lifecycle.extensionStatus();
+
+    // 2. Save State
     Logger.Lifecycle.LOG_ACTIVITY(activityStatus);
     await browser.storage.local.set({ ACTIVITY_STATUS: activityStatus });
 
-    setupLocalStorageListener();
+    // 3. Attach Storage Listener
+    Lifecycle.setupLocalStorageListener();
 
-    // if Activity ON || extension disabled -> end here
-    if (activityStatus || !(await extensionStatus())) return;
+    // 4. activity OFF and extension ON
+    const shouldRun = !activityStatus && extensionStatus;
+    if (shouldRun) {
+        // Await boot so it fully finishes before we attach the DOM observer (avoid potential race)
+        await Lifecycle.startExtension();
+    }
 
-    startExtension();
+    // 5. Attach DOM Observer safely at the end (avoid potential race)
+    Observers.initActivity();
 }
 
 bootstrap();

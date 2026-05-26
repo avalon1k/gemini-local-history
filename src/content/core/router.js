@@ -1,11 +1,9 @@
 /* core/router.js */
-import * as Events from "content/core/customEvents.js";
-import * as Styles from "content/dom/viewStyles.js";
+import * as Events from "content/core/events.js";
+import * as ViewStyles from "content/dom/viewStyles.js";
 import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
-import { removeArchiveStyles } from "content/dom/viewStyles.js";
-import { initAppObservers, cleanupAppObservers } from "content/observers";
 
 /**
  * Toggle observer lifecycle when the URL changes.
@@ -14,43 +12,41 @@ import { initAppObservers, cleanupAppObservers } from "content/observers";
  */
 export function handleNavigation(url) {
     State.Nav.currentViewUrl = url;
+
     const onApp = isAppUrl(url);
     const onSearch = isSearchUrl(url);
-    const shouldCleanup = State.Observers.appActive;
+    const wasOnSearch = State.Search.active;
+    const wasOnApp = State.Observers.appActive;
 
     // /app -> /app/<hash> || /app/<hash> -> /app (ignore)
-    if (onApp && shouldCleanup) {
-        console.log("onApp && shouldCleanup (ignore)");
-        return;
+    if (onApp && wasOnApp) return;
+
+
+    // /app -> non-app
+    if (wasOnApp) {
+        // if we had a live chat, and navigated to delete routes -> live chat is gone
+        if (State.Nav.liveViewUrl && urlMatchesDeleteRoute(url)) {
+            State.Nav.liveViewUrl = "";
+        }
+
+        ViewStyles.removeArchiveStyles(); // safe
+        Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
     }
 
-    if (onApp && !shouldCleanup) {
-        console.log("onApp && !shouldCleanup");
-        initAppObservers();
-        return;
+    // /search -> non-search
+    if (wasOnSearch) {
+        Events.dispatch(Events.Type.SEARCH_ROUTE_EXIT, {});
     }
 
-    if (!onApp && shouldCleanup) {
-        console.log("!onApp && shouldCleanup");
-        removeArchiveStyles(); // safe
-        cleanupAppObservers();
-        Events.dispatch(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, {});
-    }
-
-    // if we had a live chat, and navigated to delete routes -> live chat is gone
-    if (State.Nav.liveViewUrl && urlMatchesDeleteRoute(url)) {
-        State.Nav.liveViewUrl = "";
+    // non-app -> /app
+    if (onApp) {
+        Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
         return;
     }
 
     if (onSearch) {
-        Events.dispatch(Events.Type.APP_SEARCH_ROUTE, {});
+        Events.dispatch(Events.Type.SEARCH_ROUTE_ENTERED, {});
         return;
-    }
-
-    // if we just navigated to /app (New Chat), clear any existing liveViewUrl that we had
-    if (urlMatchesNewChat(url)) {
-        State.Nav.liveViewUrl = "";
     }
 }
 
@@ -83,6 +79,11 @@ export function urlMatchesNewChat(url) {
 }
 
 /**
+ * Routes that delete #liveView and the wrapper DOM.
+ */
+const routesThatDeleteApp = ["/mystuff", "/notebooks/view", "/gems/view"];
+
+/**
  * Checks if a URL matches any route that triggers a state reset.
  * @param {string} url
  * @returns {boolean}
@@ -90,11 +91,6 @@ export function urlMatchesNewChat(url) {
 function urlMatchesDeleteRoute(url) {
     return routesThatDeleteApp.some((route) => url.includes(route));
 }
-
-/**
- * Routes that delete #liveView and the wrapper DOM.
- */
-const routesThatDeleteApp = ["/mystuff", "/notebooks/view", "/gems/view"];
 
 /**
  * Programmatically loads and navigates to a selected archived/local chat URL.
@@ -112,22 +108,21 @@ export async function navigateToChat(clickedUrl) {
     State.Nav.navigating = true;
 
     try {
-        const onApp = window.location.href.includes("/app");
+        const onApp = isAppUrl(window.location.href);
 
         if (!onApp) {
             const url =
                 clickedUrl === State.Nav.liveViewUrl ? clickedUrl : "/app";
 
             Logger.Router.LOG_OUTSIDE_APP(url);
-            Styles.toggleViewFlicker(true);
+            ViewStyles.toggleViewFlicker(true);
 
             history.pushState(null, "", url);
             window.dispatchEvent(new Event("popstate"));
 
             // Wait for observers to re-init and wrap the newly rendered chat stage
             const pollForArchive = () => document.getElementById("archiveView");
-            const { promise } = await Utils.waitForElement(pollForArchive, 100);
-            await promise;
+            await Utils.waitForElement(pollForArchive, 100);
         }
 
         const mode =
@@ -145,3 +140,4 @@ export async function navigateToChat(clickedUrl) {
         State.Nav.navigating = false;
     }
 }
+

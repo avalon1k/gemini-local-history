@@ -21,9 +21,9 @@ export function watchElement(
 
     // Merge defaults with user-provided config
     const mutationConfig = {
-        attributes: true,
-        childList: true,
-        subtree: true,
+        attributes: false,
+        childList: false,
+        subtree: false,
         ...config,
     };
 
@@ -49,26 +49,33 @@ export function removeElementsByClass(className) {
 
 /**
  * Polls until finderFn returns a truthy value, then resolves with that value.
- * @param {function(): any} finderFn - Logic to locate the target.
+ * If a signal is provided and aborts, clears the interval and resolves to null.
+ * 
+ * @template T
+ * @param {function(): T} finderFn - Logic to locate the target.
  * @param {number} [intervalMs=100] - Polling frequency.
- * @returns {Promise<{ promise: Promise<Object|HTMLElement>, stop: function(): void }>}
+ * @param {AbortSignal} [signal=null] - Optional signal to abort the polling.
+ * @returns {Promise<T | null>}
  */
-export async function waitForElement(finderFn, intervalMs = 100) {
-    let interval;
-    const promise = new Promise((resolve) => {
-        interval = setInterval(() => {
+export function waitForElement(finderFn, intervalMs = 100, signal = null) {
+    return new Promise((resolve) => {
+        if (signal?.aborted) return resolve(null);
+
+        const interval = setInterval(() => {
             const result = finderFn();
             if (result) {
                 clearInterval(interval);
                 resolve(result);
             }
         }, intervalMs);
-    });
 
-    return {
-        promise,
-        stop: () => clearInterval(interval),
-    };
+        if (signal) {
+            signal.addEventListener("abort", () => {
+                clearInterval(interval);
+                resolve(null);
+            }, { once: true });
+        }
+    });
 }
 
 /**

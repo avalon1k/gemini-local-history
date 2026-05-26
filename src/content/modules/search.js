@@ -1,15 +1,15 @@
 /* src/content/modules/search.js */
 import * as Find from "content/dom/finder.js";
 import * as RelativeFinder from "content/dom/relativeFinder.js";
-import * as Events from "content/core/customEvents.js";
+import * as Events from "content/core/events.js";
 import * as Utils from "content/core/utils.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Templates from "content/core/templates.js";
 import * as Db from "content/db.js";
+import * as Router from "content/core/router.js";
+import * as Sidebar from "content/modules/sidebar.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
-import { setSidebarItemAsSelectedByUrl } from "content/modules/sidebar.js";
-import { isSearchUrl, navigateToChat } from "content/core/router.js";
 
 /**
  * @typedef {import("content/db.js").Chat} Chat
@@ -24,43 +24,68 @@ import { isSearchUrl, navigateToChat } from "content/core/router.js";
 const MAX_CHARS_IN_SEARCH_RESULT_BODY = 200;
 
 /** @type {ChatWithTurns[]} */
-let cachedChats = []; // TODO: make this into State
+let cachedChats = [];
 
 /**
- * Initializes the search module listeners.
+ * Registers persistent listeners under GLOBAL for search route entry/exit.
  * @returns {void}
  */
-export function initSearch() {
-    if (State.Search.initialized) return;
-    State.Search.initialized = true;
-
-    Events.listen(Events.Type.APP_SEARCH_ROUTE, async () => {
-        Logger.Search.LOG_ROUTE_TRIGGERED();
-
-        await refreshCachedChats();
-
-        const { promise } = await Utils.waitForElement(
-            Find.searchWindowContainer,
-        );
-        const nativeSearch = await promise;
-        if (!nativeSearch) {
-            Logger.Search.WARN_NO_CONTAINER();
-            return;
-        }
-        createSearchWrapper(nativeSearch);
+export function setupListeners() {
+    Events.listenGroup("GLOBAL", Events.Type.SEARCH_ROUTE_ENTERED, () => {
+        Logger.Search.LOG_ROUTE_ENTERED();
+        initSearch();
     });
+    Events.listenGroup("GLOBAL", Events.Type.SEARCH_ROUTE_EXIT, () => {
+        Logger.Search.LOG_ROUTE_EXIT();
+        cleanup();
+    });
+}
 
-    // Sync cache when history changes in another tab
-    Events.onBroadcast(async (data) => {
-        if (!isSearchUrl(State.Nav.currentViewUrl)) return;
+/**
+ * Initializes the search route view, data cache, and transient listeners.
+ * @returns {Promise<void>}
+ */
+export async function initSearch() {
+    if (State.Search.active) return;
+    State.Search.active = true;
 
+    const signal = Events.getGroupSignal("SEARCH");
+
+    // 1. Fetch DB cache on Route Entry
+    await refreshCachedChats();
+    if (signal.aborted) return;
+
+    // 2. Poll for DOM Search Container
+    const nativeSearch = await Utils.waitForElement(
+        Find.searchWindowContainer,
+        100,
+        signal,
+    );
+    if (!nativeSearch) return;
+
+    createSearchWrapper(nativeSearch);
+
+    // 3. Sync cache when history changes in another tab
+    // (Registered on "SEARCH" group so it automatically cleans up when leaving route)
+    Events.onBroadcast("SEARCH", async (data) => {
         if (data?.mode === Events.Mode.BROADCAST_SYNC_HISTORY) {
             Logger.Search.LOG_SYNC();
+
             await refreshCachedChats();
         }
     });
 
     Logger.Search.LOG_INITIALIZED();
+}
+
+/**
+ * Tears down search route listeners and resets related state.
+ * @returns {void}
+ */
+export function cleanup() {
+    Events.cleanupGroup("SEARCH");
+    State.Search.active = false;
+    cachedChats = []; // Clear search cache on route exit
 }
 
 /**
@@ -115,7 +140,7 @@ function createSearchWrapper(nativeSearch) {
     );
     if (!(clearBtn instanceof HTMLElement)) return;
 
-    clearBtn.classList.add("glh-clear-btn-hidden"); // hide // TODO: this should be using new Selectors.Custom
+    clearBtn.classList.add("glh-clear-btn-hidden"); // hide
 
     const searchInputContainer = search.querySelector(
         Selectors.Gemini.SEARCH_CONTAINER,
@@ -189,7 +214,7 @@ function handleSearchInput(event, clearBtn, search) {
  */
 function handleClearInput(clearBtn, searchInput, search) {
     searchInput.value = "";
-    clearBtn.classList.add("glh-clear-btn-hidden"); // TODO: use Selectors.Custom for this
+    clearBtn.classList.add("glh-clear-btn-hidden");
     renderSearchResults(search, "");
 }
 
@@ -280,15 +305,7 @@ function createRecentChatItem(chat) {
     item.querySelector(".date").textContent = Utils.formatDate(chat.timestamp);
 
     // <----Recent item event listeners----------------------------------------->
-    const onActivate = async () => {
-        await navigateToChat(chat.url);
-        const infiniteScroller = /** @type {HTMLElement} */ (
-            document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER)
-        );
-        if (RelativeFinder.isSidebarOpen(infiniteScroller)) {
-            setSidebarItemAsSelectedByUrl(chat.url);
-        }
-    };
+    const onActivate = async () => await activateChat(chat.url);
 
     // TODO: make arrow keys focus items
     item.addEventListener("click", onActivate);
@@ -391,15 +408,7 @@ function createSearchResultItem(result, query) {
     dateEl.textContent = Utils.formatDate(chatWithTurns.timestamp);
 
     // <----Result item event listeners----------------------------------------->
-    const onActivate = async () => {
-        await navigateToChat(chatWithTurns.url);
-        const infiniteScroller = /** @type {HTMLElement} */ (
-            document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER)
-        );
-        if (RelativeFinder.isSidebarOpen(infiniteScroller)) {
-            setSidebarItemAsSelectedByUrl(chatWithTurns.url);
-        }
-    };
+    const onActivate = async () => await activateChat(chatWithTurns.url);
 
     // TODO: make arrow keys focus items
     item.addEventListener("click", onActivate);
@@ -479,5 +488,20 @@ async function refreshCachedChats() {
         Logger.Search.LOG_CACHE_REFRESHED(cachedChats.length);
     } catch (e) {
         Logger.Search.ERR_CACHE_FAILED(e);
+    }
+}
+
+/**
+ * Shared helper to navigate to a chat and select its sidebar item.
+ * @param {string} url
+ * @returns {Promise<void>}
+ */
+async function activateChat(url) {
+    await Router.navigateToChat(url);
+    const infiniteScroller = /** @type {HTMLElement} */ (
+        document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER)
+    );
+    if (RelativeFinder.isSidebarOpen(infiniteScroller)) {
+        Sidebar.setSidebarItemAsSelectedByUrl(url);
     }
 }

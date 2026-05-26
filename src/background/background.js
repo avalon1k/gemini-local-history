@@ -1,5 +1,5 @@
 /* background.js */
-import * as Events from "content/core/customEvents.js";
+import * as Events from "content/core/events.js";
 
 browser.webNavigation.onHistoryStateUpdated.addListener((details) => {
     browser.tabs

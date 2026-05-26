@@ -1,12 +1,12 @@
 /* sidebar.js */
 import * as Db from "content/db.js";
-import * as Events from "content/core/customEvents.js";
+import * as Events from "content/core/events.js";
 import * as Templates from "content/core/templates.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import * as Dialogs from "content/modules/dialogs.js";
+import * as Router from "content/core/router.js";
 import { State } from "content/core/state.js";
-import { navigateToChat } from "content/core/router";
 import { Logger } from "content/core/logger.js";
 
 /**
@@ -31,9 +31,10 @@ import { Logger } from "content/core/logger.js";
  * @param {HTMLElement} infiniteScroller
  * @returns {void}
  */
+
 export function initSidebar(infiniteScroller) {
     // prevent race from DOM_SIDEBAR_OPENED detector.js
-    // we just let this win first check, then detector.js sees `State.Sidebar.isRendered === state` and early returns
+    // we just let this win first check, then detector.js sees `State.Sidebar.isOpen === state` and early returns
     if (State.Sidebar.isOpen === null) {
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
             State.Sidebar.isOpen = true;
@@ -44,9 +45,11 @@ export function initSidebar(infiniteScroller) {
         }
     }
 
-    if (!State.Sidebar.initialized) {
-        /* ------- Sidebar Event Listeners ------- */
-        Events.listen(Events.Type.APP_URL_UPDATE, async () => {
+    /* ------- Sidebar Event Listeners ------- */
+    Events.listenGroup(
+        "GLOBAL",
+        Events.Type.APP_URL_UPDATE,
+        async () => {
             Logger.Sidebar.LOG_URL_UPDATE();
             // APP_URL_UPDATE fires after a new turn is scraped.
             // Guard here — no point prepending if sidebar is collapsed.
@@ -69,73 +72,74 @@ export function initSidebar(infiniteScroller) {
 
             const newItem = createSidebarItem(newRecord);
             itemList.prepend(newItem);
-        });
+        },
+    );
 
-        Events.listen(Events.Type.APP_CHAT_RENAMED, (e) => {
-            const { item, newTitle } =
-                /** @type {CustomEvent<ChatRenamedEvent>} */ (e).detail;
-            const titleEl = item.querySelector(".glh-item-title");
-            if (titleEl) titleEl.textContent = newTitle;
-        });
+    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_RENAMED, (e) => {
+        const { item, newTitle } =
+            /** @type {CustomEvent<ChatRenamedEvent>} */ (e).detail;
+        const titleEl = item.querySelector(".glh-item-title");
+        if (titleEl) titleEl.textContent = newTitle;
+    });
 
-        Events.listen(Events.Type.APP_CHAT_DELETED, (e) => {
-            const { item } = /** @type {CustomEvent<ChatItemEvent>} */ (e)
-                .detail;
-            item.remove();
-        });
+    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_DELETED, (e) => {
+        const { item } = /** @type {CustomEvent<ChatItemEvent>} */ (e).detail;
+        item.remove();
+    });
 
-        Events.listen(Events.Type.APP_CHAT_PINNED, (e) => {
-            const { item } = /** @type {CustomEvent<ChatItemEvent>} */ (e)
-                .detail;
-            // move item from existing location to top
-            item.remove();
+    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_PINNED, (e) => {
+        const { item } = /** @type {CustomEvent<ChatItemEvent>} */ (e).detail;
+        // move item from existing location to top
+        item.remove();
 
-            const itemList = infiniteScroller.querySelector("#glh-item-list");
-            if (!itemList) return; // Defensive
-            itemList.prepend(item);
-        });
+        const itemList = infiniteScroller.querySelector("#glh-item-list");
+        if (!itemList) return; // Defensive
+        itemList.prepend(item);
+    });
 
-        Events.listen(Events.Type.APP_CHAT_UNPINNED, () => {
-            // This is needed because the unpinned item could be in or out of the sidebar after this.
-            // We don't care, so just reset
+    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_UNPINNED, () => {
+        // This is needed because the unpinned item could be in or out of the sidebar after this.
+        // We don't care, so just reset
+        renderLocalHistorySidebar(infiniteScroller);
+    });
+
+    Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_OPENED, () => {
+        renderLocalHistorySidebar(infiniteScroller);
+    });
+
+    Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_CLOSED, () => {
+        removeSidebarElements();
+    });
+
+    Events.listenGroup("GLOBAL", Events.Type.APP_ROUTE_EXIT, () => {
+        setSidebarItemAsSelected(null); // this is safe.
+    });
+
+    // Sync from other tabs
+    Events.onBroadcast("GLOBAL", (data) => {
+        if (data.mode !== Events.Mode.BROADCAST_SYNC_HISTORY) return;
+
+        if (data?.deletedUrl === State.Nav.currentViewUrl) {
+            Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
+                mode: Events.Mode.RESET_TO_LIVE,
+                url: window.location.href,
+            });
+        }
+
+        // New turn scraped in another tab — re-render sidebar to show it.
+        Logger.Sidebar.LOG_BROADCAST_SYNC();
+        if (RelativeFind.isSidebarOpen(infiniteScroller)) {
             renderLocalHistorySidebar(infiniteScroller);
-        });
+        }
+    });
 
-        Events.listen(Events.Type.DOM_SIDEBAR_OPENED, () => {
-            renderLocalHistorySidebar(infiniteScroller);
-        });
-
-        Events.listen(Events.Type.DOM_SIDEBAR_CLOSED, () => {
-            removeSidebarElements();
-        });
-
-        Events.listen(Events.Type.APP_NAVIGATE_AWAY_FROM_APP, () => {
-            setSidebarItemAsSelected(null); // this is safe.
-        });
-
-        // Sync from other tabs
-        Events.onBroadcast((data) => {
-            if (data.mode !== Events.Mode.BROADCAST_SYNC_HISTORY) return;
-
-            if (data?.deletedUrl === State.Nav.currentViewUrl) {
-                Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
-                    mode: Events.Mode.RESET_TO_LIVE,
-                    url: window.location.href,
-                });
-            }
-
-            // New turn scraped in another tab — re-render sidebar to show it.
-            Logger.Sidebar.LOG_BROADCAST_SYNC();
-            if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-                renderLocalHistorySidebar(infiniteScroller);
-            }
-        });
-
-        // Sidebar item clicks
-        infiniteScroller.addEventListener("click", handleSidebarClick);
-
-        State.Sidebar.initialized = true;
-    }
+    // Sidebar item clicks
+    Events.listenGroup("GLOBAL", "click", (e) => {
+        // Only handle clicks inside the infinite scroller
+        if (infiniteScroller.contains(/** @type {Node} */(e.target))) {
+            handleSidebarClick(e);
+        }
+    });
 
     Logger.Sidebar.LOG_INITIALIZED();
 }
@@ -280,12 +284,12 @@ async function handleSidebarClick(e) {
         return;
     }
     if (clickedUrl === State.Nav.currentViewUrl) {
-        console.log("Gemini Local History: clickedUrl === currentViewUrl");
+        Logger.Sidebar.LOG_SAME_URL();
         return;
     }
 
     setSidebarItemAsSelected(item);
-    await navigateToChat(clickedUrl);
+    await Router.navigateToChat(clickedUrl);
 }
 
 /**

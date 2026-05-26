@@ -1,28 +1,17 @@
 /* core/lifecycle.js */
 import * as Utils from "content/core/utils.js";
+import * as Find from "content/dom/finder.js";
 import * as Router from "content/core/router.js";
-import * as Events from "content/core/customEvents.js";
-import * as Selectors from "content/core/selectors.js";
+import * as Events from "content/core/events.js";
+import * as Observers from "content/observers/observers.js";
+import * as Search from "content/modules/search.js";
+import * as Db from "content/db.js";
+import * as ViewStyles from "content/dom/viewStyles.js";
+import * as Views from "content/modules/views.js";
 import { State } from "content/core/state.js";
-import { showInputArea } from "content/dom/viewStyles.js";
-import { initDB } from "content/db.js";
-import { initSearch } from "content/modules/search.js";
 import { Logger } from "content/core/logger.js";
-import {
-    cleanupAppObservers,
-    cleanupGlobalObservers,
-    initAppObservers,
-    initGlobalObservers,
-} from "content/observers.js";
 
-/**
- * Returns the current extension enabled status from storage.
- * @returns {Promise<boolean>}
- */
-export async function extensionStatus() {
-    const storage = await browser.storage.local.get({ EXTENSION_STATUS: true });
-    return storage.EXTENSION_STATUS;
-}
+let browserListener = null;
 
 /**
  * Starts the extension: opens the DB, initializes all observers,
@@ -32,27 +21,24 @@ export async function extensionStatus() {
 export async function startExtension() {
     Logger.Lifecycle.LOG_STARTING();
     try {
-        await initDB();
+        await Db.initDB();
 
-        // Initialize /search listeners
-        initSearch();
+        // Setup /search listeners
+        Search.setupListeners();
 
-        // Always run global observers (Activity, Sidebar, Overlays)
-        initGlobalObservers();
+        // Setup /app listeners (views), and immediately init global observers (sidebar, overlays, styles)
+        Observers.setupListeners();
+
+        // Setup app-view switching listener
+        Views.setupListeners();
 
         // Initial check for /app or /search (before message listener is ready)
         if (Router.isAppUrl(window.location.href)) {
-            initAppObservers();
+            Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
         } else if (Router.isSearchUrl(window.location.href)) {
-            Events.dispatch(Events.Type.APP_SEARCH_ROUTE, {});
+            Events.dispatch(Events.Type.SEARCH_ROUTE_ENTERED, {});
         }
 
-        /**
-         * Handles browser runtime messages from background.js.
-         * Routes SPA URL changes to the navigation handler.
-         * @param {{ type: string, url: string }} message
-         * @returns {void}
-         */
         const handleBrowserMessage = (message) => {
             if (message.type === Events.Mode.BROWSER_URL_CHANGE) {
                 Logger.Lifecycle.LOG_SPA_NAV(message.url);
@@ -60,8 +46,8 @@ export async function startExtension() {
             }
         };
 
-        State.Lifecycle.browserListener = handleBrowserMessage;
-        browser.runtime.onMessage.addListener(State.Lifecycle.browserListener);
+        browserListener = handleBrowserMessage;
+        browser.runtime.onMessage.addListener(browserListener);
 
         Logger.Lifecycle.LOG_STARTED();
     } catch (e) {
@@ -77,28 +63,18 @@ export async function startExtension() {
 export function cleanupExtension() {
     Logger.Lifecycle.LOG_CLEANUP();
 
-    document
-        .querySelectorAll(Selectors.Custom.ELEMENT)
-        .forEach((el) => el.remove());
+    Utils.removeElementsByClass("glh-element");
 
-    Utils.unwrapElement(document.querySelector(Selectors.Custom.LIVE_VIEW));
-    showInputArea();
+    Utils.unwrapElement(document.querySelector("#liveView"));
 
-    cleanupAppObservers();
-    cleanupGlobalObservers();
+    ViewStyles.showInputArea();
+
+    Observers.cleanup();
+    Search.cleanup();
+
     removeBrowserListener();
 
-    // NOTE: on case:
-    // - activity ON
-    // - real chat opened -> activity OFF
-    // I am not resetting the real DOM. So we are leaving the real chat open (stale).
-    // I think that is expected behavior
-    // TODO: what isn't expected, is the fact that the gemini item highlight stays,
-    // but uses one of my newly inserted items that replaced it. Idk how that's possible. It survives
-    //
-    // UPDATE: Hmm. It didn't happen the second time.
-
-    // state we must cleanup
+    // state we must cleanup // TODO: we should cleanup the rest of the state here, no?
     State.Sidebar.isOpen = null;
 }
 
@@ -107,9 +83,9 @@ export function cleanupExtension() {
  * @returns {void}
  */
 export function removeBrowserListener() {
-    if (!State.Lifecycle.browserListener) return;
-    browser.runtime.onMessage.removeListener(State.Lifecycle.browserListener);
-    State.Lifecycle.browserListener = null;
+    if (!browserListener) return;
+    browser.runtime.onMessage.removeListener(browserListener);
+    browserListener = null;
     Logger.Lifecycle.LOG_BROWSER_REMOVED();
 }
 
@@ -118,19 +94,16 @@ export function removeBrowserListener() {
  * when EXTENSION_STATUS or ACTIVITY_STATUS changes.
  * @returns {void}
  */
-export function initLocalStorageListener() {
+export function setupLocalStorageListener() {
     // TODO: need to store activity with email
     // Because currently, if you have 2 tabs open, one activity OFF and one activity ON, they will interfere with each other
 
     browser.storage.onChanged.addListener(async (changes, area) => {
         if (area !== "local") return;
 
-        if (!("EXTENSION_STATUS" in changes) && !("ACTIVITY_STATUS" in changes))
-            return;
-
         const {
-            EXTENSION_STATUS: extStatus = true,
-            ACTIVITY_STATUS: actStatus,
+            EXTENSION_STATUS: extensionStatus = true,
+            ACTIVITY_STATUS: activityStatus,
         } = await browser.storage.local.get([
             "EXTENSION_STATUS",
             "ACTIVITY_STATUS",
@@ -140,11 +113,11 @@ export function initLocalStorageListener() {
         // Its only happening when I create a second tab of gemini
         // My guard in detector.js SHOULD be preventing this. Its not.
 
-        Logger.Lifecycle.LOG_STATUS_CHANGE({ extStatus, actStatus });
+        Logger.Lifecycle.LOG_STATUS_CHANGE({ extensionStatus, activityStatus });
 
         const isRunning =
             State.Observers.appActive || State.Observers.globalActive;
-        const shouldRun = !actStatus && extStatus;
+        const shouldRun = !activityStatus && extensionStatus;
 
         // This makes toggling Extension not call redundant cleanupExtension()
         if (isRunning && !shouldRun) {
@@ -154,4 +127,22 @@ export function initLocalStorageListener() {
         }
         // TODO: ^^^ we are thankfully dodging this condition because its (`isRunning` && `shouldRun`)
     });
+}
+
+/**
+ * Returns the current extension enabled status from storage.
+ * @returns {Promise<boolean>}
+ */
+export async function extensionStatus() {
+    const storage = await browser.storage.local.get({ EXTENSION_STATUS: true });
+    return storage.EXTENSION_STATUS;
+}
+
+/**
+ * Returns the current activity status.
+ * @returns {Promise<boolean>} - true if Activity is ON (no nagBox), false if OFF (nagBox found)
+ */
+export async function activityStatus() {
+    await Utils.waitForElement(Find.activityAnchor);
+    return !Boolean(Find.nagBox()); // Inverted: true = ON
 }

@@ -1,4 +1,4 @@
-/* customEvents.js */
+/* core/events.js */
 import { State } from "content/core/state.js";
 
 /**
@@ -17,12 +17,14 @@ import { State } from "content/core/state.js";
 export const Type = Object.freeze({
     DOM_CHAT_STAGE_FOUND: "DOM_CHAT_STAGE_FOUND",
 
+    DOM_TURN_MUTATION: "DOM_TURN_MUTATION",
     DOM_TURN_COMPLETED: "DOM_TURN_COMPLETED",
-    DOM_TURN_COMPLETED_SIGNAL: "DOM_TURN_COMPLETED_SIGNAL",
     DOM_NEW_CHAT_DIALOG_FOUND: "DOM_NEW_CHAT_DIALOG_FOUND",
 
-    APP_NAVIGATE_AWAY_FROM_APP: "APP_NAVIGATE_AWAY_FROM_APP",
-    APP_SEARCH_ROUTE: "APP_SEARCH_ROUTE",
+    APP_ROUTE_EXIT: "APP_ROUTE_EXIT",
+    APP_ROUTE_ENTERED: "APP_ROUTE_ENTERED",
+    SEARCH_ROUTE_ENTERED: "SEARCH_ROUTE_ENTERED",
+    SEARCH_ROUTE_EXIT: "SEARCH_ROUTE_EXIT",
 
     DOM_SIDEBAR_OPENED: "DOM_SIDEBAR_OPENED",
     DOM_SIDEBAR_CLOSED: "DOM_SIDEBAR_CLOSED",
@@ -69,16 +71,54 @@ export function dispatch(eventName, detail, msg = "") {
 }
 
 /**
- * Adds a window event listener and returns a cleanup function.
- * @param {CustomEventName} eventName
- * @param {EventListener} callback
- * @returns {function(): void}
+ * Active lifecycle groups mapping.
+ * 
+ * WHY LIFE-CYCLE GROUPS AND ABORT SIGNALS ARE USED:
+ * 1. Cleanup Simplification: Eliminates the need to track individual listener references. 
+ *    Calling `cleanupGroup(name)` instantly tears down all events/observers in that category.
+ * 2. Zombie Prevention: Prevents leaks when SPA cleanup occurs during pending async tasks.
+ * 
+ * @type {Object<string, AbortController>}
  */
-export function listen(eventName, callback) {
-    window.addEventListener(eventName, callback);
-    return () => {
-        window.removeEventListener(eventName, callback);
-    };
+const groups = {};
+
+/**
+ * Adds a window event listener attached to a specific group using AbortController.
+ * @param {string} groupName
+ * @param {CustomEventName | string} eventName
+ * @param {EventListener} callback
+ * @returns {void}
+ */
+export function listenGroup(groupName, eventName, callback) {
+    if (!groups[groupName]) {
+        groups[groupName] = new AbortController();
+    }
+    window.addEventListener(eventName, callback, { signal: groups[groupName].signal });
+}
+
+/**
+ * Instantly removes all listeners in a specific group.
+ * @param {string} groupName
+ * @returns {void}
+ */
+export function cleanupGroup(groupName) {
+    if (groups[groupName]) {
+        groups[groupName].abort();
+        delete groups[groupName];
+    }
+}
+
+/**
+ * Returns the AbortSignal for a specific group.
+ * Useful for tying non-event APIs (like MutationObserver) to the group lifecycle.
+ * @param {string} groupName
+ * @returns {AbortSignal}
+ */
+export function getGroupSignal(groupName) {
+    if (!groups[groupName]) {
+        groups[groupName] = new AbortController();
+    }
+    return groups[groupName].signal;
 }
 
 // The single BroadcastChannel instance for the entire program.
@@ -101,12 +141,14 @@ export function broadcast(mode, data = {}) {
 /**
  * Registers a listener on the shared BroadcastChannel.
  * Uses addEventListener (not onmessage) to support multiple callers.
- * Returns a cleanup function for symmetry with listen().
+ * @param {string} groupName
  * @param {Function} callback
- * @returns {function(): void}
+ * @returns {void}
  */
-export function onBroadcast(callback) {
+export function onBroadcast(groupName, callback) {
+    if (!groups[groupName]) {
+        groups[groupName] = new AbortController();
+    }
     const handler = (msg) => callback(msg.data);
-    bc.addEventListener("message", handler);
-    return () => bc.removeEventListener("message", handler);
+    bc.addEventListener("message", handler, { signal: groups[groupName].signal });
 }

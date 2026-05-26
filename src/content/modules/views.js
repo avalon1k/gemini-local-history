@@ -1,10 +1,12 @@
 /* views.js */
-import * as Events from "content/core/customEvents.js";
+import * as Events from "content/core/events.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Db from "content/db.js";
-import * as Styles from "content/dom/viewStyles.js";
+import * as ViewStyles from "content/dom/viewStyles.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
+
+let refs = null;
 
 /**
  * @typedef {Object} Refs
@@ -15,17 +17,47 @@ import { Logger } from "content/core/logger.js";
 
 /**
  * @typedef {Object} ViewSwitchEvent
- * @property {import("content/core/customEvents.js").CustomEventMode} mode
+ * @property {import("content/core/events.js").CustomEventMode} mode
  * @property {string} url
  */
 
 /**
- * Sets up initial #liveView and #archiveView DOM structure.
+ * Sets up the event listener for switching between live and archive views.
+ * This function is intended to be called once during initialization.
+ * @returns {void}
+ */
+export function setupListeners() {
+    Events.listenGroup("GLOBAL", Events.Type.APP_VIEW_SWITCH, (e) => {
+        handleViewSwitch(
+            /** @type {ViewSwitchEvent} */(/** @type {any} */ (e).detail),
+            refs,
+        );
+    });
+
+    Logger.Views.LOG_INITIALIZED();
+}
+
+/**
+ * Wraps existing DOM elements to create the following DOM structure:
+ * 
+ * <div id="liveView">
+ *    <div id="chatHistory">
+ *        <infinite-scroller>...</infinite-scroller>
+ *    </div>
+ *    <div id="autosuggestScrim"></div>
+ * </div>
+ * 
+ * <div id="archiveView">
+ *    <div id="archiveChatHistory">
+ *        <infinite-scroller id="archiveScroller">...</infinite-scroller>
+ *    </div>
+ * </div>
+ * 
  * @param {HTMLElement} chatHistory
  * @param {HTMLElement} infiniteScroller
  * @returns {HTMLElement | null}
  */
-export function initViews(chatHistory, infiniteScroller) {
+export function createWrapperDom(chatHistory, infiniteScroller) {
     const existing = resolveExistingViews(chatHistory);
     if (existing) return existing;
 
@@ -34,7 +66,6 @@ export function initViews(chatHistory, infiniteScroller) {
         Logger.Views.ERR_NO_LIVE_VIEW();
         return null;
     }
-    // <------------------------------------------------------------------------------>
 
     const archiveRefs = createArchiveView(chatHistory, infiniteScroller);
     if (!archiveRefs) {
@@ -45,20 +76,8 @@ export function initViews(chatHistory, infiniteScroller) {
     const { archiveView, archiveScroller } = archiveRefs;
     liveView.insertAdjacentElement("afterend", archiveView);
 
-    // Defensive (could be a const) // NOTE: why do I have this as State? Makes no sense.
-    State.Views.refs = { liveView, archiveView, archiveScroller };
+    refs = { liveView, archiveView, archiveScroller };
 
-    if (!State.Views.initialized) {
-        Events.listen(Events.Type.APP_VIEW_SWITCH, (e) => {
-            handleViewSwitch(
-                /** @type {ViewSwitchEvent} */ (/** @type {any} */ (e).detail),
-                State.Views.refs,
-            );
-        });
-        State.Views.initialized = true;
-    }
-
-    Logger.Views.LOG_INITIALIZED();
     return liveView;
 }
 
@@ -116,8 +135,8 @@ function createLiveView(chatHistory) {
  */
 function createArchiveView(chatHistory, infiniteScroller) {
     const archiveView = document.createElement("div");
-    archiveView.id = "archiveView"; // TODO: make selector
-    archiveView.classList.add("glh-element"); // used for cleanup during activity OFF -> ON // TODO: make selector
+    archiveView.id = "archiveView";
+    archiveView.classList.add("glh-element"); // used for cleanup during activity OFF -> ON
     archiveView.style.display = "none";
 
     const archiveChatHistory = chatHistory.cloneNode(false);
@@ -125,15 +144,15 @@ function createArchiveView(chatHistory, infiniteScroller) {
         Logger.Views.ERR_CLONE_FAILED();
         return null;
     }
-    archiveChatHistory.id = "archiveChatHistory"; // TODO: make selector
+    archiveChatHistory.id = "archiveChatHistory";
 
     const archiveScroller = infiniteScroller.cloneNode(false);
     if (!(archiveScroller instanceof HTMLElement)) {
         Logger.Views.ERR_CLONE_FAILED();
         return null;
     }
-    archiveScroller.id = "archiveScroller"; // TODO: make selector
-    archiveScroller.removeAttribute("data-test-id"); // TODO: make selector
+    archiveScroller.id = "archiveScroller";
+    archiveScroller.removeAttribute("data-test-id");
 
     archiveChatHistory.appendChild(archiveScroller);
     archiveView.appendChild(archiveChatHistory);
@@ -174,7 +193,7 @@ async function handleViewSwitch(event, refs) {
     // See state.js State.Nav.navigating for full rationale.
     State.Nav.navigating = false;
 
-    Styles.toggleViewFlicker(false);
+    ViewStyles.toggleViewFlicker(false);
 }
 
 /**
@@ -186,9 +205,9 @@ async function handleViewSwitch(event, refs) {
 async function switchToArchive(refs, url) {
     const { liveView, archiveView, archiveScroller } = refs;
 
-    Styles.toggleLoadingBar(liveView);
+    ViewStyles.toggleLoadingBar();
 
-    const knownHashes = State.Scrape.styleController?.knownHashes ?? new Set(); // TODO: let's just have this state start as a new Set()
+    const knownHashes = State.Scrape.knownHashes;
     // TODO: we can just pass the knownHashes as a detail in APP_VIEW_SWITCH and drill it down to here
     // Or maybe we just don't optimize this part. Making 80 hashes is like 5ms
     const { turns, styles } = await Db.getArchiveData(url, knownHashes);
@@ -198,6 +217,7 @@ async function switchToArchive(refs, url) {
         return;
     }
 
+    // TODO: should probably make 2 functions for these
     // Regex swap: change <p> to <gemini-p>
     // This prevents the browser from ejecting the inner divs.
     let turnHtml = turns.map((turn) => turn.outerHtml).join("");
@@ -209,9 +229,9 @@ async function switchToArchive(refs, url) {
     let cssText = styles.map((style) => style.cssText).join("");
     const p = /(^|[\s,>+~()])p(?=[\s,>+~().:{]|$)/g;
     cssText = cssText.replace(p, "$1gemini-p");
-    Styles.injectArchiveStyles(cssText);
+    ViewStyles.injectArchiveStyles(cssText);
 
-    await Styles.showArchiveView(
+    await ViewStyles.showArchiveView(
         liveView,
         archiveView,
         archiveScroller,
@@ -228,8 +248,8 @@ async function switchToArchive(refs, url) {
 function switchToLive(refs) {
     const { liveView, archiveView, archiveScroller } = refs;
 
-    Styles.showLiveView(liveView, archiveView);
+    ViewStyles.showLiveView(liveView, archiveView);
     archiveScroller.innerHTML = "";
-    Styles.removeArchiveStyles();
-    Styles.toggleInputArea(true);
+    ViewStyles.removeArchiveStyles();
+    ViewStyles.toggleInputArea(true);
 }

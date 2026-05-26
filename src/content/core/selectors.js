@@ -5,10 +5,6 @@
  */
 
 /**
- * @typedef {keyof typeof Custom} CustomSelector
- */
-
-/**
  * Enum for unstable Gemini selectors.
  * @readonly
  * @enum {string}
@@ -72,34 +68,4 @@ export const Gemini = Object.freeze({
     SEARCH_ZERO_STATE: "search-zero-state",
 });
 
-/**
- * Custom GLH selectors. All values are valid querySelector strings.
- *
- * NOTE: `Custom.ELEMENT` is applied only to top-level extension-injected
- * DOM nodes (e.g. the shim wrapper, archiveView). It is the cleanup
- * marker used by `cleanupExtension()` to remove all GLH footprint on
- * extension disable or activity change.
- *
- * @readonly
- * @enum {string}
- */
-export const Custom = Object.freeze({
-    // Cleanup marker — top-level GLH nodes only
-    ELEMENT: ".glh-element",
 
-    // Sidebar injected elements
-    SIDEBAR_ITEM: ".glh-sidebar",
-    SIDEBAR_SELECTED: ".glh-selected",
-    SIDEBAR_CONV_CONTAINER: "#conversations-list-0",
-    HIDDEN_NAG_BOX: ".glh-hidden-nag-box",
-
-    // View wrappers
-    LIVE_VIEW: "#liveView",
-    ARCHIVE_VIEW: "#archiveView",
-    ARCHIVE_SCROLLER: "#archiveScroller",
-    ARCHIVE_CHAT_HISTORY: "#archiveChatHistory",
-    ARCHIVE_STYLE: "#archiveStyle",
-
-    // Other injected UI
-    PROGRESS_BAR: ".glh-progress-bar-wrapper",
-});

@@ -1,6 +1,6 @@
 /* menuActions.js */
 import * as Db from "content/db.js";
-import * as Events from "content/core/customEvents.js";
+import * as Events from "content/core/events.js";
 import { State } from "content/core/state.js";
 
 /**
@@ -78,7 +78,7 @@ export async function deleteChat(url, item) {
         if (url === State.Nav.currentViewUrl) {
             Events.dispatch(
                 Events.Type.APP_VIEW_SWITCH,
-                { mode: Events.Mode.RESET_TO_LIVE },
+                { mode: Events.Mode.RESET_TO_LIVE, url: "" },
                 "Gemini Local History: Active chat deleted. Returning to Live view.",
             );
         }
