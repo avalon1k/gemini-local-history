@@ -61,6 +61,10 @@ export function waitForElement(finderFn, intervalMs = 100, signal = null) {
     return new Promise((resolve) => {
         if (signal?.aborted) return resolve(null);
 
+        // Check immediately on invocation to avoid unnecessary startup latency
+        const initialResult = finderFn();
+        if (initialResult) return resolve(initialResult);
+
         const interval = setInterval(() => {
             const result = finderFn();
             if (result) {

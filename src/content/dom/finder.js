@@ -115,9 +115,13 @@ export function activityAnchor() {
 
 /**
  * Finds the notebook title element on the /notebook/<hash> setup page.
+ * Ensures the element is populated with non-empty text content to avoid
+ * capturing premature empty strings during SPA routing.
  * @returns {HTMLElement | null}
  */
 export function notebookTitle() {
     const el = document.querySelector('[data-test-id="project-name"]');
-    return el instanceof HTMLElement ? el : null;
+    if (!(el instanceof HTMLElement)) return null;
+    if (!el.textContent.trim()) return null;
+    return el;
 }

@@ -307,7 +307,6 @@ function createNotebookItem(record) {
     item.setAttribute("data-glh-sidebar-url", record.url);
 
     item.querySelector(".glh-item-title").textContent = record.title;
-    // item.querySelector(".glh-notebook-name").textContent = record.notebookTitle;
 
     const itemLink = item.querySelector("a");
     itemLink.setAttribute("aria-label", record.title);
