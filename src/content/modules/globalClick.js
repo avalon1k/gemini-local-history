@@ -1,8 +1,8 @@
 /* modules/globalClick.js */
 import * as Events from "content/core/events.js";
-import { Logger } from "content/core/logger";
 import * as Selectors from "content/core/selectors.js";
-import { State } from "content/core/state.js";
+import * as Router from "content/core/router.js";
+import { Logger } from "content/core/logger";
 
 /**
  * ONLY NEEDED FOR /app -> /app ACTIONS THAT BYPASS THE SPA ROUTER.
@@ -21,7 +21,7 @@ export function setupListeners() {
 
         if (matchesOrHasParent(target, `${Selectors.Gemini.GLOBAL_CLICK_VIDEOS}, ${Selectors.Gemini.OVERLAY_NEW_CHAT_DIALOG_CONFIRM_BUTTON}`)) {
             Logger.GlobalClick.LOG_CLICKED_TARGET();
-            resetToLive();
+            Router.resetToLive();
         }
     }, { capture: true });
 
@@ -36,23 +36,4 @@ export function setupListeners() {
  */
 function matchesOrHasParent(element, selector) {
     return element.matches(selector) || element.closest(selector) !== null;
-}
-
-/**
- * Resets relevant internal state, and dispatches an event to signal
- * that the /app DOM needs to be re-initialized.
- * @returns {void}
- */
-function resetToLive() {
-    const url = window.location.href;
-
-    // Reset navigation state
-    State.Nav.liveViewUrl = "";
-    State.Nav.currentViewUrl = url;
-
-    Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
-    Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
-        mode: Events.Mode.RESET_TO_LIVE,
-        url,
-    });
 }

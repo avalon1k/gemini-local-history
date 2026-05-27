@@ -9,6 +9,7 @@ import * as Db from "content/db.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
 import * as Views from "content/modules/views.js";
 import * as GlobalClick from "content/modules/globalClick.js";
+import * as NotebookScraper from "content/scrapers/notebookScraper.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
@@ -27,6 +28,9 @@ export async function startExtension() {
         // Setup /search listeners
         Search.setupListeners();
 
+        // Setup notebook title scraping listener
+        NotebookScraper.setupListeners();
+
         // Setup /app listeners (views), and immediately init global observers (sidebar, overlays, styles)
         Observers.setupListeners();
 
@@ -36,11 +40,13 @@ export async function startExtension() {
         // Setup Global click listener
         GlobalClick.setupListeners();
 
-        // Initial check for /app or /search (before message listener is ready)
+        // Initial check for /app, /search, or /notebook/<hash> (before message listener is ready)
         if (Router.isAppUrl(window.location.href)) {
             Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
         } else if (Router.isSearchUrl(window.location.href)) {
             Events.dispatch(Events.Type.SEARCH_ROUTE_ENTERED, {});
+        } else if (Router.isNotebookSetupUrl(window.location.href)) {
+            Events.dispatch(Events.Type.NOTEBOOK_ROUTE_ENTERED, {});
         }
 
         const handleBrowserMessage = (message) => {

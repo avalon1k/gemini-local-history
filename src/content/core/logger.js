@@ -79,6 +79,7 @@ export const Logger = {
         APP_ROUTE_EXIT: () => console.log(`${p} APP_ROUTE_EXIT`),
         SEARCH_ROUTE_ENTERED: () => console.log(`${p} SEARCH_ROUTE_ENTERED`),
         SEARCH_ROUTE_EXIT: () => console.log(`${p} SEARCH_ROUTE_EXIT`),
+        NOTEBOOK_ROUTE_ENTERED: () => console.log(`${p} NOTEBOOK_ROUTE_ENTERED`),
     },
     Dialogs: {
         WARN_MENU_ELEMENTS: () => console.warn(`getActionMenuElements: failed to find all required elements.`),
@@ -94,5 +95,9 @@ export const Logger = {
     GlobalClick: {
         LOG_INITIALIZED: () => console.log(`${p} GlobalClick listeners initialized.`),
         LOG_CLICKED_TARGET: () => console.log(`${p} Clicked target for liveView update detected.`),
+    },
+    NotebookScraper: {
+        LOG_TITLE_CAPTURED: (title) => console.log(`${p} Notebook title captured: "${title}"`),
+        WARN_TITLE_NOT_FOUND: () => console.warn(`${p} [data-test-id="project-name"] not found on notebook setup page.`),
     },
 };

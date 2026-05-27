@@ -88,3 +88,24 @@ input-container.glh-hidden * {
 .glh-clear-btn-hidden {
     visibility: hidden;
 }
+
+/*<========== Notebook sidebar item styles ========================================>*/
+
+/* Stack title and notebook name vertically inside the label container */
+/* #glh-notebook-shim .label-and-badge {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+} */
+
+/* Notebook name subtitle — dimmer, smaller, truncated */
+/* #glh-notebook-shim .glh-item-subtitle.glh-notebook-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.55;
+    font-size: 11px;
+    line-height: 1.3;
+} */

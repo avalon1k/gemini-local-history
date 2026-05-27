@@ -51,7 +51,7 @@ export function handleStyle(el) {
         return;
     }
 
-    // Guard 2: URL race — this.url is stale or not yet set. Do NOT add to
+    // Guard 2: URL race — url is stale or not yet set. Do NOT add to
     // processedSheets; the next sweep() will pick this sheet up correctly.
     if (window.location.href !== url) return;
 

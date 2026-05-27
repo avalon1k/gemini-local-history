@@ -79,12 +79,31 @@ export async function scrapeAndSave(turnContainer, url) {
             title,
         };
 
-        await Db.saveChatTurn(chatData, turnData);
+        // Turn 1:  pendingTitle is truthy  → notebook path, then set activeUrl, clear pendingTitle
+        // Turn 2+: pendingTitle is ""      → activeUrl === url → notebook path
+        // Regular: pendingTitle is ""      → activeUrl !== url → regular path
+        const isNotebook = State.Notebooks.pendingTitle || State.Notebooks.activeUrl === url;
+
+        if (isNotebook) {
+            await Db.saveNotebookChatTurn({
+                ...chatData,
+                // Empty string on turns 2+ — saveNotebookChatTurn upsert preserves
+                // the existing notebookTitle via `existingChat?.notebookTitle || chatData.notebookTitle`.
+                notebookTitle: State.Notebooks.pendingTitle,
+            }, turnData);
+
+            if (State.Notebooks.pendingTitle) {
+                State.Notebooks.activeUrl = url;  // lock session to this /app/<hash>
+                State.Notebooks.pendingTitle = ""; // consumed
+            }
+        } else {
+            await Db.saveChatTurn(chatData, turnData);
+        }
 
         // This avoids sending unnecessary update events to sidebar.js
         if (!State.Nav.uniqueUrls.has(url)) {
             Logger.ScrapeTurn.LOG_UNIQUE_URL();
-            Events.dispatch(Events.Type.APP_URL_UPDATE, { url });
+            Events.dispatch(Events.Type.APP_URL_UPDATE, { url, isNotebook });
             State.Nav.uniqueUrls.add(url);
             State.Nav.liveViewUrl = url;
         }

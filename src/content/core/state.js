@@ -73,4 +73,25 @@ export const State = {
          */
         isOpen: null,
     },
+
+    // ── Notebooks ──────────────────────────────────────────────────
+    // Written by scrapers/notebookScraper.js and modules/scrapeTurn.js.
+    Notebooks: {
+        /**
+         * Title captured from [data-test-id="project-name"] on /notebook/<hash>.
+         * Set by notebookScraper on NOTEBOOK_ROUTE_ENTERED.
+         * Consumed (reset to "") after the first notebook turn is saved.
+         * @type {string}
+         */
+        pendingTitle: "",
+
+        /**
+         * The /app/<hash> URL locked in when the first notebook turn is saved.
+         * Used to identify subsequent turns in the same notebook session.
+         * Never explicitly cleared — naturally overwritten when a new notebook
+         * session begins. activeUrl === url fails on any non-matching URL.
+         * @type {string}
+         */
+        activeUrl: "",
+    },
 };

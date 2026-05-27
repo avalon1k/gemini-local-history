@@ -112,3 +112,12 @@ export function activityAnchor() {
     if (chatHistory()) return true;
     return false;
 }
+
+/**
+ * Finds the notebook title element on the /notebook/<hash> setup page.
+ * @returns {HTMLElement | null}
+ */
+export function notebookTitle() {
+    const el = document.querySelector('[data-test-id="project-name"]');
+    return el instanceof HTMLElement ? el : null;
+}

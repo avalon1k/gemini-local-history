@@ -11,6 +11,7 @@ import { Logger } from "content/core/logger.js";
  * @returns {void}
  */
 export function handleNavigation(url) {
+    const prevUrl = State.Nav.currentViewUrl;
     State.Nav.currentViewUrl = url;
 
     const onApp = isAppUrl(url);
@@ -19,7 +20,14 @@ export function handleNavigation(url) {
     const wasOnApp = State.Observers.appActive;
 
     // /app -> /app/<hash> || /app/<hash> -> /app (ignore)
-    if (onApp && wasOnApp) return;
+    if (onApp && wasOnApp) {
+        // Exception: Navigating from notebook chat /app/<hash> -> /app.
+        // Notebooks' "New Chat" skips the "Confirm" dialog, so globalClick.js doesn't catch it.
+        if (urlMatchesNewChat(url) && !urlMatchesNewChat(prevUrl)) {
+            resetToLive();
+        }
+        return;
+    }
 
     // /app -> non-app
     if (wasOnApp) {
@@ -51,6 +59,11 @@ export function handleNavigation(url) {
         Events.dispatch(Events.Type.SEARCH_ROUTE_ENTERED, {});
         return;
     }
+
+    if (isNotebookSetupUrl(url)) {
+        Events.dispatch(Events.Type.NOTEBOOK_ROUTE_ENTERED, {});
+        return;
+    }
 }
 
 /**
@@ -72,13 +85,45 @@ export function isSearchUrl(url) {
 }
 
 /**
+ * Determines if the URL is a notebook setup page: /notebook/<hash>.
+ * Does NOT match /notebooks/create.
+ * @param {string} url
+ * @returns {boolean}
+ */
+export function isNotebookSetupUrl(url) {
+    return Boolean(url.match(/\/notebook\/[^/]+/));
+}
+
+/**
  * Determines if the URL is the generic /app root (no chat ID).
  * Indicates the user is on a fresh/new chat page.
  * @param {string} url
  * @returns {boolean}
  */
-export function urlMatchesNewChat(url) {
+function urlMatchesNewChat(url) {
     return Boolean(url.match(/\/app($|\?)/));
+}
+
+/**
+ * Resets relevant internal state, and dispatches an event to signal
+ * that the /app DOM needs to be re-initialized.
+ * 
+ * NOTE: exported for globalClick.js
+ * @returns {void}
+ */
+export function resetToLive() {
+    const url = window.location.href;
+
+    // Reset navigation state
+    State.Nav.liveViewUrl = "";
+    State.Nav.currentViewUrl = url;
+
+    Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
+    // NOTE: we do not APP_ROUTE_ENTER here, because the next /app/<hash> will automatically do that for us.
+    Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
+        mode: Events.Mode.RESET_TO_LIVE,
+        url,
+    });
 }
 
 /**

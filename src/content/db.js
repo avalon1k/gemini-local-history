@@ -56,8 +56,31 @@ import Dexie from "dexie";
 /*--------------------------------------------------*/
 
 /**
+ * @typedef {Object} NotebookChat
+ * @property {number} timestamp
+ * ---------NotebookChatData-----------
+ * @property {string} url
+ * @property {string} title          - First prompt title
+ * @property {string} notebookTitle  - Captured from /notebook/<hash>
+ * @property {string} email
+ * @property {string[]} styleIds - Foreign keys -> styles.styleIds
+ * @property {boolean} [pinned]
+ */
+
+/**
+ * @typedef {Object} NotebookChatData
+ * @property {string} url
+ * @property {string} email
+ * @property {string} title
+ * @property {string} notebookTitle
+ */
+
+/*--------------------------------------------------*/
+
+/**
  * @typedef {Dexie & {
  *   chats: Dexie.Table<Chat, string>,
+ *   notebookChats: Dexie.Table<NotebookChat, string>,
  *   turns: Dexie.Table<Turn, number>,
  *   styles: Dexie.Table<Style, string>,
  * }} GeminiLocalHistoryDB
@@ -70,6 +93,7 @@ const db = /** @type {GeminiLocalHistoryDB} */ (
 
 db.version(1).stores({
     chats: "url, email, timestamp",
+    notebookChats: "url, email, timestamp",
     turns: "++id, url, timestamp, [url+turnIndex]",
     styles: "styleId",
 });
@@ -152,7 +176,7 @@ export async function saveChatTurn(chatData, turnData) {
 export async function saveStyles(url, { newStyleIds, newStyles }) {
     if (!newStyleIds.length) return; // TODO: is this defensive or necessary? Does caller also guard this?
 
-    return await db.transaction("rw", [db.chats, db.styles], async () => {
+    return await db.transaction("rw", [db.chats, db.notebookChats, db.styles], async () => {
         // 1. Upsert new Style records (bulkPut avoids primary-key conflicts on
         //    processedSheets reset, where the same sheet is re-encountered).
         // TODO: is this defensive or necessary? Can there ever be no hashes, but styles? I don't think so.
@@ -161,11 +185,17 @@ export async function saveStyles(url, { newStyleIds, newStyles }) {
         }
 
         // 2. Merge hashes into the chat's styleIds array.
-        const chat = await db.chats.get(url);
+        let chat = await db.chats.get(url);
+        let table = db.chats;
+        if (!chat) {
+            chat = await db.notebookChats.get(url);
+            table = db.notebookChats;
+        }
+
         if (!chat) return; // Defensive: chat record hasnt been created by saveChatTurn
 
         const merged = Array.from(new Set([...chat.styleIds, ...newStyleIds]));
-        await db.chats.update(url, { styleIds: merged });
+        await table.update(url, { styleIds: merged });
     });
 }
 
@@ -194,7 +224,10 @@ export async function getRecentChatList(limit = 25, email) {
  * @returns {Promise<{turns: Turn[], styles: Style[]}>}
  */
 export async function getArchiveData(url, knownHashes) {
-    const chat = await db.chats.get(url);
+    let chat = await db.chats.get(url);
+    if (!chat) {
+        chat = await db.notebookChats.get(url);
+    }
 
     // This is mostly defensive (caller gets URL from a sidebar item's data attribute)
     if (!chat) return { turns: [], styles: [] }; // safe (caller guards length)
@@ -228,6 +261,7 @@ export async function deleteFullChat(url) {
         });
         return true;
     } catch (error) {
+        // TODO: we logging here and in menuActions.js. We only should log once.
         console.error(
             "Gemini Local History: Failed to delete chat with URL: ",
             url,
@@ -300,4 +334,126 @@ function pinnedAndTimestamps(a, b) {
  */
 export async function getAllTurns() {
     return await db.turns.toArray();
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Notebook Chat Functions
+ * Mirror the chat equivalents but target db.notebookChats.
+ * Turns are shared by url — getArchiveData() works for notebooks transparently.
+ * ─────────────────────────────────────────────────────────────────────────────*/
+
+/**
+ * Saves or updates a notebook chat record and its current turn.
+ * @param {NotebookChatData} chatData
+ * @param {TurnData} turnData
+ * @returns {Promise<void>}
+ */
+export async function saveNotebookChatTurn(chatData, turnData) {
+    const now = Date.now();
+
+    return await db.transaction("rw", [db.notebookChats, db.turns], async () => {
+        // 1. Update/Create NotebookChat Metadata
+        const existingChat = await db.notebookChats.get(chatData.url);
+
+        await db.notebookChats.put({
+            url: chatData.url,
+            timestamp: now,
+            title: existingChat?.title || chatData.title,
+            notebookTitle: existingChat?.notebookTitle || chatData.notebookTitle,
+            email: chatData.email,
+            styleIds: existingChat?.styleIds ?? [],
+        });
+
+        // 2. Upsert the Turn (shared turns table, same logic as saveChatTurn)
+        const match = await db.turns
+            .where("[url+turnIndex]")
+            .equals([chatData.url, turnData.turnIndex])
+            .first();
+
+        if (match) {
+            await db.turns.update(match.id, {
+                timestamp: now,
+                outerHtml: turnData.outerHtml,
+                promptText: turnData.promptText,
+                responseText: turnData.responseText,
+            });
+        } else {
+            await db.turns.add({
+                url: chatData.url,
+                turnIndex: turnData.turnIndex,
+                timestamp: now,
+                outerHtml: turnData.outerHtml,
+                promptText: turnData.promptText,
+                responseText: turnData.responseText,
+            });
+        }
+
+        // Prune stale future turns from edited prompt branches
+        await db.turns
+            .where("[url+turnIndex]")
+            .between(
+                [chatData.url, turnData.turnIndex + 1],
+                [chatData.url, 999999],
+            )
+            .delete();
+    });
+}
+
+/**
+ * Returns the most recent notebook chat records for a specific email.
+ * @param {number} limit
+ * @param {string} email
+ * @returns {Promise<NotebookChat[]>}
+ */
+export async function getRecentNotebookChatList(limit = 25, email) {
+    const chats = await db.notebookChats.where("email").equals(email).toArray();
+    chats.sort(pinnedAndTimestamps);
+    return chats.slice(0, limit);
+}
+
+/**
+ * Deletes a notebook chat record and all its turns.
+ * @param {string} url
+ * @returns {Promise<boolean>}
+ */
+export async function deleteFullNotebookChat(url) {
+    try {
+        await db.transaction("rw", [db.notebookChats, db.turns], async () => {
+            await db.turns.where("url").equals(url).delete();
+            await db.notebookChats.delete(url);
+        });
+        return true;
+    } catch (error) {
+        // TODO: same thing ^^^ double logs
+        console.error(
+            "Gemini Local History: Failed to delete notebook chat with URL: ",
+            url,
+            error,
+        );
+        return false;
+    }
+}
+
+/**
+ * Updates the local title of a notebook chat.
+ * @param {string} url
+ * @param {string} newTitle
+ * @returns {Promise<boolean>}
+ */
+export async function updateNotebookChatTitle(url, newTitle) {
+    const updated = await db.notebookChats.update(url, { title: newTitle });
+    return updated > 0;
+}
+
+/**
+ * Toggles the pinned state of a notebook chat.
+ * @param {string} url
+ * @returns {Promise<boolean>}
+ */
+export async function toggleNotebookPin(url) {
+    const chat = await db.notebookChats.get(url);
+    if (!chat) return false;
+    const newPinnedState = !chat.pinned;
+    await db.notebookChats.update(url, { pinned: newPinnedState });
+    return newPinnedState;
 }

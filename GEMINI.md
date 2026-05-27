@@ -80,7 +80,7 @@
 - Always include `@returns {void}` for functions that do not return a value.
 - Absolute paths for imports (relative to /src)
 - Early returns instead of nested conditions whenever possible
-
+- For "impossible" situations, add `// Defensive` comments, so it's clear the guard is optional. 
 ---
 
 ### 🛠 Project Status

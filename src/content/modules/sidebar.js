@@ -17,6 +17,18 @@ import { Logger } from "content/core/logger.js";
  */
 
 /**
+ * @typedef {Object} NewChat
+ * @property {boolean} isNotebook 
+ */
+
+/**
+ * @typedef {Object} NotebookChatListRecord
+ * @property {string} title
+ * @property {string} url
+ * @property {string} notebookTitle
+ */
+
+/**
  * @typedef {Object} ChatRenamedEvent
  * @property {HTMLElement} item
  * @property {string} newTitle
@@ -40,7 +52,7 @@ export function initSidebar(infiniteScroller) {
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
             State.Sidebar.isOpen = true;
             Logger.Sidebar.LOG_SIDEBAR_OPEN();
-            renderLocalHistorySidebar(infiniteScroller);
+            renderLocal(infiniteScroller);
         } else {
             State.Sidebar.isOpen = false;
         }
@@ -50,28 +62,30 @@ export function initSidebar(infiniteScroller) {
     Events.listenGroup(
         "GLOBAL",
         Events.Type.APP_URL_UPDATE,
-        async () => {
+        async (/** @type {CustomEvent<NewChat>} */ { detail }) => {
+            const { isNotebook } = detail;
+
             Logger.Sidebar.LOG_URL_UPDATE();
             // APP_URL_UPDATE fires after a new turn is scraped.
             // Guard here — no point prepending if sidebar is collapsed.
             if (!RelativeFind.isSidebarOpen(infiniteScroller)) return;
 
-            const itemList = infiniteScroller.querySelector("#glh-item-list");
+            let records = await (isNotebook
+                ? Db.getRecentNotebookChatList(1, State.Session.email)
+                : Db.getRecentChatList(1, State.Session.email));
 
-            // If we early returned on initial renderLocalHistorySidebar() call due to:
-            // (records.length === 0)
-            // we need to rebuild
-            if (!itemList) {
-                renderLocalHistorySidebar(infiniteScroller);
-                return;
-            }
+            // Defensive
+            if (!records.length) return;
 
-            // Else use the existing itemList and just prepend the new live chat record
-            const records = await Db.getRecentChatList(1, State.Session.email);
-            const newRecord = records[0];
-            if (!newRecord) return;
+            let selector = isNotebook ? "#glh-notebook-item-list" : "#glh-item-list";
+            let itemList = infiniteScroller.querySelector(selector);
+            // Defensive
+            if (!itemList) return;
 
-            const newItem = createSidebarItem(newRecord);
+            let newItem = isNotebook
+                ? createNotebookItem(/** @type {NotebookChatListRecord} */ /** @type {any} */(records[0]))
+                : createItem(/** @type {ChatListRecord} */(records[0]));
+
             itemList.prepend(newItem);
         },
     );
@@ -79,6 +93,7 @@ export function initSidebar(infiniteScroller) {
     Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_RENAMED, (e) => {
         const { item, newTitle } =
             /** @type {CustomEvent<ChatRenamedEvent>} */ (e).detail;
+
         const titleEl = item.querySelector(".glh-item-title");
         if (titleEl) titleEl.textContent = newTitle;
     });
@@ -101,11 +116,11 @@ export function initSidebar(infiniteScroller) {
     Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_UNPINNED, () => {
         // This is needed because the unpinned item could be in or out of the sidebar after this.
         // We don't care, so just reset
-        renderLocalHistorySidebar(infiniteScroller);
+        renderLocal(infiniteScroller);
     });
 
     Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_OPENED, () => {
-        renderLocalHistorySidebar(infiniteScroller);
+        renderLocal(infiniteScroller);
     });
 
     Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_CLOSED, () => {
@@ -130,11 +145,11 @@ export function initSidebar(infiniteScroller) {
         // New turn scraped in another tab — re-render sidebar to show it.
         Logger.Sidebar.LOG_BROADCAST_SYNC();
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-            renderLocalHistorySidebar(infiniteScroller);
+            renderLocal(infiniteScroller);
         }
     });
 
-    // Sidebar item clicks
+    // Sidebar item clicks — handles both chat and notebook items via shared .glh-item class
     Events.listenGroup("GLOBAL", "click", (e) => {
         // Only handle clicks inside the infinite scroller
         if (infiniteScroller.contains(/** @type {Node} */(e.target))) {
@@ -146,31 +161,63 @@ export function initSidebar(infiniteScroller) {
 }
 
 /**
- * The primary render engine for the sidebar "Local History" section.
+ * Orchestrator: clears all sidebar elements then renders notebooks above history.
  * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
  * @returns {Promise<void>}
  */
-export async function renderLocalHistorySidebar(infiniteScroller) {
-    // TODO: maybe we should not remove existing elements.
-    // The sidebar is stable while closed, so we can actually just update it while hidden.
-    // I forgot why I initially did this, but I believe it was because of dupes.
+export async function renderLocal(infiniteScroller) {
     removeSidebarElements();
+    await renderLocalNotebooks(infiniteScroller);
+    await renderLocalHistory(infiniteScroller);
+}
 
-    // TODO: Check if a sidebar item with data-glh-sidebar-url already exists in the sidebar. If it does, update its title or pin class inline, instead of replacing it.
+/**
+ * Renders the "Local Notebooks" expandable section.
+ * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
+ * @returns {Promise<void>}
+ */
+async function renderLocalNotebooks(infiniteScroller) {
+    const records = await Db.getRecentNotebookChatList(25, State.Session.email);
 
+    const shim = createFragmentFromRecords(
+        records,
+        Templates.Sidebar.NOTEBOOK_SHIM,
+        createNotebookItem,
+    );
+
+    const toggleBtn = /** @type {HTMLElement} */ (
+        shim.querySelector("#glh-notebook-expand-button")
+    );
+    toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
+
+    const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
+    chatHistory.parentNode.insertBefore(shim, chatHistory);
+}
+
+/**
+ * Renders the "Local History" expandable section.
+ * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
+ * @returns {Promise<void>}
+ */
+async function renderLocalHistory(infiniteScroller) {
     /* TODO:
      * Eventually this needs to be dynamic — more records fetched as you scroll.
      * Currently hardcoded at 25.
      */
     const records = await Db.getRecentChatList(25, State.Session.email);
 
-    const shim = createFragmentFromRecords(records.length ? records : []); // includes the items and has ".glh-cleanup-sidebar" for cleanup
+    const shim = createFragmentFromRecords(
+        records,
+        Templates.Sidebar.SHIMMED_SIDEBAR,
+        createItem,
+    );
+
     const toggleBtn = /** @type {HTMLElement} */ (
         shim.querySelector("#glh-expand-button")
     );
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
-    const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY)
+    const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
     chatHistory.parentNode.insertBefore(shim, chatHistory);
     chatHistory.classList.add("glh-activity-hidden");
 }
@@ -187,7 +234,7 @@ function handleExpandableClick(toggleBtn) {
 
     toggleBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
 
-    const icon = toggleBtn.querySelector("#glh-expand-icon");
+    const icon = toggleBtn.querySelector("[id$='-expand-icon']");
     const iconType = isExpanded
         ? "keyboard_arrow_down"
         : "keyboard_arrow_right";
@@ -198,22 +245,23 @@ function handleExpandableClick(toggleBtn) {
 
 /**
  * Transforms database records into a UI component tree.
- * @param {ChatListRecord[]} records
- * @returns {DocumentFragment | null}
+ * Both shim templates share the `.glh-item-list` class on their nav list.
+ * @param {ChatListRecord[] | NotebookChatListRecord[]} records
+ * @param {string} shimTemplate
+ * @param {function} itemFactory
+ * @returns {DocumentFragment}
  */
-function createFragmentFromRecords(records) {
+function createFragmentFromRecords(records, shimTemplate, itemFactory) {
     const fragment = document.createDocumentFragment();
 
-    // 1. Create top-level structural components
-    const shim = Utils.createElementFromTemplate(
-        Templates.Sidebar.SHIMMED_SIDEBAR,
-    );
-    const itemList = shim.querySelector("#glh-item-list");
+    // 1. Create top-level structural component
+    const shim = Utils.createElementFromTemplate(shimTemplate);
+    const itemList = shim.querySelector(".glh-item-list");
 
     // 2. Map records to element nodes
     const items = records
-        .map((record) => createSidebarItem(record))
-        .filter(Boolean);
+        .map((record) => itemFactory(record))
+        .filter(Boolean); // Defensive
 
     // 3. Assemble the tree
     itemList.append(...items);
@@ -222,11 +270,13 @@ function createFragmentFromRecords(records) {
 }
 
 /**
- * Creates a single sidebar item element from a DB record.
+ * Creates a single sidebar item element from a chat DB record.
  * @param {ChatListRecord} record
- * @returns {HTMLElement | null}
+ * @returns {HTMLElement}
  */
-function createSidebarItem(record) {
+function createItem(record) {
+    // TODO: please scope all of these to "#glh-notebook-shim" to avoid this confusion,
+    // and so we can reuse all classes. Also remove ids from both, and just use scope + className.
     const item = Utils.createElementFromTemplate(Templates.Sidebar.ITEM);
     item.setAttribute("data-glh-sidebar-url", record.url);
 
@@ -248,15 +298,41 @@ function createSidebarItem(record) {
 }
 
 /**
+ * Creates a single sidebar item element from a notebook chat DB record.
+ * @param {NotebookChatListRecord} record
+ * @returns {HTMLElement}
+ */
+function createNotebookItem(record) {
+    const item = Utils.createElementFromTemplate(Templates.Sidebar.NOTEBOOK_ITEM);
+    item.setAttribute("data-glh-sidebar-url", record.url);
+
+    item.querySelector(".glh-item-title").textContent = record.title;
+    // item.querySelector(".glh-notebook-name").textContent = record.notebookTitle;
+
+    const itemLink = item.querySelector("a");
+    itemLink.setAttribute("aria-label", record.title);
+
+    const btn = item.querySelector(".glh-item-button");
+    btn.setAttribute("aria-label", `More options for ${record.title}`);
+
+    if (record.url === State.Nav.currentViewUrl) {
+        itemLink.classList.add("glh-selected");
+    }
+
+    return item;
+}
+
+/**
  * Purges all extension-injected sidebar elements.
  * @returns {void}
  */
 export function removeSidebarElements() {
-    Utils.removeElementsByClass("glh-cleanup-sidebar"); // removes our top level shim
+    Utils.removeElementsByClass("glh-cleanup-sidebar"); // removes our top level shims
 }
 
 /**
  * Global click delegator for the sidebar scroller.
+ * Handles both chat and notebook items via shared .glh-item class.
  * @param {Event} e
  * @returns {Promise<void>}
  */
