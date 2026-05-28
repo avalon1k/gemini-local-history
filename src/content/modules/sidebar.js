@@ -201,7 +201,7 @@ async function renderLocalNotebooks(infiniteScroller) {
     const toggleBtn = /** @type {HTMLElement} */ (
         shim.querySelector("#glh-notebook-expand-button")
     );
-    // TODO: save and reload the the state of the <expandable-section> element from local storage.
+    await applyExpandedState(shim, "notebooks");
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
     const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
@@ -229,7 +229,7 @@ async function renderLocalHistory(infiniteScroller) {
     const toggleBtn = /** @type {HTMLElement} */ (
         shim.querySelector("#glh-expand-button")
     );
-    // TODO: save and reload the the state of the <expandable-section> element from local storage.
+    await applyExpandedState(shim, "chats");
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
     const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
@@ -238,10 +238,41 @@ async function renderLocalHistory(infiniteScroller) {
 }
 
 /**
- * @param {HTMLElement} toggleBtn
- * @returns {void}
+ * Restores the expanded/collapsed state of a section from storage.
+ * @param {DocumentFragment} shim
+ * @param {string} storageKey
+ * @returns {Promise<void>}
  */
-function handleExpandableClick(toggleBtn) {
+async function applyExpandedState(shim, storageKey) {
+    const expandableEl = shim.querySelector(`expandable-section[storagekey="${storageKey}"]`);
+    // Defensive
+    if (!expandableEl) return;
+
+    const data = await browser.storage.local.get("GLH_EXPANDED_SECTIONS");
+    const expandedSections = data.GLH_EXPANDED_SECTIONS || {};
+
+    const isExpanded = expandedSections[storageKey] !== false;
+    
+    // Use the default value from the shim (true) if true or undefined
+    if (isExpanded) return;
+
+    expandableEl.classList.remove("expanded");
+
+    const toggleBtn = expandableEl.querySelector("[data-test-id='expandable-section-toggle']");
+    toggleBtn.setAttribute("aria-expanded", "false");
+
+    const icon = toggleBtn.querySelector("[id$='-expand-icon']");
+    icon.setAttribute("data-mat-icon-name", "keyboard_arrow_right");
+    icon.setAttribute("fonticon", "keyboard_arrow_right");
+    icon.setAttribute("name", "keyboard_arrow_right");
+}
+
+/**
+ * Handles clicking on expandable headers and toggles/saves their state.
+ * @param {HTMLElement} toggleBtn
+ * @returns {Promise<void>}
+ */
+async function handleExpandableClick(toggleBtn) {
     const expandableEl = toggleBtn.parentElement;
     expandableEl.classList.toggle("expanded");
 
@@ -256,6 +287,15 @@ function handleExpandableClick(toggleBtn) {
     icon.setAttribute("data-mat-icon-name", iconType); // not necessary
     icon.setAttribute("fonticon", iconType);
     icon.setAttribute("name", iconType);
+
+    const storageKey = expandableEl.getAttribute("storagekey");
+    // Defensive
+    if (!storageKey) return;
+
+    const data = await browser.storage.local.get("GLH_EXPANDED_SECTIONS");
+    const expandedSections = data.GLH_EXPANDED_SECTIONS || {};
+    expandedSections[storageKey] = isExpanded;
+    await browser.storage.local.set({ GLH_EXPANDED_SECTIONS: expandedSections });
 }
 
 /**
