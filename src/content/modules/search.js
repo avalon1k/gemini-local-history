@@ -11,8 +11,6 @@ import * as Sidebar from "content/modules/sidebar.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO: make this work with notebook chats.
-
 /**
  * @typedef {import("content/db.js").Chat} Chat
  * @typedef {import("content/db.js").NotebookChat} NotebookChat

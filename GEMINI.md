@@ -9,7 +9,7 @@
 
 ---
 
-```text
+```bash
 .
 ├── dist
 ├── docs
@@ -21,8 +21,7 @@
 │   │   └── background.js       # Listens for SPA URL changes and notifies content scripts
 │   ├── content
 │   │   ├── core
-│   │   │   ├── customEvents.js # Internal event bus and cross-tab broadcasting
-│   │   │   ├── lifecycle.js    # Extension lifecycle orchestrator (bootstrap/cleanup)
+│   │   │   ├── events.js       # Internal event bus and cross-tab broadcasting
 │   │   │   ├── logger.js       # Centralized logging registry
 │   │   │   ├── router.js       # SPA navigation handling
 │   │   │   ├── selectors.js    # Namespaced native Gemini and custom CSS selectors
@@ -36,11 +35,11 @@
 │   │   │   └── viewStyles.js     # Injection/cleanup of archive view styles
 │   │   ├── modules
 │   │   │   ├── dialogs.js     # Sidebar action menu, delete/rename dialog scaffolding and listeners
+│   │   │   ├── globalClick.js # Captured clicks on elements that refresh page state without route changes
 │   │   │   ├── menuActions.js # Decoupled CRUD business logic (DB ops & event dispatching)
-│   │   │   ├── newChat.js     # Handles detection and triggers for new chat events
-│   │   │   ├── scrapeTurn.js  # Intermediary processing for turn and style scraping
-│   │   │   ├── search.js      # Integrates archive search on gemini's `/search` route
-│   │   │   ├── sidebar.js     # Injects chats in sidebar and handles sidebar navigation
+│   │   │   ├── scrapeTurn.js  # Builds chat and turn data and saves to DB
+│   │   │   ├── search.js      # Integrates archive search on Gemini's `/search` route
+│   │   │   ├── sidebar.js     # Injects chats in sidebar and handles sidebar navigation and sections
 │   │   │   └── views.js       # Initial wrapper DOM setup, live->archive and archive->live swaps
 │   │   ├── observers
 │   │   │   ├── activity.js    # Observer checking native Gemini activity status (ON/OFF)
@@ -48,9 +47,11 @@
 │   │   │   ├── global.js      # Observes persistent UI elements (sidebar, overlays, styles)
 │   │   │   └── observers.js   # Master coordinator for observer registration and cleanup
 │   │   ├── scrapers
-│   │   │   ├── styleScraper.js # Scrapes and persists head stylesheets for style preservation
-│   │   │   └── turnScraper.js  # Decoupled turn scraper (debounced question/answer extractor)
+│   │   │   ├── notebookScraper.js # Captures/stores metadata and content for notebook-style chats (unused)
+│   │   │   ├── styleScraper.js    # Scrapes and persists head stylesheets for style preservation
+│   │   │   └── turnSignal.js      # Orchestrates turn detection and signaling for scraping
 │   │   ├── db.js              # Dexie/IndexedDB schema
+│   │   ├── lifecycle.js       # Extension lifecycle orchestrator (start/cleanup)
 │   │   └── main.js            # Entry point; parses email and bootstraps lifecycle
 │   ├── popup
 │   │   ├── popup.css          # Styling for the extension action popup
@@ -66,31 +67,40 @@
 ├── jsconfig.json
 ├── manifest.json
 ├── package.json
-├── package-lock.json
 └── vite.config.js
 
-14 directories, 42 files
+15 directories, 62 files
 ```
 
 ---
 
 ### Coding styles
 
-- JSDoc comments for all functions
+- JSDoc comments for all functions (except arrow functions)
 - Always include `@returns {void}` for functions that do not return a value.
 - Absolute paths for imports (relative to /src)
 - Early returns instead of nested conditions whenever possible
 - For "impossible" situations, add `// Defensive` comments, so it's clear the guard is optional. 
+- Preserve all existing comments verbatim unless the are legacy
+
 ---
 
 ### 🛠 Project Status
-- Current Phase: Refactoring for Architectural Resilience (step 2/2 of `refactor/architecture-v4`). Following Gemini's May 19, 2026 UI overhaul, we successfully recovered and refactored the extension's structure. Now we are making everything more maintainable and decoupled so future update cannot destroy the architecture again.
+- Current Phase: Notebooks Integration & Decoupled Refinement. Having established a resilient architecture, we extended support to Gemini's notebook interface and added local storage persistence for UI states alongside live indicators.
 
-- Recent Milestones:
-  - **Gemini May 19 UI Recovery**: Fixed sidebar injection to adapt to the new DOM hierarchy, updated selectors for Google's Angular components, and recovered style and turn scraping.
-  - **Mutation-Driven Scrapers**: Introduced continuous head stylesheet scraping (`styleScraper.js`) and debounced turn scraping (`turnScraper.js`).
-  - **Observer Modularization**: Split the monolithic `observers.js` into targeted observers under `src/content/observers/` coordinated by a master index.
-  - **State Streamlining**: Cleaned up the global `State` object to only track shared cross-module properties, delegating private flags to local file scope.
-  - **Popup Rebranding**: Overhauled the extension action popup UI, designed brand assets, and rebranded the extension to Gemini Local History (GLH).
-- Stats: 2.7k LOC (JS, comments excluded) | ~320 hours invested.
-- Stability: High. Scraping, styling preservation, sidebar integration, view swapping, and local IndexedDB search are all fully recovered, stabilized, and functional.
+- Recent Milestones (newest to oldest):
+  - **Notebook Chat Support**: Implemented custom IndexedDB schema updates, scraping logic (`notebookScraper.js`), automated title capture, 3-dot action menu rendering, and navigation handling for Gemini's notebook-style interface.
+  - **Architectural Overhaul**: Decomposed monolithic observers into isolated domains (`app`, `global`, `activity`) coordinated by an `AbortController`-backed event bus (`events.js`). Cleaned up global state to prevent race conditions and memory leaks.
+  - **Gemini May 19 UI Overhaul Recovery**: Successfully recovered from Google's major UI update by adapting the sidebar injection points, updating native Angular selectors, and restoring stable stylesheet and turn-scraping logic.
+  - **Full-Text Archive Search & Styling Fix**: Integrated IndexedDB-powered local search on Gemini's `/search` route, and fixed a major styling bug by transitioning style scraping to a robust multi-sheet capture system.
+  - **UI Polish & Navigation Polish**: Added a flashing "Live" badge and green left-borders on live view items, persisted `<expandable-section>` sidebar states in local storage, and introduced a unified click interceptor (`globalClick.js`) to stabilize `/app -> /app` transitions.
+  - **Rebranding & Activity Syncing**: Redesigned the extension popup UI with a Tokyo Night-inspired palette, designed custom brand SVGs, rebranded to GLH (Gemini Local History), and implemented automatic bootstrap/cleanup lifecycle hooks tied directly to Gemini's Activity status (ON/OFF).
+
+---
+
+### Additional
+
+- Stats: ~3.1k LOC (JS, comments excluded) | ~400 hours invested.
+- Stability: High. Scraping, styling preservation, sidebar integration, view swapping, notebook chat integration, and local IndexedDB search are all fully recovered, stabilized, and functional.
+  Architecture is in an end-game state. No more big refactors necessary.
+- Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export). 

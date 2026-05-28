@@ -6,6 +6,8 @@ import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
 /**
+ * NOTE: currently unused (this is for potential future features)
+ * 
  * Sets up the NOTEBOOK_ROUTE_ENTERED listener.
  * Scrapes the notebook title from the DOM and stores it in State.Notebooks.pendingTitle.
  * No NOTEBOOK_ROUTE_EXIT or cleanupGroup needed — there is no filescope state to tear down.
