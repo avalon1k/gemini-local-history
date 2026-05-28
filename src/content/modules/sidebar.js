@@ -83,8 +83,14 @@ export function initSidebar(infiniteScroller) {
             if (!itemList) return;
 
             let newItem = isNotebook
-                ? createNotebookItem(/** @type {NotebookChatListRecord} */ /** @type {any} */(records[0]))
-                : createItem(/** @type {ChatListRecord} */(records[0]));
+                ? createItem(
+                      /** @type {NotebookChatListRecord} */ /** @type {any} */(records[0]),
+                    Templates.Sidebar.NOTEBOOK_ITEM,
+                )
+                : createItem(
+                      /** @type {ChatListRecord} */(records[0]),
+                    Templates.Sidebar.ITEM,
+                );
 
             itemList.prepend(newItem);
         },
@@ -182,7 +188,7 @@ async function renderLocalNotebooks(infiniteScroller) {
     const shim = createFragmentFromRecords(
         records,
         Templates.Sidebar.NOTEBOOK_SHIM,
-        createNotebookItem,
+        (record) => createItem(record, Templates.Sidebar.NOTEBOOK_ITEM),
     );
 
     const toggleBtn = /** @type {HTMLElement} */ (
@@ -209,7 +215,7 @@ async function renderLocalHistory(infiniteScroller) {
     const shim = createFragmentFromRecords(
         records,
         Templates.Sidebar.SHIMMED_SIDEBAR,
-        createItem,
+        (record) => createItem(record, Templates.Sidebar.ITEM),
     );
 
     const toggleBtn = /** @type {HTMLElement} */ (
@@ -271,13 +277,14 @@ function createFragmentFromRecords(records, shimTemplate, itemFactory) {
 
 /**
  * Creates a single sidebar item element from a chat DB record.
- * @param {ChatListRecord} record
+ * @param {ChatListRecord | NotebookChatListRecord} record
+ * @param {string} template
  * @returns {HTMLElement}
  */
-function createItem(record) {
+function createItem(record, template) {
     // TODO: please scope all of these to "#glh-notebook-shim" to avoid this confusion,
     // and so we can reuse all classes. Also remove ids from both, and just use scope + className.
-    const item = Utils.createElementFromTemplate(Templates.Sidebar.ITEM);
+    const item = Utils.createElementFromTemplate(template);
     item.setAttribute("data-glh-sidebar-url", record.url);
 
     const titleEl = item.querySelector(".glh-item-title");
@@ -290,30 +297,6 @@ function createItem(record) {
     btn.setAttribute("aria-label", `More options for ${record.title}`);
 
     // Mark the currently active chat as selected by default
-    if (record.url === State.Nav.currentViewUrl) {
-        itemLink.classList.add("glh-selected");
-    }
-
-    return item;
-}
-
-/**
- * Creates a single sidebar item element from a notebook chat DB record.
- * @param {NotebookChatListRecord} record
- * @returns {HTMLElement}
- */
-function createNotebookItem(record) {
-    const item = Utils.createElementFromTemplate(Templates.Sidebar.NOTEBOOK_ITEM);
-    item.setAttribute("data-glh-sidebar-url", record.url);
-
-    item.querySelector(".glh-item-title").textContent = record.title;
-
-    const itemLink = item.querySelector("a");
-    itemLink.setAttribute("aria-label", record.title);
-
-    const btn = item.querySelector(".glh-item-button");
-    btn.setAttribute("aria-label", `More options for ${record.title}`);
-
     if (record.url === State.Nav.currentViewUrl) {
         itemLink.classList.add("glh-selected");
     }
