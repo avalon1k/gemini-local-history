@@ -15,11 +15,12 @@ import { Logger } from "content/core/logger.js";
 
 /**
  * @typedef {import("content/db.js").Chat} Chat
+ * @typedef {import("content/db.js").NotebookChat} NotebookChat
  * @typedef {import("content/db.js").Turn} Turn
  */
 
 /**
- * @typedef {Chat & { turns: Turn[] }} ChatWithTurns
+ * @typedef {(Chat | NotebookChat) & { isNotebook: boolean, turns: Turn[] }} ChatWithTurns
  */
 
 /** @type {number} */
@@ -85,7 +86,7 @@ export async function initSearch() {
 export function cleanup() {
     Events.cleanupGroup("SEARCH");
     State.Search.active = false;
-    cachedChats = []; // Clear search cache on route exit
+    cachedChats = []; // optional
 }
 
 /**
@@ -301,8 +302,13 @@ function createRecentChatsFragment(chats) {
 function createRecentChatItem(chat) {
     const item = Utils.createElementFromTemplate(Templates.Search.RECENT_ITEM);
 
-    item.querySelector(".title").textContent = chat.title;
+    const titleEl = item.querySelector(".title");
+    titleEl.textContent = chat.title;
     item.querySelector(".date").textContent = Utils.formatDate(chat.timestamp);
+
+    if (chat.isNotebook) {
+        titleEl.prepend(createNotebookIcon());
+    }
 
     // <----Recent item event listeners----------------------------------------->
     const onActivate = async () => await activateChat(chat.url);
@@ -380,6 +386,10 @@ function createSearchResultItem(result, query) {
         );
     } else {
         titleEl.textContent = chatWithTurns.title;
+    }
+
+    if (chatWithTurns.isNotebook) {
+        titleEl.prepend(createNotebookIcon());
     }
 
     // 2. Format matching body snippet
@@ -473,10 +483,19 @@ export function matchChats(cachedChats, query) {
  */
 async function refreshCachedChats() {
     try {
-        const chats = await Db.getAllChats(State.Session.email);
-        const turns = await Db.getAllTurns();
+        const [chats, notebookChats, turns] = await Promise.all([
+            Db.getAllChats(State.Session.email),
+            Db.getAllNotebookChats(State.Session.email),
+            Db.getAllTurns(),
+        ]);
 
-        cachedChats = chats.map((chat) => {
+        const taggedChats = chats.map((c) => ({ ...c, isNotebook: false }));
+        const taggedNotebooks = notebookChats.map((c) => ({ ...c, isNotebook: true }));
+
+        const mergedChats = [...taggedChats, ...taggedNotebooks];
+        mergedChats.sort(Db.pinnedAndTimestamps);
+
+        cachedChats = mergedChats.map((chat) => {
             const chatTurns = turns
                 .filter((t) => t.url === chat.url)
                 .sort((a, b) => a.timestamp - b.timestamp); // Sort turns chronologically to preserve turn sequence
@@ -504,4 +523,17 @@ async function activateChat(url) {
     if (RelativeFinder.isSidebarOpen(infiniteScroller)) {
         Sidebar.setSidebarItemAsSelectedByUrl(url);
     }
+}
+
+/**
+ * Creates and returns a notebook icon element
+ * @returns {HTMLElement} The created icon element wrapper.
+ */
+function createNotebookIcon() {
+    const template = `
+        <gem-icon _ngcontent-ng-c2779179397="" class="gem-nav-list-item-icon ng-star-inserted" _nghost-ng-c912528062="" style="display: inline-flex !important; padding: 0px !important;">
+            <mat-icon _ngcontent-ng-c912528062="" role="img" class="glh-notebook-icon-alignment-fix mat-icon notranslate lm-icon-m lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted" aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="notebook" data-mat-icon-namespace="lumi-symbols" fonticon="notebook"></mat-icon>
+        </gem-icon>
+    `.trim();
+    return Utils.createElementFromTemplate(template);
 }

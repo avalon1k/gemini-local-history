@@ -311,12 +311,12 @@ export async function getAllChats(email) {
 }
 
 /**
- * HELPER: Sorts chats by pinned status, then timestamp descending.
+ * Helper: Sorts chats by pinned status, then timestamp descending.
  * @param {Chat} a
  * @param {Chat} b
  * @returns {number}
  */
-function pinnedAndTimestamps(a, b) {
+export function pinnedAndTimestamps(a, b) {
     // 1. Pinned chats always float to the top
     if (a.pinned && !b.pinned) return -1;
     if (!a.pinned && b.pinned) return 1;
@@ -409,6 +409,17 @@ export async function getRecentNotebookChatList(limit = 25, email) {
     const chats = await db.notebookChats.where("email").equals(email).toArray();
     chats.sort(pinnedAndTimestamps);
     return chats.slice(0, limit);
+}
+
+/**
+ * Retrieves all notebook chats for a specific email sorted by pin state and timestamp descending.
+ * @param {string} email - The user's Google account email.
+ * @returns {Promise<NotebookChat[]>}
+ */
+export async function getAllNotebookChats(email) {
+    const chats = await db.notebookChats.where("email").equals(email).toArray();
+    chats.sort(pinnedAndTimestamps);
+    return chats;
 }
 
 /**

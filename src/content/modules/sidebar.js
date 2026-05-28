@@ -413,9 +413,11 @@ export function setSidebarItemAsSelected(item) {
 
 /**
  * Resets the green border-left box on the live-view sidebar item
+ * 
+ * NOTE: temporarily used by router.js (layer breach)
  * @returns {void}
  */
-function resetLiveViewItemSelection() {
+export function resetLiveViewItemSelection() {
     document.querySelectorAll("a.glh-live-view")?.forEach((e) => e.classList.remove("glh-live-view"))
 }
 

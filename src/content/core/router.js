@@ -2,6 +2,7 @@
 import * as Events from "content/core/events.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
 import * as Utils from "content/core/utils.js";
+import { resetLiveViewItemSelection } from "content/modules/sidebar.js"
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
@@ -34,8 +35,11 @@ export function handleNavigation(url) {
         // if we had a live chat, and navigated to delete routes -> live chat is gone
         if (State.Nav.liveViewUrl && urlMatchesDeleteRoute(url)) {
             State.Nav.liveViewUrl = "";
+            // TODO: this is a layer breach (should not be here)
+            resetLiveViewItemSelection();
         }
 
+        // TODO: this is a layer breach (should not be here)
         ViewStyles.removeArchiveStyles(); // safe
         Logger.Route.APP_ROUTE_EXIT();
         Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
@@ -112,11 +116,14 @@ function urlMatchesNewChat(url) {
  * @returns {void}
  */
 export function resetToLive() {
-    const url = window.location.href;
+    let url = window.location.href;
+
+    url = url.replace(/#archive=[^/]*/, "");
 
     // Reset navigation state
     State.Nav.liveViewUrl = "";
     State.Nav.currentViewUrl = url;
+    history.pushState(null, "", url);
 
     Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
     // NOTE: we do not APP_ROUTE_ENTER here, because the next /app/<hash> will automatically do that for us.
@@ -129,7 +136,7 @@ export function resetToLive() {
 /**
  * Routes that delete #liveView and the wrapper DOM.
  */
-const routesThatDeleteApp = ["/library", "/mystuff", "/notebooks/view", "/gems/view"];
+const routesThatDeleteApp = ["/notebooks/create", "/images", "/library", "/mystuff", "/notebooks/view", "/gems/view"];
 
 /**
  * Checks if a URL matches any route that triggers a state reset.

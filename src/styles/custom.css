@@ -22,7 +22,7 @@ a.glh-live-view .label-and-badge {
     justify-content: space-between;
     width: 100%;
     gap: 8px;
-    padding-right: 18px !important; /* Adjusted to 18px */
+    padding-right: 18px !important;
     box-sizing: border-box;
 }
 
@@ -41,14 +41,17 @@ a.glh-live-view .label-and-badge::after {
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.5px;
-    padding: 2px 6px;
+    padding: 0px 6px;
     border-radius: 10px;
-    flex-shrink: 0; /* Prevents the badge from shrinking */
-    
-    color: #a8c7fa; /* Google-themed light blue for dark mode readability */
-    border: 1px solid rgba(79, 134, 222, 0.4); /* Soft Sky Blue border */
-    background-color: rgba(79, 134, 222, 0.12); /* Translucent Sky Blue bg */
-    
+    flex-shrink: 0;
+    /* Prevents the badge from shrinking */
+
+    color: #a8c7fa;
+    /* Google-themed light blue for dark mode readability */
+    border: 1px solid rgba(79, 134, 222, 0.4);
+    /* Soft Sky Blue border */
+    background-color: rgba(79, 134, 222, 0.12);
+    /* Translucent Sky Blue bg */
     /* Subtle keyframe animation */
     animation: glh-badge-glow-blue 2s infinite ease-in-out;
     pointer-events: none;
@@ -59,13 +62,17 @@ a.glh-live-view .label-and-badge::after {
     0% {
         background-color: rgba(79, 134, 222, 0.12);
         border-color: rgba(79, 134, 222, 0.4);
-        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.2); /* Royal Blue pulse start */
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.2);
+        /* Royal Blue pulse start */
     }
+
     50% {
         background-color: rgba(79, 134, 222, 0.22);
         border-color: rgba(79, 134, 222, 0.7);
-        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0); /* Royal Blue pulse end */
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0);
+        /* Royal Blue pulse end */
     }
+
     100% {
         background-color: rgba(79, 134, 222, 0.12);
         border-color: rgba(79, 134, 222, 0.4);
@@ -74,6 +81,11 @@ a.glh-live-view .label-and-badge::after {
 }
 
 
+/* 6. Prevent title text selection in sidebar items */
+.glh-item-title {
+    user-select: none;
+    -webkit-user-select: none;
+}
 
 a.glh-selected {
     background-color: var(--lumi-sys-color--surface-dim) !important;
@@ -148,6 +160,10 @@ input-container.glh-hidden * {
 
     overflow: hidden;
     height: 100%;
+}
+
+.glh-notebook-icon-alignment-fix::before {
+    padding-right: 8px;
 }
 
 /*<========== /search styles ======================================================>*/
