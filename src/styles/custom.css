@@ -8,7 +8,28 @@ gemini-p {
     /* Standard UA stylesheet rules for <p> */
 }
 
-/* toggled on click of an item */
+/* 1. Make the anchor the reference container and remove the old border */
+a.glh-live-view {
+    position: relative !important;
+    border-left: none !important;
+    overflow: visible !important;
+}
+
+/* 2. Style the pseudo-element on the child title, which bypasses Angular's hover styles */
+a.glh-live-view .glh-item-title::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background-color: green;
+    border-radius: 0;
+    z-index: 10;
+    pointer-events: none;
+}
+
+
 a.glh-selected {
     background-color: var(--lumi-sys-color--surface-dim) !important;
     color: white !important;

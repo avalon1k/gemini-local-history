@@ -136,6 +136,13 @@ export function initSidebar(infiniteScroller) {
     Events.listenGroup("GLOBAL", Events.Type.APP_ROUTE_EXIT, () => {
         setSidebarItemAsSelected(null); // this is safe.
     });
+    Events.listenGroup("GLOBAL", Events.Type.APP_VIEW_SWITCH, (/** @type {CustomEvent<import("content/modules/views.js").ViewSwitchEvent>} */ { detail }) => {
+        const { mode } = detail;
+        console.log("Debug: sidebar.js APP_VIEW_SWITCH, mode: ", mode)
+        if (mode === Events.Mode.RESET_TO_LIVE) {
+            resetLiveViewItemSelection()
+        }
+    });
 
     // Sync from other tabs
     Events.onBroadcast("GLOBAL", (data) => {
@@ -194,6 +201,7 @@ async function renderLocalNotebooks(infiniteScroller) {
     const toggleBtn = /** @type {HTMLElement} */ (
         shim.querySelector("#glh-notebook-expand-button")
     );
+    // TODO: save and reload the the state of the <expandable-section> element from local storage.
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
     const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
@@ -221,6 +229,7 @@ async function renderLocalHistory(infiniteScroller) {
     const toggleBtn = /** @type {HTMLElement} */ (
         shim.querySelector("#glh-expand-button")
     );
+    // TODO: save and reload the the state of the <expandable-section> element from local storage.
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
     const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
@@ -298,7 +307,7 @@ function createItem(record, template) {
 
     // Mark the currently active chat as selected by default
     if (record.url === State.Nav.currentViewUrl) {
-        itemLink.classList.add("glh-selected");
+        itemLink.classList.add("glh-live-view");
     }
 
     return item;
@@ -360,6 +369,14 @@ export function setSidebarItemAsSelected(item) {
     if (!item) return;
     const itemLink = item.querySelector("a");
     itemLink.classList.add("glh-selected");
+}
+
+/**
+ * Resets the green border-left box on the live-view sidebar item
+ * @returns {void}
+ */
+function resetLiveViewItemSelection() {
+    document.querySelectorAll("a.glh-live-view")?.forEach((e) => e.classList.remove("glh-live-view"))
 }
 
 /**
