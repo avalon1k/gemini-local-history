@@ -8,26 +8,71 @@ gemini-p {
     /* Standard UA stylesheet rules for <p> */
 }
 
-/* 1. Make the anchor the reference container and remove the old border */
+/* 1. Reset the anchor container and allow flex layout */
 a.glh-live-view {
     position: relative !important;
     border-left: none !important;
     overflow: visible !important;
 }
 
-/* 2. Style the pseudo-element on the child title, which bypasses Angular's hover styles */
-a.glh-live-view .glh-item-title::before {
-    content: "";
-    position: absolute;
-    left: -7px;
-    top: 0;
-    bottom: 0;
-    width: 5px;
-    background-color: green;
-    border-radius: 0;
-    z-index: 10;
+/* 2. Configure the wrapper to hold both the title and the badge, with padding for the menu button */
+a.glh-live-view .label-and-badge {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+    padding-right: 18px !important; /* Adjusted to 18px */
+    box-sizing: border-box;
+}
+
+/* 3. Ensure the title truncates gracefully if it is too long */
+a.glh-live-view .glh-item-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 4. The Live Badge with a blue accent glow pulse */
+a.glh-live-view .label-and-badge::after {
+    content: "LIVE";
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    flex-shrink: 0; /* Prevents the badge from shrinking */
+    
+    color: #a8c7fa; /* Google-themed light blue for dark mode readability */
+    border: 1px solid rgba(79, 134, 222, 0.4); /* Soft Sky Blue border */
+    background-color: rgba(79, 134, 222, 0.12); /* Translucent Sky Blue bg */
+    
+    /* Subtle keyframe animation */
+    animation: glh-badge-glow-blue 2s infinite ease-in-out;
     pointer-events: none;
 }
+
+/* 5. Keyframes for the blue ambient glow pulse */
+@keyframes glh-badge-glow-blue {
+    0% {
+        background-color: rgba(79, 134, 222, 0.12);
+        border-color: rgba(79, 134, 222, 0.4);
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.2); /* Royal Blue pulse start */
+    }
+    50% {
+        background-color: rgba(79, 134, 222, 0.22);
+        border-color: rgba(79, 134, 222, 0.7);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0); /* Royal Blue pulse end */
+    }
+    100% {
+        background-color: rgba(79, 134, 222, 0.12);
+        border-color: rgba(79, 134, 222, 0.4);
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.2);
+    }
+}
+
 
 
 a.glh-selected {
