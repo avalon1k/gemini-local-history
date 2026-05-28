@@ -2,6 +2,21 @@
 import * as Utils from "content/core/utils.js";
 import * as Events from "content/core/events.js";
 
+
+/**
+ * TODO: this is failing on the race condition case:
+ * - navigate away before the styles have been scraped.
+ * 
+ * The archive shows up as fully unstyled.
+ * 
+ * The `currentDebounceMs` is supposed to prevent this,
+ * This only happens if you are unlucky and navigate away when first timer ends,
+ * but hydrated styles have not been scraped.
+ * 
+ * I'm not sure how or if it's even possible to fix this...
+ */
+
+
 /** @type {number} */
 let currentDebounceMs = 800;
 

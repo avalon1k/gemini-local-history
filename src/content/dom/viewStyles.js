@@ -121,12 +121,12 @@ export function toggleInputArea(show) {
         Selectors.Gemini.INPUT_GRADIENT,
     );
 
-    if (!inputContainer || !inputGradient) {
+    if (!inputContainer && !inputGradient) {
         Logger.Styles.WARN_NO_INPUT();
         return;
     }
-    inputGradient.classList.toggle("glh-hide-input-gradient", !show);
-    inputContainer.classList.toggle("glh-hidden", !show);
+    inputGradient?.classList.toggle("glh-hide-input-gradient", !show);
+    inputContainer?.classList.toggle("glh-hidden", !show);
 }
 
 /**

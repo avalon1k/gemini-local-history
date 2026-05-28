@@ -89,7 +89,7 @@ export const Logger = {
     Styles: {
         WARN_EMPTY_CSS: () => console.warn(`${p} injectArchiveStyles called with empty text.`),
         WARN_NO_ARCHIVE_STYLE: () => console.warn(`${p} removeArchiveStyles() called but #archiveStyle not found.`),
-        WARN_NO_INPUT: () => console.warn(`${p} Could not find input-container to toggle.`),
+        WARN_NO_INPUT: () => console.warn(`${p} Could not find input-container or input-gradient to toggle.`),
         ERR_NO_LIVE_VIEW: () => console.error(`${p} Live view not found`),
     },
     GlobalClick: {

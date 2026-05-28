@@ -129,7 +129,7 @@ export function resetToLive() {
 /**
  * Routes that delete #liveView and the wrapper DOM.
  */
-const routesThatDeleteApp = ["/mystuff", "/notebooks/view", "/gems/view"];
+const routesThatDeleteApp = ["/library", "/mystuff", "/notebooks/view", "/gems/view"];
 
 /**
  * Checks if a URL matches any route that triggers a state reset.
