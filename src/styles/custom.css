@@ -170,3 +170,10 @@ input-container.glh-hidden * {
 .glh-clear-btn-hidden {
     visibility: hidden;
 }
+
+/* Style focused search and recent items to keep their focus rings inside the container to prevent clipping */
+.conversation-container:focus,
+.snippet-container:focus {
+    outline: 2px solid var(--gem-sys-color--primary, #1a73e8) !important;
+    outline-offset: -2px !important;
+}

@@ -7,6 +7,11 @@ import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
 /**
+ * TODO: This does not work on mobile.
+ * I think we just need to add new selectors in globalClick.js
+ * Mobile has icon back/forward buttons.
+ * Desktop only has browser back/forward btns.
+ * 
  * Toggle observer lifecycle when the URL changes.
  * @param {string} url - The new location.
  * @returns {void}

@@ -82,6 +82,7 @@
 - Early returns instead of nested conditions whenever possible
 - For "impossible" situations, add `// Defensive` comments, so it's clear the guard is optional. 
 - Preserve all existing comments verbatim unless the are legacy
+- I write all of my issues inline, at top of file, or at the JSDoc. All issues are prefixed with "TODO"
 
 ---
 

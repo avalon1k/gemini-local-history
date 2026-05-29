@@ -11,20 +11,47 @@ import * as Sidebar from "content/modules/sidebar.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
+// TODO: Fix mobile.
+// Issues:
+// - showing two 'X' icons (we need to snip gemini's native one)
+// To fix, we need to document.querySelector('[data-test-id="close-button"]')?.remove() only on mobile VPs
+//
+// - The 'X' icon should not clear input on mobile.
+// Instead, it should call APP_VIEW_SWITCH with RESET_TO_LIVE.
+// 
+// - The MAX_CHARS_RESULT_BODY is wrong on smaller VPs (including mobile)
+// Fix: we need to calculate the amount of chars to show dynamically.
+// Maybe I can do `const chars = (resultItem.getBoundingClientRect().width / RESULT_ITEM_WIDTH_AT_112_CHARS) * 112`
+// 
+
 /**
- * @typedef {import("content/db.js").Chat} Chat
- * @typedef {import("content/db.js").NotebookChat} NotebookChat
- * @typedef {import("content/db.js").Turn} Turn
+ * @typedef {Object} Turn
+ * @property {string} promptText   – The user’s prompt.
+ * @property {string} responseText – The model’s response.
  */
 
 /**
- * @typedef {(Chat | NotebookChat) & { isNotebook: boolean, turns: Turn[] }} ChatWithTurns
+ * @typedef {Object} ChatWithTurns
+ * @property {string}  title        – Title or name of the entry.
+ * @property {number}  timestamp    – Unix‑epoch time (ms) when the entry was created/updated.
+ * @property {string}  url          – Associated URL.
+ * @property {boolean} pinned       – Whether the entry is pinned.
+ * @property {boolean} isNotebook   – Flag indicating a notebook chat.
+ * @property {Turn[]}  turns        – Ordered list of prompt/response pairs.
+ */
+
+/**
+ * @typedef {Object} MatchedChatResult
+ * @property {ChatWithTurns} chatWithTurns   – original chat object
+ * @property {boolean}      titleMatch      – true when the title contains the query
+ * @property {Turn|null}    matchedTurn     – first matching turn (null if the title matched)
+ * @property {boolean}      isPromptMatch   – true if the match is in the prompt, false if in the response
  */
 
 /** @type {number} */
-const MAX_CHARS_IN_SEARCH_RESULT_BODY = 200;
+const MAX_CHARS_IN_SEARCH_RESULT_BODY = 112; // Exact amount chars able to be shown in a result (works on my VP only)
 
-/** @type {ChatWithTurns[]} */
+/** @type {Array<ChatWithTurns>} */
 let cachedChats = [];
 
 /**
@@ -106,16 +133,6 @@ function createSearchWrapper(nativeSearch) {
     // Hide native search
     nativeSearch.style.display = "none";
 
-    // TODO: we can probably simplify this.
-    // if (noRecent) -> createTemplate
-    // else use existing noRecent
-    //
-    // Remove this nag (we will add it back if no recent chats)
-    const noRecent = search.querySelector(
-        Selectors.Gemini.SEARCH_NO_RECENT_CONVERSATIONS,
-    );
-    if (noRecent) noRecent.remove();
-
     // Insert the clone
     nativeSearch.insertAdjacentElement("afterend", search);
     nativeSearch.remove();
@@ -151,25 +168,16 @@ function createSearchWrapper(nativeSearch) {
     searchInputContainer.style.userSelect = "auto";
     searchInputContainer.appendChild(clearBtn);
 
-    // Create "Recent" Heading and recentContainer
     const resultsContainer = search.querySelector(
         Selectors.Gemini.SEARCH_ZERO_STATE,
     );
-    if (!(resultsContainer instanceof HTMLElement)) {
+    if (!resultsContainer) {
         Logger.Search.WARN_NO_CONTAINER();
         return;
     }
 
-    const recentHeading = Utils.createElementFromTemplate(
-        Templates.Search.RECENT_CONVERSATIONS_HEADING,
-    );
-    const recentContainer = Utils.createElementFromTemplate(
-        Templates.Search.RECENT_CONVERSATIONS_CONTAINER,
-    );
-
-    // resultsContainer is empty at this point (after noRecentConvs.remove())
-    resultsContainer.appendChild(recentHeading);
-    resultsContainer.appendChild(recentContainer);
+    // Clear any gemini elements in the initial results container
+    resultsContainer.replaceChildren();
 
     // Render initial empty query state (the 13 recent chats)
     renderSearchResults(search, "");
@@ -181,6 +189,11 @@ function createSearchWrapper(nativeSearch) {
     clearBtn.addEventListener("click", () =>
         handleClearInput(clearBtn, searchInput, search),
     );
+    search.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            handleKeyboardNavigation(e, search, searchInput);
+        }
+    });
 }
 
 /**
@@ -294,24 +307,23 @@ function createRecentChatsFragment(chats) {
 
 /**
  * Creates an individual recent chat item element and binds action listeners.
- * @param {ChatWithTurns} chat
+ * @param {ChatWithTurns} chatWithTurns
  * @returns {HTMLElement}
  */
-function createRecentChatItem(chat) {
+function createRecentChatItem(chatWithTurns) {
     const item = Utils.createElementFromTemplate(Templates.Search.RECENT_ITEM);
 
     const titleEl = item.querySelector(".title");
-    titleEl.textContent = chat.title;
-    item.querySelector(".date").textContent = Utils.formatDate(chat.timestamp);
+    titleEl.textContent = chatWithTurns.title;
+    item.querySelector(".date").textContent = Utils.formatDate(chatWithTurns.timestamp);
 
-    if (chat.isNotebook) {
+    if (chatWithTurns.isNotebook) {
         titleEl.prepend(createNotebookIcon());
     }
 
     // <----Recent item event listeners----------------------------------------->
-    const onActivate = async () => await activateChat(chat.url);
+    const onActivate = async () => await activateChat(chatWithTurns.url);
 
-    // TODO: make arrow keys focus items
     item.addEventListener("click", onActivate);
     item.addEventListener("keydown", async (/** @type {KeyboardEvent} */ e) => {
         if (e.key === "Enter") {
@@ -326,7 +338,7 @@ function createRecentChatItem(chat) {
 
 /**
  * Creates a DocumentFragment containing the search results header and scrollable list.
- * @param {Array<{chatWithTurns: ChatWithTurns, titleMatch: boolean, matchedTurn: Turn|null, isPromptMatch: boolean}>} results - Filtered search results.
+ * @param {Array<MatchedChatResult>} results - Filtered search results.
  * @param {string} query - The search query string.
  * @returns {DocumentFragment} The created fragment.
  */
@@ -358,7 +370,7 @@ function createSearchResultsFragment(results, query) {
 
 /**
  * Creates a single search result list item with highlighted matches and surrounding snippet.
- * @param {{chatWithTurns: ChatWithTurns, titleMatch: boolean, matchedTurn: Turn|null, isPromptMatch: boolean}} result
+ * @param {MatchedChatResult} result
  * @param {string} query - The search query string.
  * @returns {HTMLElement} The created search result item.
  */
@@ -395,7 +407,7 @@ function createSearchResultItem(result, query) {
         const snippet = Utils.extractSurroundingSnippet(
             isPromptMatch ? matchedTurn.promptText : matchedTurn.responseText,
             query,
-            MAX_CHARS_IN_SEARCH_RESULT_BODY,
+            (MAX_CHARS_IN_SEARCH_RESULT_BODY / 4) + 5, // NOTE: I don't get the math behind this, but it makes it work perfectly. Do not change.
         );
         const highlightedMatch = Utils.safeHighlight(
             snippet,
@@ -418,7 +430,6 @@ function createSearchResultItem(result, query) {
     // <----Result item event listeners----------------------------------------->
     const onActivate = async () => await activateChat(chatWithTurns.url);
 
-    // TODO: make arrow keys focus items
     item.addEventListener("click", onActivate);
     item.addEventListener("keydown", async (/** @type {KeyboardEvent} */ e) => {
         if (e.key === "Enter") {
@@ -435,7 +446,7 @@ function createSearchResultItem(result, query) {
  * Filters the cached chats based on a search query.
  * @param {ChatWithTurns[]} cachedChats - The loaded memory cache.
  * @param {string} query - The lowercase, trimmed search query.
- * @returns {Array<{chatWithTurns: ChatWithTurns, titleMatch: boolean, matchedTurn: Turn|null, isPromptMatch: boolean}>}
+ * @returns {Array<MatchedChatResult>}
  */
 export function matchChats(cachedChats, query) {
     const results = [];
@@ -496,10 +507,20 @@ async function refreshCachedChats() {
         cachedChats = mergedChats.map((chat) => {
             const chatTurns = turns
                 .filter((t) => t.url === chat.url)
-                .sort((a, b) => a.timestamp - b.timestamp); // Sort turns chronologically to preserve turn sequence
+                .sort((a, b) => a.timestamp - b.timestamp) // Sort turns chronologically to preserve turn sequence
+                .map((t) => ({
+                    promptText: t.promptText,
+                    responseText: t.responseText,
+                }));
 
-            // TODO: For `turns` this can probably just be promptText and responseText
-            return { ...chat, turns: chatTurns };
+            return {
+                title: chat.title,
+                timestamp: chat.timestamp,
+                url: chat.url,
+                pinned: chat.pinned,
+                isNotebook: chat.isNotebook,
+                turns: chatTurns,
+            };
         });
 
         Logger.Search.LOG_CACHE_REFRESHED(cachedChats.length);
@@ -534,4 +555,37 @@ function createNotebookIcon() {
         </gem-icon>
     `.trim();
     return Utils.createElementFromTemplate(template);
+}
+
+/**
+ * Arrow‑key navigation for the search view.
+ * Focuses the next/previous chat item or returns to the input.
+ * @param {KeyboardEvent} e - The keyboard event.
+ * @param {HTMLElement} search - The search wrapper container.
+ * @param {HTMLInputElement} searchInput - The text search input.
+ * @returns {void}
+ */
+function handleKeyboardNavigation(e, search, searchInput) {
+    const items =
+        Array.from(
+        /** @type {NodeListOf<HTMLElement>} */(
+                search.querySelectorAll(
+                    ".snippet-container, .conversation-container"
+                )
+            )
+        );
+    if (items.length === 0) return;
+
+    const active = /** @type {HTMLElement} */ (document.activeElement);
+    const idx = items.indexOf(active);
+
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        // From the input → first item; otherwise → next item (if any)
+        (active === searchInput ? items[0] : items[idx + 1])?.focus();
+    } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        // From first item → back to input; otherwise → previous item
+        (idx > 0 ? items[idx - 1] : searchInput).focus();
+    }
 }

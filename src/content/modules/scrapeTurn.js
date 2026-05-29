@@ -7,6 +7,19 @@ import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
+// TODO:
+// 
+// 1. This is failing on case:
+// - send prompt, cancel it
+// It is still scraping and storing canceled prompts
+//
+// 2. We are also failing on case:
+// - send prompt, edit it
+// Fails on model response streaming finished, or streaming active
+//
+// We are scraping the junk on both of those cases.
+// The solution will most likely include using turnIndex and URL guards
+
 /**
  * @typedef {Object} TurnCompletedEvent
  * @property {HTMLElement} turnContainer

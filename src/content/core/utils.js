@@ -326,19 +326,22 @@ export function safeHighlight(snippet, query, className = "") {
 
 /**
  * Extracts a snippet around the matched keyword.
+ * 
+ * NOTE: we don't add '...' to the end of the snippet because the searchResult css does it automatically
+ * TODO: this should be moved back to search.js it's not very generic.
  * @param {string} text - The raw body text of the turn.
  * @param {string} query - The query keyword.
- * @param {number} [padding=97] - Number of characters to take on the left and right.
+ * @param {number} [padding] - Number of characters to take on the left and right.
  * @returns {string} The text snippet.
  */
-export function extractSurroundingSnippet(text, query, padding = 97) {
+export function extractSurroundingSnippet(text, query, padding) {
     if (!text) return "";
     const cleanText = text.replace(/\s+/g, " ").trim();
     const index = cleanText.toLowerCase().indexOf(query.toLowerCase());
 
     if (index === -1) {
         if (cleanText.length <= padding * 2) return cleanText;
-        return cleanText.slice(0, padding * 2) + "...";
+        return cleanText.slice(0, padding * 2);
     }
 
     const start = Math.max(0, index - padding);
@@ -346,7 +349,6 @@ export function extractSurroundingSnippet(text, query, padding = 97) {
 
     let snippet = cleanText.slice(start, end);
     if (start > 0) snippet = "..." + snippet;
-    if (end < cleanText.length) snippet = snippet + "...";
 
     return snippet;
 }
