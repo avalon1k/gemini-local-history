@@ -8,6 +8,7 @@ import { initSidebar } from "content/modules/sidebar.js";
 import {
     initStyleScraper,
     handleStyle,
+    handleStyleRemoved,
 } from "content/scrapers/styleScraper.js";
 
 /**
@@ -53,6 +54,7 @@ export function styleObserver() {
 
     const stopObserver = Utils.watchElement(document.head, {
         onAdded: handleStyle,
+        onRemoved: handleStyleRemoved,
         config: {
             childList: true,
         },

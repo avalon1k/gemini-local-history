@@ -101,6 +101,10 @@ async function sweep() {
 
         processedSheets.add(sheet);
 
+        if (sheet.ownerNode instanceof HTMLElement) {
+            sheet.ownerNode.setAttribute("data-glh-hash", hash);
+        }
+
         const isNew = !State.Scrape.knownHashes.has(hash);
         State.Scrape.knownHashes.add(hash);
         newStyleIds.push(hash);
@@ -134,6 +138,10 @@ async function processSheet(sheet) {
 
     processedSheets.add(sheet);
 
+    if (sheet.ownerNode instanceof HTMLElement) {
+        sheet.ownerNode.setAttribute("data-glh-hash", hash);
+    }
+
     const isNew = !State.Scrape.knownHashes.has(hash);
     State.Scrape.knownHashes.add(hash);
 
@@ -148,4 +156,17 @@ async function processSheet(sheet) {
     }
 
     await Db.saveStyles(url, { newStyleIds, newStyles });
+}
+
+/**
+ * Called by the styleObserver when a style element is removed from document.head.
+ * @param {HTMLElement} el
+ * @returns {void}
+ */
+export function handleStyleRemoved(el) {
+    if (!(el instanceof HTMLStyleElement)) return;
+    const hash = el.getAttribute("data-glh-hash");
+    if (hash) {
+        State.Scrape.knownHashes.delete(hash);
+    }
 }

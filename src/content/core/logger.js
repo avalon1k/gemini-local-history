@@ -22,6 +22,7 @@ export const Logger = {
         LOG_ALREADY_WRAPPED: () => console.log(`${p} chatHistory already wrapped.`),
         LOG_ARCHIVE_SWITCH: () => console.log(`${p} Archive view switch`),
         LOG_LIVE_SWITCH: () => console.log(`${p} Live view switch`),
+        LOG_NOTEBOOK_ROUTE: () => console.log(`${p} /notebooks/ route triggered. Destroying the wrapper DOM`),
         ERR_NO_LIVE_VIEW: () => console.error(`${p} Failed to create liveView wrapper.`),
         ERR_NO_ARCHIVE_VIEW: () => console.error(`${p} Failed to create archiveView wrapper.`),
         ERR_NO_PARENT: () => console.error(`${p} chatHistory has no parent element.`),
@@ -64,7 +65,7 @@ export const Logger = {
         LOG_STARTED: () => console.log(`${p} Bootstrapped successfully.`),
         LOG_CLEANUP: () => console.log(`${p} Cleaning up extension`),
         LOG_BROWSER_REMOVED: () => console.log(`${p} Browser listener removed`),
-        LOG_SPA_NAV: (url) => console.log(`SPA Navigated to:`, url),
+        LOG_SPA_NAV: (url) => console.log(`${p} SPA Navigated to:`, url),
         LOG_STATUS_CHANGE: (s) => console.log(`${p} Status change detected`, s),
         LOG_ACTIVITY: (on) => console.log(`${p} Activity`, on ? "ON" : "OFF"),
         ERR_NO_EMAIL: () => console.error(`${p} bootstrap failed - email not found.`),
@@ -73,10 +74,9 @@ export const Logger = {
     Router: {
         LOG_OUTSIDE_APP: (url) => console.log(`${p} Outside /app. Navigating to ${url} first.`),
         ERR_NAV_FAILED: (e) => console.error(`${p} Navigation to chat failed:`, e),
-    },
-    Route: {
         APP_ROUTE_ENTERED: () => console.log(`${p} APP_ROUTE_ENTERED`),
         APP_ROUTE_EXIT: () => console.log(`${p} APP_ROUTE_EXIT`),
+        APP_DOM_DESTROYED: () => console.log(`${p} APP_DOM_DESTROYED`),
         SEARCH_ROUTE_ENTERED: () => console.log(`${p} SEARCH_ROUTE_ENTERED`),
         SEARCH_ROUTE_EXIT: () => console.log(`${p} SEARCH_ROUTE_EXIT`),
         NOTEBOOK_ROUTE_ENTERED: () => console.log(`${p} NOTEBOOK_ROUTE_ENTERED`),
@@ -90,7 +90,7 @@ export const Logger = {
         WARN_EMPTY_CSS: () => console.warn(`${p} injectArchiveStyles called with empty text.`),
         WARN_NO_ARCHIVE_STYLE: () => console.warn(`${p} removeArchiveStyles() called but #archiveStyle not found.`),
         WARN_NO_INPUT: () => console.warn(`${p} Could not find input-container or input-gradient to toggle.`),
-        ERR_NO_LIVE_VIEW: () => console.error(`${p} Live view not found`),
+        ERR_NO_LIVE_VIEW: () => console.error(`${p} Styles: Live view not found`),
     },
     GlobalClick: {
         LOG_INITIALIZED: () => console.log(`${p} GlobalClick listeners initialized.`),

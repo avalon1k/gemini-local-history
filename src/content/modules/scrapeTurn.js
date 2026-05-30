@@ -194,6 +194,8 @@ function resolveUrl(url) {
     const hash = Utils.generateHexHash(16);
     const patchedUrl = url.replace(/\/app.*/, `/app/${hash}`);
 
+    // set this so router.js::handleNavigation can early return (router.js resets to `false`)
+    State.Nav.ignoreHistoryState = true;
     history.pushState(null, "", patchedUrl); // will not cause a refresh.
 
     return patchedUrl;

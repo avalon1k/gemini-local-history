@@ -17,9 +17,14 @@ import { Logger } from "content/core/logger";
  */
 export function setupListeners() {
     Events.listenGroup("GLOBAL", "click", (e) => {
-        const target = /** @type {Element} */ (e.target);
+        const clickedEl = /** @type {Element} */ (e.target);
 
-        if (matchesOrHasParent(target, `${Selectors.Gemini.GLOBAL_CLICK_VIDEOS}, ${Selectors.Gemini.OVERLAY_NEW_CHAT_DIALOG_CONFIRM_BUTTON}`)) {
+        if (matchesOrHasParent(
+            clickedEl,
+            `${Selectors.Gemini.GLOBAL_CLICK_VIDEOS},
+            ${Selectors.Gemini.GLOBAL_CLICK_NEW_CHAT_CONFIRM},
+            ${Selectors.Gemini.GLOBAL_CLICK_TEMPORARY_CHAT}`
+        )) {
             Logger.GlobalClick.LOG_CLICKED_TARGET();
             Router.resetToLive();
         }

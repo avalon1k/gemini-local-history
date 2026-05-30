@@ -3,6 +3,7 @@ import * as Events from "content/core/events.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Db from "content/db.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
+import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
@@ -174,7 +175,7 @@ async function handleViewSwitch(event, refs) {
         if (!url) {
             Logger.Views.ERR_NO_URL();
             // NOTE: Release the navigation lock on error path.
-            State.Nav.navigating = false;
+            State.Nav.navigatingToChat = false;
             return;
         }
         await switchToArchive(refs, url);
@@ -185,14 +186,10 @@ async function handleViewSwitch(event, refs) {
         Logger.Views.LOG_LIVE_SWITCH();
         switchToLive(refs);
     }
-
-    State.Nav.currentViewUrl = url;
-
     // NOTE: Releases the navigation lock set in router.js::navigateToChat().
     // Must happen here — after the full async render chain completes.
-    // See state.js State.Nav.navigating for full rationale.
-    State.Nav.navigating = false;
-
+    // See state.js State.Nav.navigatingToChat for full rationale.
+    State.Nav.navigatingToChat = false;
     ViewStyles.toggleViewFlicker(false);
 }
 
@@ -229,7 +226,10 @@ async function switchToArchive(refs, url) {
     let cssText = styles.map((style) => style.cssText).join("");
     const p = /(^|[\s,>+~()])p(?=[\s,>+~().:{]|$)/g;
     cssText = cssText.replace(p, "$1gemini-p");
-    ViewStyles.injectArchiveStyles(cssText);
+
+    // Natively scope the archive styles to #archiveView to isolate it from the rest of the DOM
+    const scopedCssText = `@scope (#archiveView) {\n${cssText}\n}`;
+    ViewStyles.injectArchiveStyles(scopedCssText);
 
     await ViewStyles.showArchiveView(
         liveView,

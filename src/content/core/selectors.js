@@ -64,7 +64,12 @@ export const Gemini = Object.freeze({
     SEARCH_NO_RECENT_CONVERSATIONS: ".no-recent-conversations",
     SEARCH_ZERO_STATE: "search-zero-state",
 
+    GLOBAL_CLICK_NEW_CHAT_CONFIRM: '[data-test-id="confirm-button"]',
     GLOBAL_CLICK_VIDEOS: 'a[href="/videos"]',
+    GLOBAL_CLICK_MOBILE_BACK: 'search-bar gem-icon-button[data-test-id="clear-button"]',
+    GLOBAL_CLICK_TEMPORARY_CHAT: '[data-test-id="temp-chat-button"]',
+
+    LIBRARY_ROUTE_ANCHOR: "disclaimer mat-icon",
 });
 
 

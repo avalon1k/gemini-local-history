@@ -5,6 +5,12 @@ import * as Utils from "content/core/utils.js";
 import { Logger } from "content/core/logger.js";
 
 /**
+ * TODO:
+ * This is sending unnecessary "Status change detected" events whenever I collapse/expand
+ * "Local Notebooks" or "Local History" <expandable-sections>.
+ * I think google pushed a new DOM update. We have guards in place, so nothing happens, but still.
+ * 
+ * 
  * This observer runs 24/7 to detect activity status changes and is intentionally never cleaned up.
  * WARN: Google is changing this (A/B testing currently).
  *

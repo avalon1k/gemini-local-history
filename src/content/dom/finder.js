@@ -1,15 +1,19 @@
 /* finder.js */
 import * as Selectors from "content/core/selectors.js";
+import { State } from "content/core/state.js";
 
 /**
  * Finds the main chat container and its internal scroller.
  * @returns {{ chatHistory: HTMLElement, infiniteScroller: HTMLElement } | null}
  */
 export function chatStage() {
+
     const chatHistory = document.querySelector(
         Selectors.Gemini.CHAT_STAGE_HISTORY,
     );
     if (!(chatHistory instanceof HTMLElement)) return null;
+
+
 
     const infiniteScroller = chatHistory.querySelector(
         Selectors.Gemini.CHAT_STAGE_SCROLLER,

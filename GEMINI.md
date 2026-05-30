@@ -47,7 +47,7 @@
 │   │   │   ├── global.js      # Observes persistent UI elements (sidebar, overlays, styles)
 │   │   │   └── observers.js   # Master coordinator for observer registration and cleanup
 │   │   ├── scrapers
-│   │   │   ├── notebookScraper.js # Captures/stores metadata and content for notebook-style chats (unused)
+│   │   │   ├── notebookScraper.js # Captures/stores metadata and content for notebook-style chats (signal)
 │   │   │   ├── styleScraper.js    # Scrapes and persists head stylesheets for style preservation
 │   │   │   └── turnSignal.js      # Orchestrates turn detection and signaling for scraping
 │   │   ├── db.js              # Dexie/IndexedDB schema

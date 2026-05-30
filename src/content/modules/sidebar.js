@@ -135,12 +135,18 @@ export function initSidebar(infiniteScroller) {
 
     Events.listenGroup("GLOBAL", Events.Type.APP_ROUTE_EXIT, () => {
         setSidebarItemAsSelected(null); // this is safe.
+        // We need live item to cover liveView -> /search -> archive case.
+        resetLiveViewItemSelection();
+    });
+    Events.listenGroup("GLOBAL", Events.Type.APP_DOM_DESTROYED, () => {
+        resetLiveViewItemSelection();
     });
     Events.listenGroup("GLOBAL", Events.Type.APP_VIEW_SWITCH, (/** @type {CustomEvent<import("content/modules/views.js").ViewSwitchEvent>} */ { detail }) => {
         const { mode } = detail;
-        console.log("Debug: sidebar.js APP_VIEW_SWITCH, mode: ", mode)
         if (mode === Events.Mode.RESET_TO_LIVE) {
-            resetLiveViewItemSelection()
+            resetLiveViewItemSelection();
+            // We need generic item to also cover resetToLive() while on archive case.
+            setSidebarItemAsSelected(null);
         }
     });
 
@@ -252,7 +258,7 @@ async function applyExpandedState(shim, storageKey) {
     const expandedSections = data.GLH_EXPANDED_SECTIONS || {};
 
     const isExpanded = expandedSections[storageKey] !== false;
-    
+
     // Use the default value from the shim (true) if true or undefined
     if (isExpanded) return;
 
@@ -345,8 +351,8 @@ function createItem(record, template) {
     const btn = item.querySelector(".glh-item-button");
     btn.setAttribute("aria-label", `More options for ${record.title}`);
 
-    // Mark the currently active chat as selected by default
-    if (record.url === State.Nav.currentViewUrl) {
+    // Show a [LIVE] badge on the live chat
+    if (record.url === State.Nav.liveViewUrl) {
         itemLink.classList.add("glh-live-view");
     }
 
@@ -391,6 +397,7 @@ async function handleSidebarClick(e) {
     }
 
     setSidebarItemAsSelected(item);
+    // TODO: there are somehow still race conditions when navigating to non-app -> app -> non-app -> app very quickly. The archive view is bugged (black screen)
     await Router.navigateToChat(clickedUrl);
 }
 

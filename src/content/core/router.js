@@ -2,21 +2,22 @@
 import * as Events from "content/core/events.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
 import * as Utils from "content/core/utils.js";
-import { resetLiveViewItemSelection } from "content/modules/sidebar.js"
+import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
 /**
- * TODO: This does not work on mobile.
- * I think we just need to add new selectors in globalClick.js
- * Mobile has icon back/forward buttons.
- * Desktop only has browser back/forward btns.
- * 
  * Toggle observer lifecycle when the URL changes.
  * @param {string} url - The new location.
- * @returns {void}
+ * @returns {Promise<void>}
  */
-export function handleNavigation(url) {
+export async function handleNavigation(url) {
+    // Guard: ignore internal history.pushState() or history.replaceState()
+    if (State.Nav.ignoreHistoryState) {
+        State.Nav.ignoreHistoryState = false;
+        return;
+    }
+
     const prevUrl = State.Nav.currentViewUrl;
     State.Nav.currentViewUrl = url;
 
@@ -37,34 +38,33 @@ export function handleNavigation(url) {
 
     // /app -> non-app
     if (wasOnApp) {
-        // if we had a live chat, and navigated to delete routes -> live chat is gone
-        if (State.Nav.liveViewUrl && urlMatchesDeleteRoute(url)) {
-            State.Nav.liveViewUrl = "";
-            // TODO: this is a layer breach (should not be here)
-            resetLiveViewItemSelection();
-        }
+        ViewStyles.removeArchiveStyles();
 
-        // TODO: this is a layer breach (should not be here)
-        ViewStyles.removeArchiveStyles(); // safe
-        Logger.Route.APP_ROUTE_EXIT();
+        // if we had a live chat, and navigated to delete routes -> live chat is gone
+        if (urlMatchesDeleteRoute(url)) {
+            Logger.Router.APP_DOM_DESTROYED();
+            State.Nav.liveViewUrl = "";
+            Events.dispatch(Events.Type.APP_DOM_DESTROYED, {});
+        }
+        Logger.Router.APP_ROUTE_EXIT();
         Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
     }
 
     // /search -> non-search
     if (wasOnSearch) {
-        Logger.Route.SEARCH_ROUTE_EXIT();
+        Logger.Router.SEARCH_ROUTE_EXIT();
         Events.dispatch(Events.Type.SEARCH_ROUTE_EXIT, {});
     }
 
     // non-app -> /app
     if (onApp) {
-        Logger.Route.APP_ROUTE_ENTERED();
+        Logger.Router.APP_ROUTE_ENTERED();
         Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
         return;
     }
 
     if (onSearch) {
-        Logger.Route.SEARCH_ROUTE_ENTERED();
+        Logger.Router.SEARCH_ROUTE_ENTERED();
         Events.dispatch(Events.Type.SEARCH_ROUTE_ENTERED, {});
         return;
     }
@@ -116,22 +116,20 @@ function urlMatchesNewChat(url) {
 /**
  * Resets relevant internal state, and dispatches an event to signal
  * that the /app DOM needs to be re-initialized.
- * 
+ *
+ * NOTE: This function is expected to be called when we are already on "/app",
+ * but have stale view state. (e.g. "New Chat" btn)
+ *
  * NOTE: exported for globalClick.js
  * @returns {void}
  */
 export function resetToLive() {
-    let url = window.location.href;
-
-    url = url.replace(/#archive=[^/]*/, "");
+    const url = window.location.href;
 
     // Reset navigation state
     State.Nav.liveViewUrl = "";
     State.Nav.currentViewUrl = url;
-    history.pushState(null, "", url);
 
-    Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
-    // NOTE: we do not APP_ROUTE_ENTER here, because the next /app/<hash> will automatically do that for us.
     Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
         mode: Events.Mode.RESET_TO_LIVE,
         url,
@@ -141,7 +139,15 @@ export function resetToLive() {
 /**
  * Routes that delete #liveView and the wrapper DOM.
  */
-const routesThatDeleteApp = ["/notebooks/create", "/images", "/library", "/mystuff", "/notebooks/view", "/gems/view"];
+const routesThatDeleteApp = [
+    "/notebook/",
+    "/notebooks/create",
+    "/images",
+    "/library",
+    "/mystuff",
+    "/notebooks/view",
+    "/gems/view",
+];
 
 /**
  * Checks if a URL matches any route that triggers a state reset.
@@ -153,19 +159,19 @@ function urlMatchesDeleteRoute(url) {
 }
 
 /**
- * Programmatically loads and navigates to a selected archived/local chat URL.
+ * Programmatically loads and navigates to a selected archived/live chat URL.
  * Handles the navigating lock, SPA popstate, flicker shielding, and
  * view switch dispatching.
  *
- * NOTE: State.Nav.navigating is released by views.js::handleViewSwitch()
+ * NOTE: State.Nav.navigatingToChat is released by views.js::handleViewSwitch()
  * after the full async render chain completes. See state.js for rationale.
  *
- * @param {string} clickedUrl - The URL of the chat to load.
+ * @param {string} chatUrl - The URL of the chat to load (works on archive, or live)
  * @returns {Promise<void>}
  */
-export async function navigateToChat(clickedUrl) {
-    if (State.Nav.navigating) return;
-    State.Nav.navigating = true;
+export async function navigateToChat(chatUrl) {
+    if (State.Nav.navigatingToChat) return;
+    State.Nav.navigatingToChat = true;
 
     try {
         const onApp = isAppUrl(window.location.href);
@@ -174,43 +180,53 @@ export async function navigateToChat(clickedUrl) {
         if (!onApp) {
             // Logic to not kill the existing liveView.
             const restoreUrl =
-                clickedUrl === State.Nav.liveViewUrl ? clickedUrl : "/app";
+                chatUrl === State.Nav.liveViewUrl ? chatUrl : "/app";
 
             Logger.Router.LOG_OUTSIDE_APP(restoreUrl);
+
             ViewStyles.toggleViewFlicker(true);
 
+            // Delete the stale notebook chat history to prevent the observer from binding to it during the transition
+            if (isNotebookSetupUrl(window.location.href)) {
+                document
+                    .querySelector(Selectors.Gemini.CHAT_STAGE_HISTORY)
+                    ?.remove();
+            }
+
+            // We go to "/app" or "/app/<hash>" to get the elements we need to re-build the wrapper DOM
+            // (handleNavigation() dispatches APP_ROUTE_ENTERED -> appObserver() inits)
             history.pushState(null, "", restoreUrl);
             window.dispatchEvent(new Event("popstate"));
 
             // Wait for observers to re-init and wrap the newly rendered chat stage
-            const pollForArchive = () => document.getElementById("archiveView");
-            await Utils.waitForElement(pollForArchive, 100);
+            const pollForArchive = () => {
+                if (!isAppUrl(window.location.href)) {
+                    return "ABORTED";
+                }
+                return document.querySelector("#archiveView");
+            };
+            const result = await Utils.waitForElement(pollForArchive, 100);
+            if (result === "ABORTED") {
+                State.Nav.navigatingToChat = false;
+                ViewStyles.toggleViewFlicker(false);
+                return;
+            }
         }
 
         const mode =
-            clickedUrl === State.Nav.liveViewUrl
+            chatUrl === State.Nav.liveViewUrl
                 ? Events.Mode.LIVE
                 : Events.Mode.ARCHIVE;
 
-        // OPTIONAL: makes archives URLs show in URL bar
-        if (mode === Events.Mode.ARCHIVE) {
-            const hash = clickedUrl.split("/app/")[1];
-            const archiveUrl = clickedUrl.replace(`/app/${hash}`, `/app#archive=${hash}`);
-
-            history.pushState(null, "", archiveUrl);
-
-        } else {
-            history.pushState(null, "", clickedUrl);
-        }
-
+        // set this early, so that subsequent navigations reset it gracefully
+        State.Nav.currentViewUrl = chatUrl;
         Events.dispatch(
             Events.Type.APP_VIEW_SWITCH,
             /** @type {import("content/modules/views.js").ViewSwitchEvent} */
-            { mode, url: clickedUrl },
+            { mode, url: chatUrl },
         );
     } catch (e) {
         Logger.Router.ERR_NAV_FAILED(e);
-        State.Nav.navigating = false;
+        State.Nav.navigatingToChat = false;
     }
 }
-

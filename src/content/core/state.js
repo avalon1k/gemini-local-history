@@ -38,7 +38,15 @@ export const State = {
          * to the event-driven architecture — the lock must span the
          * async APP_VIEW_SWITCH dispatch boundary.
          */
-        navigating: false,
+        navigatingToChat: false,
+
+        /**
+         * Used to disregard internal history.pushState() events in router.js.
+         * We guard this at the top of router.js. If true -> early return.
+         * Removes cognitive overload of perfectly managing fall-through conditions in router.js
+         * We never want to react to **ANY** of our internal pushState().
+         */
+        ignoreHistoryState: false,
     },
 
     // ── Scraping ────────────────────────────────────────────────────────
@@ -84,7 +92,6 @@ export const State = {
          * @type {string}
          */
         pendingTitle: "",
-
         /**
          * The /app/<hash> URL locked in when the first notebook turn is saved.
          * Used to identify subsequent turns in the same notebook session.

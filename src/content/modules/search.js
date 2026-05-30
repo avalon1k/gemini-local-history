@@ -48,8 +48,14 @@ import { Logger } from "content/core/logger.js";
  * @property {boolean}      isPromptMatch   – true if the match is in the prompt, false if in the response
  */
 
+/** @type {string} */
+const MOBILE_MEDIA_QUERY = "(max-width: 960px)";
 /** @type {number} */
-const MAX_CHARS_IN_SEARCH_RESULT_BODY = 112; // Exact amount chars able to be shown in a result (works on my VP only)
+const REFERENCE_VP_WIDTH = 1280;       // My viewport size that I used when finding char limits
+/** @type {number} */
+const REFERENCE_CHAR_LIMIT = 112;      // Target character limit at reference width
+/** @type {number} */
+const PADDING_RATIO = 0.33;            // Golden ratio for centering snippet match
 
 /** @type {Array<ChatWithTurns>} */
 let cachedChats = [];
@@ -133,6 +139,13 @@ function createSearchWrapper(nativeSearch) {
     // Hide native search
     nativeSearch.style.display = "none";
 
+    // Snip Gemini's native close button on mobile/tablet VPs
+    const isMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+    if (isMobile) {
+        const nativeCloseBtn = search.querySelector('[data-test-id="close-button"]');
+        nativeCloseBtn?.remove();
+    }
+
     // Insert the clone
     nativeSearch.insertAdjacentElement("afterend", search);
     nativeSearch.remove();
@@ -156,7 +169,9 @@ function createSearchWrapper(nativeSearch) {
     );
     if (!(clearBtn instanceof HTMLElement)) return;
 
-    clearBtn.classList.add("glh-clear-btn-hidden"); // hide
+    if (!isMobile) {
+        clearBtn.classList.add("glh-clear-btn-hidden"); // hide initially on desktop
+    }
 
     const searchInputContainer = search.querySelector(
         Selectors.Gemini.SEARCH_CONTAINER,
@@ -207,11 +222,14 @@ function handleSearchInput(event, clearBtn, search) {
     const searchInput = /** @type {HTMLInputElement} */ (event.target);
     const query = searchInput.value;
 
-    const clearBtnHidden = clearBtn.classList.contains("glh-clear-btn-hidden");
-    if (query && clearBtnHidden) {
-        clearBtn.classList.remove("glh-clear-btn-hidden");
-    } else if (!query && !clearBtnHidden) {
-        clearBtn.classList.add("glh-clear-btn-hidden");
+    const isMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+    if (!isMobile) {
+        const clearBtnHidden = clearBtn.classList.contains("glh-clear-btn-hidden");
+        if (query && clearBtnHidden) {
+            clearBtn.classList.remove("glh-clear-btn-hidden");
+        } else if (!query && !clearBtnHidden) {
+            clearBtn.classList.add("glh-clear-btn-hidden");
+        }
     }
 
     renderSearchResults(search, query.toLowerCase().trim()); // NOTE: we may not want to trim this
@@ -225,9 +243,15 @@ function handleSearchInput(event, clearBtn, search) {
  * @returns {void}
  */
 function handleClearInput(clearBtn, searchInput, search) {
-    searchInput.value = "";
-    clearBtn.classList.add("glh-clear-btn-hidden");
-    renderSearchResults(search, "");
+    const isMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+    if (isMobile) {
+        // if live chat, navigate back to it, else navigate to "/app"
+        Router.navigateToChat(State.Nav.liveViewUrl ? State.Nav.liveViewUrl : "/app")
+    } else {
+        searchInput.value = "";
+        clearBtn.classList.add("glh-clear-btn-hidden");
+        renderSearchResults(search, "");
+    }
 }
 
 /**
@@ -271,7 +295,8 @@ function renderSearchResults(search, query) {
         resultsContainer.replaceChildren(noResults);
         return;
     }
-    const fragment = createSearchResultsFragment(results, query);
+    const maxChars = getMaxChars();
+    const fragment = createSearchResultsFragment(results, query, maxChars);
     resultsContainer.replaceChildren(fragment);
 }
 
@@ -340,9 +365,10 @@ function createRecentChatItem(chatWithTurns) {
  * Creates a DocumentFragment containing the search results header and scrollable list.
  * @param {Array<MatchedChatResult>} results - Filtered search results.
  * @param {string} query - The search query string.
+ * @param {number} maxChars - The dynamic character limit based on viewport.
  * @returns {DocumentFragment} The created fragment.
  */
-function createSearchResultsFragment(results, query) {
+function createSearchResultsFragment(results, query, maxChars) {
     const fragment = document.createDocumentFragment();
 
     const header = Utils.createElementFromTemplate(
@@ -358,7 +384,7 @@ function createSearchResultsFragment(results, query) {
 
     const ul = listFragment.querySelector(".search-results-list");
     results.forEach((result) => {
-        const item = createSearchResultItem(result, query);
+        const item = createSearchResultItem(result, query, maxChars);
         ul.appendChild(item);
     });
 
@@ -372,9 +398,10 @@ function createSearchResultsFragment(results, query) {
  * Creates a single search result list item with highlighted matches and surrounding snippet.
  * @param {MatchedChatResult} result
  * @param {string} query - The search query string.
+ * @param {number} maxChars - The dynamic character limit based on viewport.
  * @returns {HTMLElement} The created search result item.
  */
-function createSearchResultItem(result, query) {
+function createSearchResultItem(result, query, maxChars) {
     const item = Utils.createElementFromTemplate(Templates.Search.RESULT_ITEM);
 
     const titleEl = item.querySelector(".title");
@@ -404,10 +431,11 @@ function createSearchResultItem(result, query) {
 
     // 2. Format matching body snippet
     if (matchedTurn) {
+        const padding = maxChars * PADDING_RATIO;
         const snippet = Utils.extractSurroundingSnippet(
             isPromptMatch ? matchedTurn.promptText : matchedTurn.responseText,
             query,
-            (MAX_CHARS_IN_SEARCH_RESULT_BODY / 4) + 5, // NOTE: I don't get the math behind this, but it makes it work perfectly. Do not change.
+            padding,
         );
         const highlightedMatch = Utils.safeHighlight(
             snippet,
@@ -419,7 +447,7 @@ function createSearchResultItem(result, query) {
         // Title-only match fallback: show first turn's prompt
         const firstTurn = chatWithTurns.turns[0];
         const truncated = firstTurn
-            ? firstTurn.promptText.slice(0, MAX_CHARS_IN_SEARCH_RESULT_BODY)
+            ? firstTurn.promptText.slice(0, maxChars)
             : "";
         textEl.innerHTML = `${Utils.escapeHtml(truncated)}`;
     }
@@ -588,4 +616,16 @@ function handleKeyboardNavigation(e, search, searchInput) {
         // From first item → back to input; otherwise → previous item
         (idx > 0 ? items[idx - 1] : searchInput).focus();
     }
+}
+
+/**
+ * Calculates the maximum characters to display in a search snippet based on the current item width.
+ * @returns {number} The dynamic character limit.
+ */
+function getMaxChars() {
+    const vpWidth = document.body.getBoundingClientRect().width
+
+    const calculated = Math.floor((vpWidth / REFERENCE_VP_WIDTH) * REFERENCE_CHAR_LIMIT);
+
+    return calculated;
 }
