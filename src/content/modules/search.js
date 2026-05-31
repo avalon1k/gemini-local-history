@@ -11,19 +11,6 @@ import * as Sidebar from "content/modules/sidebar.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO: Fix mobile.
-// Issues:
-// - showing two 'X' icons (we need to snip gemini's native one)
-// To fix, we need to document.querySelector('[data-test-id="close-button"]')?.remove() only on mobile VPs
-//
-// - The 'X' icon should not clear input on mobile.
-// Instead, it should call APP_VIEW_SWITCH with RESET_TO_LIVE.
-// 
-// - The MAX_CHARS_RESULT_BODY is wrong on smaller VPs (including mobile)
-// Fix: we need to calculate the amount of chars to show dynamically.
-// Maybe I can do `const chars = (resultItem.getBoundingClientRect().width / RESULT_ITEM_WIDTH_AT_112_CHARS) * 112`
-// 
-
 /**
  * @typedef {Object} Turn
  * @property {string} promptText   – The user’s prompt.

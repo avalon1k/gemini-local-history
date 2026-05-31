@@ -12,6 +12,15 @@ import { Logger } from "content/core/logger.js";
 import * as Find from "content/dom/finder.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
 
+// TODO:
+// On case:
+// - sidebar open
+// - live chat open
+// - menuActions delete an archive
+// The live chat gets deleted. [LIVE] banner goes away.
+//
+//
+
 // TODO: we are having issues with rendering initial chats sometimes.
 // I don't know how to reproduce it, but sometimes normal chats are rendering under "Local Notebooks"
 // instead of "Local History".
@@ -407,7 +416,6 @@ async function handleSidebarClick(e) {
     }
 
     setSidebarItemAsSelected(item);
-    // TODO: there are somehow still race conditions when navigating to non-app -> app -> non-app -> app very quickly. The archive view is bugged (black screen)
     await Router.navigateToChat(clickedUrl);
 }
 
