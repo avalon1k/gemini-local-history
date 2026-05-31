@@ -76,13 +76,13 @@
 
 ### Coding styles
 
-- JSDoc comments for all functions (except arrow functions)
+- JSDoc comments for all functions (except arrow functions).
 - Always include `@returns {void}` for functions that do not return a value.
-- Absolute paths for imports (relative to /src)
-- Early returns instead of nested conditions whenever possible
+- Absolute paths for imports (relative to /src).
+- Early returns instead of nested conditions whenever possible.
 - For "impossible" situations, add `// Defensive` comments, so it's clear the guard is optional. 
-- Preserve all existing comments verbatim unless the are legacy
-- I write all of my issues inline, at top of file, or at the JSDoc. All issues are prefixed with "TODO"
+- When you (AI) make edits, please preserve all existing comments verbatim unless the are legacy.
+- I write all of my issues inline, at top of file, or at the JSDoc. All issues are prefixed with "TODO".
 
 ---
 
@@ -90,6 +90,7 @@
 - Current Phase: Notebooks Integration & Decoupled Refinement. Having established a resilient architecture, we extended support to Gemini's notebook interface and added local storage persistence for UI states alongside live indicators.
 
 - Recent Milestones (newest to oldest):
+  - **Sidebar "New Chat" Button Restoration**: Restored native "New chat" button behavior during archived views by dynamically toggling `inert`/`disabled` attributes and intercepting click propagation to bypass the confirmation dialog without utilizing mutation observers.
   - **Notebook Chat Support**: Implemented custom IndexedDB schema updates, scraping logic (`notebookScraper.js`), automated title capture, 3-dot action menu rendering, and navigation handling for Gemini's notebook-style interface.
   - **Architectural Overhaul**: Decomposed monolithic observers into isolated domains (`app`, `global`, `activity`) coordinated by an `AbortController`-backed event bus (`events.js`). Cleaned up global state to prevent race conditions and memory leaks.
   - **Gemini May 19 UI Overhaul Recovery**: Successfully recovered from Google's major UI update by adapting the sidebar injection points, updating native Angular selectors, and restoring stable stylesheet and turn-scraping logic.
@@ -101,7 +102,7 @@
 
 ### Additional
 
-- Stats: ~3.1k LOC (JS, comments excluded) | ~400 hours invested.
+- Stats: ~3.3k LOC (JS, comments excluded) | ~450 hours invested.
 - Stability: High. Scraping, styling preservation, sidebar integration, view swapping, notebook chat integration, and local IndexedDB search are all fully recovered, stabilized, and functional.
   Architecture is in an end-game state. No more big refactors necessary.
 - Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export). 
