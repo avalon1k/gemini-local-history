@@ -109,7 +109,7 @@ export function isNotebookSetupUrl(url) {
  * @param {string} url
  * @returns {boolean}
  */
-function urlMatchesNewChat(url) {
+export function urlMatchesNewChat(url) {
     return Boolean(url.match(/\/app($|\?)/));
 }
 

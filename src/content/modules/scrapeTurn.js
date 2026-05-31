@@ -20,6 +20,16 @@ import { Logger } from "content/core/logger.js";
 // We are scraping the junk on both of those cases.
 // The solution will most likely include using turnIndex and URL guards
 
+// UPDATE:
+// Gemini is so bugged (bad). 
+// Now, when you cancel a prompt during streaming, it bugs your session.
+// it puts your last prompt's text back into your input, then does not let you re-send it.
+// the input-area's "Send" button is stuck to the grayed-out disabled, and shows the stale streaming icon.
+// 
+// NOTE: The session is not fully bricked. You are still able to continue the chat if you edit the turn.
+// that is the only workaround. Although the next prompt sent seems to consistently do not work. Only 1+ prompts work (from my testing).
+
+
 /**
  * @typedef {Object} TurnCompletedEvent
  * @property {HTMLElement} turnContainer

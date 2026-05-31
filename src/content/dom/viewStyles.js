@@ -163,3 +163,24 @@ export function toggleLoadingBar() {
     liveView.insertAdjacentElement("beforebegin", barWrapper);
     setTimeout(() => barWrapper.remove(), 400);
 }
+
+/**
+ * Toggles the native "New chat" button's disabled/inert attributes.
+ * @param {HTMLElement} btn - The New Chat anchor element.
+ * @param {boolean} active - True to enable, false to disable/inert it.
+ * @returns {void}
+ */
+export function toggleNewChatButton(btn, active) {
+    if (active) {
+        btn.removeAttribute("inert");
+        btn.classList.remove("mdc-list-item--disabled");
+        btn.setAttribute("tabindex", "0");
+        btn.setAttribute("aria-disabled", "false");
+    } else {
+        btn.setAttribute("inert", "");
+        btn.classList.add("mdc-list-item--disabled");
+        btn.setAttribute("tabindex", "-1");
+        btn.setAttribute("aria-disabled", "true");
+    }
+}
+

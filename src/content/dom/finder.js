@@ -129,3 +129,13 @@ export function notebookTitle() {
     if (!el.textContent.trim()) return null;
     return el;
 }
+
+/**
+ * Finds the native "New chat" button in the sidebar.
+ * @returns {HTMLElement | null}
+ */
+export function newChatBtn() {
+    const el = document.querySelector(Selectors.Gemini.SIDEBAR_NEW_CHAT_BUTTON);
+    return el instanceof HTMLElement ? el : null;
+}
+

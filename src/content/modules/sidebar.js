@@ -9,6 +9,12 @@ import * as Router from "content/core/router.js";
 import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
+import * as Find from "content/dom/finder.js";
+import * as ViewStyles from "content/dom/viewStyles.js";
+
+// TODO: we are having issues with rendering initial chats sometimes.
+// I don't know how to reproduce it, but sometimes normal chats are rendering under "Local Notebooks"
+// instead of "Local History".
 
 /**
  * @typedef {Object} ChatListRecord
@@ -52,7 +58,9 @@ export function initSidebar(infiniteScroller) {
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
             State.Sidebar.isOpen = true;
             Logger.Sidebar.LOG_SIDEBAR_OPEN();
+
             renderLocal(infiniteScroller);
+            checkNewChatButtonState();
         } else {
             State.Sidebar.isOpen = false;
         }
@@ -127,6 +135,7 @@ export function initSidebar(infiniteScroller) {
 
     Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_OPENED, () => {
         renderLocal(infiniteScroller);
+        checkNewChatButtonState();
     });
 
     Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_CLOSED, () => {
@@ -148,6 +157,7 @@ export function initSidebar(infiniteScroller) {
             // We need generic item to also cover resetToLive() while on archive case.
             setSidebarItemAsSelected(null);
         }
+        checkNewChatButtonState();
     });
 
     // Sync from other tabs
@@ -442,4 +452,28 @@ export function setSidebarItemAsSelectedByUrl(url) {
         return;
     }
     setSidebarItemAsSelected(sidebarItem);
+}
+
+/**
+ * Checks and restores/inerts the New Chat button state depending on archive view.
+ * @returns {void}
+ */
+function checkNewChatButtonState() {
+    const btn = Find.newChatBtn();
+    if (!btn) return;
+
+    const onApp = State.Nav.liveViewUrl || window.location.href; // liveViewUrl starts with ""
+    const onArchive = State.Nav.currentViewUrl.includes("/app") && State.Nav.currentViewUrl !== onApp;
+
+    if (onArchive) {
+        ViewStyles.toggleNewChatButton(btn, true);
+    } else {
+        // Only disable on bare /app. Handles both cases.
+        // Case #1: Open sidebar -> on live conversation (/app/<id>) -> onArchive is false -> must skip.
+        // Case #2: Click "New Chat" -> resetToLive() -> currentViewUrl is /app -> must toggle.
+        const isNewChat = Router.urlMatchesNewChat(State.Nav.currentViewUrl);
+        if (isNewChat) {
+            ViewStyles.toggleNewChatButton(btn, false);
+        }
+    }
 }

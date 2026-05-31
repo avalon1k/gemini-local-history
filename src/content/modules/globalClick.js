@@ -3,6 +3,7 @@ import * as Events from "content/core/events.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Router from "content/core/router.js";
 import { Logger } from "content/core/logger";
+import { State } from "content/core/state.js";
 
 /**
  * ONLY NEEDED FOR /app -> /app ACTIONS THAT BYPASS THE SPA ROUTER.
@@ -18,6 +19,18 @@ import { Logger } from "content/core/logger";
 export function setupListeners() {
     Events.listenGroup("GLOBAL", "click", (e) => {
         const clickedEl = /** @type {Element} */ (e.target);
+        const onApp = State.Nav.liveViewUrl || window.location.href;
+        const onArchive = State.Nav.currentViewUrl.includes("/app") && State.Nav.currentViewUrl !== onApp;
+
+        // Intercept clicks on the "New chat" button in the sidebar while in archive view to bypass Gemini's confirm dialog
+        if (onArchive &&
+            matchesOrHasParent(clickedEl, Selectors.Gemini.SIDEBAR_NEW_CHAT_BUTTON)) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            Router.resetToLive();
+            return;
+        }
 
         if (matchesOrHasParent(
             clickedEl,
