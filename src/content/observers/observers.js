@@ -11,7 +11,7 @@ import { Logger } from "content/core/logger.js";
  */
 export function setupListeners() {
     Events.listenGroup("GLOBAL", Events.Type.APP_ROUTE_ENTERED, () => initApp());
-    Events.listenGroup("GLOBAL", Events.Type.APP_ROUTE_EXIT, () => cleanupApp());
+    Events.listenGroup("GLOBAL", Events.Type.APP_DOM_DESTROYED, () => cleanupApp());
 
     initGlobal();
 }

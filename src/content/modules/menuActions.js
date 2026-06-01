@@ -3,12 +3,14 @@ import * as Db from "content/db.js";
 import * as Events from "content/core/events.js";
 import { State } from "content/core/state.js";
 
+// TODO: still need to hook this up to notebook chats
+
 /**
  * Download a specific chat. (future feature)
  * @param {string} url
  * @returns {void}
  */
-export function downloadChat(url) {}
+export function downloadChat(url) { }
 
 /**
  * Toggles the pinned state of a chat and dispatches the result.

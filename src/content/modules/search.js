@@ -555,6 +555,7 @@ async function activateChat(url) {
         document.querySelector(Selectors.Gemini.SIDEBAR_SCROLLER)
     );
     if (RelativeFinder.isSidebarOpen(infiniteScroller)) {
+        // TODO: this is failing on notebook chats
         Sidebar.setSidebarItemAsSelectedByUrl(url);
     }
 }

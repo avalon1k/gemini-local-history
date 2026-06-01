@@ -65,7 +65,7 @@ export const Gemini = Object.freeze({
     SEARCH_ZERO_STATE: "search-zero-state",
 
     SIDEBAR_NEW_CHAT_BUTTON: 'a[href="/app"]',
-    GLOBAL_CLICK_NEW_CHAT_CONFIRM: '[data-test-id="confirm-button"]',
+    GLOBAL_CLICK_NEW_CHAT_CONFIRM: '[data-test-id="confirm-button"]:not(.glh-confirm-btn)',
     GLOBAL_CLICK_VIDEOS: 'a[href="/videos"]',
     GLOBAL_CLICK_MOBILE_BACK: 'search-bar gem-icon-button[data-test-id="clear-button"]',
     GLOBAL_CLICK_TEMPORARY_CHAT: '[data-test-id="temp-chat-button"]',

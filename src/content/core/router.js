@@ -1,4 +1,5 @@
 /* core/router.js */
+
 import * as Events from "content/core/events.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
 import * as Utils from "content/core/utils.js";
@@ -6,70 +7,198 @@ import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
+// TODO: Investigate edge case where user sends a chat on an stale/deleted hash.
+// We currently scrape this gracefully as a fresh chat, but we need to confirm whether it merges/upserts or duplicates in the DB.
+
 /**
- * Toggle observer lifecycle when the URL changes.
- * @param {string} url - The new location.
+ * ============================================================================
+ * ⚠️ ROUTE DISPATCHER (MOST IMPORTANT & COMPLEX FUNCTION IN THE PROJECT) ⚠️
+ * ============================================================================
+ * This function is the central routing state manager and event dispatcher.
+ * It contains NO business or DOM logic. It only "shouts what it sees" via
+ * event dispatches and updates global state variables.
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * 📌 ROUTE CLASSIFICATIONS & DOM LIFECYCLE
+ * ────────────────────────────────────────────────────────────────────────────
+ * - ALL non-app routes destroy the /app DOM, orphaning all chat stage refs.
+ * - We can only trust the chat turn DOM when the current URL is an /app route.
+ *
+ * 1. APP ROUTES:
+ *    - /app                         -> Gemini default entry point. Fresh greeting.
+ *    - /app/<hash>                  -> Active conversation.
+ *    - /u/<number>/app[/<hash>]     -> Workspace accounts.
+ *
+ * 2. RECOVERABLE ROUTES (/app DOM is destroyed but session is memory-active):
+ *    - /search, /daily-brief, /personalization-settings, /sharing.
+ *    - Navigating back to /app/<hash> successfully recovers the live conversation.
+ *
+ * 3. DELETE ROUTES (/app DOM is destroyed and session state is wiped by Gemini):
+ *    - /notebooks/view, /images, /library, /mystuff, /gems/view.
+ *    - Navigating back to an active chat hash from these fails to restore the session.
+ *    - Gemini displays a stale greeting page on the old URL hash (with slightly
+ *      offset styles) where you can only start a fresh conversation (url will swap to the new).
+ *
+ * 4. NOTEBOOK SETUP TEMPLATES:
+ *    - /notebook/<hash>.
+ *    - Renders an identical chat stage DOM. However, when the first prompt is sent,
+ *      Gemini performs a re-route to /app/<new_hash> which completely destroys the DOM.
+ *    
+ * 5. IMAGES:
+ *    - /images also renders an identical chat stage DOM,
+ *      but upon first chat it destroys the DOM and re-routes to -> /app/<hash>.
+ *    - Our existing logic then handles it gracefully. We can ignore.
+ * 
+ * 6. VIDEOS:
+ *    - "Videos" button in the sidebar just re-routes to /app.
+ *    - We handle this with a global click listener since
+ *      it can bypass the SPA router on /app -> /app (no navigation event to hook).
+ *      Functionally this is the same as the "New Chat" button,
+ *      which also re-routes to /app and is handled by the same click listener.
+ *      We then gracefully handle it like a normal /app chat.
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * 📌 PARTNER SYSTEMS
+ * ────────────────────────────────────────────────────────────────────────────
+ * LISTENERS:
+ * - observers.js:   Initialize/tear down observers.
+ * - sidebar.js :    Reset sidebar selection.
+ * - search.js :     Manage search state.
+ * 
+ * PUSHERS:
+ * - globalClick.js:   Catches clicks on links that can bypass the SPA router
+ *                     Triggers resetToLive() which pushes "/app" -> which we intercept here.
+ * 
+ * - navigateToChat(): Pushes /app to rebuild the DOM for archive view swaps
+ *                     from non-app route origins.
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * 📌 STRUCTURE & PROCESS FLOW
+ * ────────────────────────────────────────────────────────────────────────────
+ * The sequential order of the execution blocks is highly deliberate:
+ * 
+ *   1. Notebook State Reset: Must intercept first (pre-flight check) to reset
+ *      stale activeUrl or pendingTitle metadata whenever leaving a notebook
+ *      context (either to a new chat or a delete route). Because these transitions
+ *      can span non-app to non-app routes (e.g. /notebook/<hash> -> delete route)
+ *      or internal app routes (e.g. /app/<notebook_hash> -> /app), handling them
+ *      at the top keeps the rest of the lifecycle transitions completely decoupled.
+ * 
+ *   2. Exits: Search/app cleanups must run to cleanup relevant state/DOM/observers
+ *             and bail from async tasks, like polls.
+ * 
+ *   3. Entries: Setup of DOM/state/observers (Final pass, do not fall through).
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * 📌 SCENARIOS & RATIONALE (Edge-Cases We Fight Against)
+ * ────────────────────────────────────────────────────────────────────────────
+ * CASE: Notebook Chat -> New Chat Root
+ *   - /app/<notebook_hash> -> /app (e.g. Clicking "New Chat" inside live notebook chat)
+ *   - Rationale: Unlike normal chats (where "New Chat" opens a confirm dialog
+ *                handled by globalClick.js), notebook chats instantly re-route to /app. (Gemini BUG)
+ *                Because the route stays on /app, we cannot handle this in exits. We
+ *                must destroy the observers here (APP_DOM_DESTROYED) to prevent them
+ *                from being orphaned on the subsequent /app -> /app/<hash> re-route.
+ *
+ * CASE: Normal Chat -> New Chat Root
+ *   - /app/<hash> -> /app
+ *   - Rationale: We keep the observers running because the chat stage container is not
+ *                destroyed, avoiding unnecessary observer initialization.
+ * 
+ * ────────────────────────────────────────────────────────────────────────────
+ * 📌 ADDITIONAL:
+ * ────────────────────────────────────────────────────────────────────────────
+ * - Archive navigation does not change browser url.
+ *   Archive navigation is managed internally using state.
+ * ────────────────────────────────────────────────────────────────────────────
+ *
+ * @param {string} url - The new URL from `browser.webNavigation.onHistoryStateUpdated`
  * @returns {Promise<void>}
  */
 export async function handleNavigation(url) {
-    // Guard: ignore internal history.pushState() or history.replaceState()
+    // Guard: ignore internal history updates
     if (State.Nav.ignoreHistoryState) {
         State.Nav.ignoreHistoryState = false;
         return;
     }
 
-    const prevUrl = State.Nav.currentViewUrl;
+    //─────── DEFINE CONDITIONS ────────────────────────────────────────────────────────────────
     State.Nav.currentViewUrl = url;
 
+    // Route States
     const onApp = isAppUrl(url);
     const onSearch = isSearchUrl(url);
+    const notebookStateActive = Boolean(State.Notebooks.pendingTitle || State.Notebooks.activeUrl);
+
+    const wasOnApp = State.Observers.appActive; // TODO: maybe we should change these to use prevUrl .includes()
     const wasOnSearch = State.Search.active;
-    const wasOnApp = State.Observers.appActive;
 
-    // /app -> /app/<hash> || /app/<hash> -> /app (ignore)
-    if (onApp && wasOnApp) {
-        // Exception: Navigating from notebook chat /app/<hash> -> /app.
-        // Notebooks' "New Chat" skips the "Confirm" dialog, so globalClick.js doesn't catch it.
-        if (urlMatchesNewChat(url) && !urlMatchesNewChat(prevUrl)) {
-            resetToLive();
-        }
-        return;
-    }
+    // Classify Transitions
+    const isEnteringNotebookSetup = isNotebookSetupUrl(url);
 
-    // /app -> non-app
-    if (wasOnApp) {
-        ViewStyles.removeArchiveStyles();
+    const isEnteringApp = !wasOnApp && onApp; // non-app route -> /app
+    const isExitingApp = wasOnApp && !onApp; // /app -> non-app
 
-        // if we had a live chat, and navigated to delete routes -> live chat is gone
-        if (urlMatchesDeleteRoute(url)) {
-            Logger.Router.APP_DOM_DESTROYED();
-            State.Nav.liveViewUrl = "";
+    const isEnteringSearch = !wasOnSearch && onSearch; // !wasOnSearch is defensive
+    const isExitingSearch = wasOnSearch && !onSearch; // !onSearch is defensive
+    //───────────────────────────────────────────────────────────────────────────────────────────
+
+    // 1. Notebook state (must be handled first)
+    if (notebookStateActive) {
+        const isNewChat = urlMatchesNewChat(url);
+        const isDeleteRoute = urlMatchesDeleteRoute(url);
+
+        if (isNewChat || isDeleteRoute) {
+            Logger.Router.LOG_NOTEBOOK_STATE_RESET();
+
+            State.Notebooks.activeUrl = "";
+            State.Notebooks.pendingTitle = "";
+
             Events.dispatch(Events.Type.APP_DOM_DESTROYED, {});
+
+            if (isNewChat) {
+                return; // do not fall through
+            }
         }
-        Logger.Router.APP_ROUTE_EXIT();
-        Events.dispatch(Events.Type.APP_ROUTE_EXIT, {});
     }
 
-    // /search -> non-search
-    if (wasOnSearch) {
-        Logger.Router.SEARCH_ROUTE_EXIT();
+    // 2. Exits (Clean up previous routes, then fall through)
+    if (isExitingSearch) {
+        Logger.Router.LOG_SEARCH_ROUTE_EXIT();
+        // cleanup search state
         Events.dispatch(Events.Type.SEARCH_ROUTE_EXIT, {});
     }
 
-    // non-app -> /app
-    if (onApp) {
-        Logger.Router.APP_ROUTE_ENTERED();
-        Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
-        return;
+    if (isExitingApp) {
+        ViewStyles.removeArchiveStyles(); // TODO: this is a layer breach
+
+        // if we had a live chat, and navigated to delete routes -> live chat is gone
+        if (urlMatchesDeleteRoute(url)) {
+            State.Nav.liveViewUrl = "";
+        }
+        // cleanup app observers and remove sidebar selections.
+        Logger.Router.LOG_APP_DOM_DESTROYED();
+        Events.dispatch(Events.Type.APP_DOM_DESTROYED, {});
     }
 
-    if (onSearch) {
-        Logger.Router.SEARCH_ROUTE_ENTERED();
+    // 3. Entries (Final pass, do not fall through)
+    if (isEnteringSearch) {
+        Logger.Router.LOG_SEARCH_ROUTE_ENTERED();
+        // Initialize /search DOM and state
         Events.dispatch(Events.Type.SEARCH_ROUTE_ENTERED, {});
         return;
     }
 
-    if (isNotebookSetupUrl(url)) {
+    if (isEnteringApp) {
+        Logger.Router.LOG_APP_ROUTE_ENTERED();
+        // Initialize app observers
+        Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
+        return;
+    }
+
+    if (isEnteringNotebookSetup) {
+        Logger.Router.LOG_NOTEBOOK_ROUTE_ENTERED();
+        // Initialize notebook state
         Events.dispatch(Events.Type.NOTEBOOK_ROUTE_ENTERED, {});
         return;
     }
@@ -121,6 +250,7 @@ export function urlMatchesNewChat(url) {
  * but have stale view state. (e.g. "New Chat" btn)
  *
  * NOTE: exported for globalClick.js
+ * 
  * @returns {void}
  */
 export function resetToLive() {
@@ -159,7 +289,17 @@ function urlMatchesDeleteRoute(url) {
 }
 
 /**
- * Programmatically loads and navigates to a selected archived/live chat URL.
+ * Determines whether we are on an archive view based on the currentViewUrl and liveViewUrl.
+ * @returns {boolean}
+ */
+export function onArchiveView() {
+    const liveView = State.Nav.liveViewUrl || window.location.href; // liveView starts with ""
+    const onArchive = State.Nav.currentViewUrl.includes("/app") && urlMatchesNewChat(liveView);
+    return onArchive;
+}
+
+/**
+ * Navigates the view to a selected archived/live chat URL.
  * Handles the navigating lock, SPA popstate, flicker shielding, and
  * view switch dispatching.
  *

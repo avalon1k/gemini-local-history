@@ -150,13 +150,8 @@ export function initSidebar(infiniteScroller) {
     Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_CLOSED, () => {
         removeSidebarElements();
     });
-
-    Events.listenGroup("GLOBAL", Events.Type.APP_ROUTE_EXIT, () => {
-        setSidebarItemAsSelected(null); // this is safe.
-        // We need live item to cover liveView -> /search -> archive case.
-        resetLiveViewItemSelection();
-    });
     Events.listenGroup("GLOBAL", Events.Type.APP_DOM_DESTROYED, () => {
+        setSidebarItemAsSelected(null); // this is safe.
         resetLiveViewItemSelection();
     });
     Events.listenGroup("GLOBAL", Events.Type.APP_VIEW_SWITCH, (/** @type {CustomEvent<import("content/modules/views.js").ViewSwitchEvent>} */ { detail }) => {
@@ -470,10 +465,7 @@ function checkNewChatButtonState() {
     const btn = Find.newChatBtn();
     if (!btn) return;
 
-    const onApp = State.Nav.liveViewUrl || window.location.href; // liveViewUrl starts with ""
-    const onArchive = State.Nav.currentViewUrl.includes("/app") && State.Nav.currentViewUrl !== onApp;
-
-    if (onArchive) {
+    if (Router.onArchiveView()) {
         ViewStyles.toggleNewChatButton(btn, true);
     } else {
         // Only disable on bare /app. Handles both cases.

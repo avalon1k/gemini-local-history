@@ -321,7 +321,7 @@ export const Overlay = {
                                     class="mat-focus-indicator"></span><span
                                     class="mat-mdc-button-touch-target"></span></button><button
                                 _ngcontent-ng-c2311401154="" mat-button="" color="primary" data-test-id="confirm-button"
-                                class="mdc-button mat-mdc-button-base mat-mdc-button mat-primary _mat-animation-noopable ng-star-inserted"
+                                class="glh-confirm-btn mdc-button mat-mdc-button-base mat-mdc-button mat-primary _mat-animation-noopable ng-star-inserted"
                                 mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="mat-mdc-button-ripple"
                                 ><span
                                     class="mat-mdc-button-persistent-ripple mdc-button__ripple"></span><span

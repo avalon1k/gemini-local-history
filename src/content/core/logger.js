@@ -74,12 +74,14 @@ export const Logger = {
     Router: {
         LOG_OUTSIDE_APP: (url) => console.log(`${p} Outside /app. Navigating to ${url} first.`),
         ERR_NAV_FAILED: (e) => console.error(`${p} Navigation to chat failed:`, e),
-        APP_ROUTE_ENTERED: () => console.log(`${p} APP_ROUTE_ENTERED`),
-        APP_ROUTE_EXIT: () => console.log(`${p} APP_ROUTE_EXIT`),
-        APP_DOM_DESTROYED: () => console.log(`${p} APP_DOM_DESTROYED`),
-        SEARCH_ROUTE_ENTERED: () => console.log(`${p} SEARCH_ROUTE_ENTERED`),
-        SEARCH_ROUTE_EXIT: () => console.log(`${p} SEARCH_ROUTE_EXIT`),
-        NOTEBOOK_ROUTE_ENTERED: () => console.log(`${p} NOTEBOOK_ROUTE_ENTERED`),
+        LOG_APP_ROUTE_ENTERED: () => console.log(`${p} APP_ROUTE_ENTERED`),
+        LOG_APP_ROUTE_EXIT: () => console.log(`${p} APP_ROUTE_EXIT`),
+        LOG_NOTEBOOK_STATE_RESET: () => console.log(`${p} Notebook state reset`),
+        LOG_APP_DOM_DESTROYED: () => console.log(`${p} APP_DOM_DESTROYED`),
+        LOG_SEARCH_ROUTE_ENTERED: () => console.log(`${p} SEARCH_ROUTE_ENTERED`),
+        LOG_SEARCH_ROUTE_EXIT: () => console.log(`${p} SEARCH_ROUTE_EXIT`),
+        LOG_NOTEBOOK_ROUTE_ENTERED: () => console.log(`${p} NOTEBOOK_ROUTE_ENTERED`),
+        LOG_APP_ROUTE_INTERNAL: () => console.log(`${p} Internal /app navigation detected`),
     },
     Dialogs: {
         WARN_MENU_ELEMENTS: () => console.warn(`getActionMenuElements: failed to find all required elements.`),
@@ -100,4 +102,5 @@ export const Logger = {
         LOG_TITLE_CAPTURED: (title) => console.log(`${p} Notebook title captured: "${title}"`),
         WARN_TITLE_NOT_FOUND: () => console.warn(`${p} [data-test-id="project-name"] not found on notebook setup page.`),
     },
+    Debug: (m) => console.log("%cDEBUG", "background: #2196f3; color: #fff; padding: 2px 5px; border-radius: 3px;", m)
 };
