@@ -7,28 +7,19 @@ import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO:
-// 
-// 1. This is failing on case:
-// - send prompt, cancel it
-// It is still scraping and storing canceled prompts
+// TODO: unexpected behavior on case:
+// - delete live chat from menu action in sidebar,
 //
-// 2. We are also failing on case:
-// - send prompt, edit it
-// Fails on model response streaming finished, or streaming active
-//
-// We are scraping the junk on both of those cases.
-// The solution will most likely include using turnIndex and URL guards
+// It is re-scraping on tiny attribute changes, not when we send the next prompt.
+// Not sure if this is fixable or not without storing `prevTurnIndex` state.
 
-// UPDATE:
-// Gemini is so bugged (bad). 
+// Gemini is so bugged (bad).
 // Now, when you cancel a prompt during streaming, it bugs your session.
 // it puts your last prompt's text back into your input, then does not let you re-send it.
 // the input-area's "Send" button is stuck to the grayed-out disabled, and shows the stale streaming icon.
-// 
+//
 // NOTE: The session is not fully bricked. You are still able to continue the chat if you edit the turn.
 // that is the only workaround. Although the next prompt sent seems to consistently do not work. Only 1+ prompts work (from my testing).
-
 
 /**
  * @typedef {Object} TurnCompletedEvent
@@ -75,11 +66,13 @@ export async function scrapeAndSave(turnContainer, url) {
         }
 
         // Calculate the turnIndex relative to all turns currently in the DOM
+        /** @type {HTMLElement[]} */
         const turnContainers = Array.from(
             document.querySelectorAll(
                 Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER,
             ),
         );
+
         const turnIndex = turnContainers.indexOf(turnContainer);
         if (turnIndex === -1) {
             // TODO: this gets hit every single time I make a new chat from a live chat. It's safe, but it should probably be fixed.
@@ -87,46 +80,18 @@ export async function scrapeAndSave(turnContainer, url) {
             return;
         }
 
-        const { title, turnData } = buildTurnData(
-            userQuery,
-            modelResponse,
-            turnContainer,
-            turnIndex,
-        );
-
         url = resolveUrl(url); // this is still needed for canceled prompts
 
-        const chatData = {
-            url,
-            email: State.Session.email,
-            title,
-        };
+        const isNotebook = State.Notebooks.isActive;
 
-        // Turn 1:  pendingTitle is truthy  → notebook path, then set activeUrl, clear pendingTitle
-        // Turn 2+: pendingTitle is ""      → activeUrl === url → notebook path
-        // Regular: pendingTitle is ""      → activeUrl !== url → regular path
-        const isNotebook = State.Notebooks.pendingTitle || State.Notebooks.activeUrl === url;
-
-        if (isNotebook) {
-            await Db.saveNotebookChatTurn({
-                ...chatData,
-                // Empty string on turns 2+ — saveNotebookChatTurn upsert preserves
-                // the existing notebookTitle via `existingChat?.notebookTitle || chatData.notebookTitle`.
-                notebookTitle: State.Notebooks.pendingTitle,
-            }, turnData);
-
-            if (State.Notebooks.pendingTitle) {
-                State.Notebooks.activeUrl = url;  // lock session to this /app/<hash>
-                State.Notebooks.pendingTitle = ""; // consumed
-            }
-        } else {
-            await Db.saveChatTurn(chatData, turnData);
-        }
+        await saveTurnsInRange(turnContainers, turnIndex, url, isNotebook);
 
         // This avoids sending unnecessary update events to sidebar.js
         if (!State.Nav.uniqueUrls.has(url)) {
             Logger.ScrapeTurn.LOG_UNIQUE_URL();
+
             Events.dispatch(Events.Type.APP_URL_UPDATE, { url, isNotebook });
+
             State.Nav.uniqueUrls.add(url);
             State.Nav.liveViewUrl = url;
         }
@@ -141,6 +106,51 @@ export async function scrapeAndSave(turnContainer, url) {
 }
 
 /**
+ * Scrapes and saves all turn containers in the specified range.
+ * @param {HTMLElement[]} turnContainers - All turn containers in the DOM.
+ * @param {number} turnIndex - The index of the active completed turn.
+ * @param {string} url - The resolved chat URL.
+ * @param {boolean} isNotebook - Whether the current chat is a notebook.
+ * @returns {Promise<void>}
+ */
+async function saveTurnsInRange(turnContainers, turnIndex, url, isNotebook) {
+    const exists = State.Nav.liveViewUrl !== "";
+    const startIndex = exists ? turnIndex : 0;
+
+    for (let i = startIndex; i <= turnIndex; i++) {
+        const container = turnContainers[i];
+        const { userQuery, modelResponse } =
+            RelativeFind.turnComponents(container);
+
+        if (!userQuery || !modelResponse) {
+            continue;
+        }
+
+        const { title, turnData } = buildTurnData(
+            userQuery,
+            modelResponse,
+            container,
+            i,
+        );
+
+        const chatData = {
+            url,
+            email: State.Session.email,
+            title,
+        };
+
+        if (isNotebook) {
+            await Db.saveNotebookChatTurn(
+                { ...chatData, notebookTitle: State.Notebooks.title },
+                turnData,
+            );
+        } else {
+            await Db.saveChatTurn(chatData, turnData);
+        }
+    }
+}
+
+/**
  * Builds normalized turn data from the live user/model nodes
  * plus the cleaned cloned turn HTML.
  * @param {HTMLElement} userQuery
@@ -151,7 +161,6 @@ export async function scrapeAndSave(turnContainer, url) {
  */
 function buildTurnData(userQuery, modelResponse, turnContainer, turnIndex) {
     const queryLines = userQuery.querySelectorAll(".query-text-line");
-
 
     // TODO: make this use the <title> in <head>.
     // gemini *does* create an AI summary of the first prompt, but only in <title> for some reason.

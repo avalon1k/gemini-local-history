@@ -11,8 +11,10 @@
  */
 export const Gemini = Object.freeze({
     SIDEBAR_NAG_BOX: '[data-test-id="bard-activity-disabled-message"]',
-    SIDEBAR_NATIVE_CHAT_HISTORY: 'infinite-scroller:not([data-test-id="chat-history-container"]) > .chat-history',
-    SIDEBAR_NATIVE_CHATS: 'expandable-section[data-test-id="chats-expandable-section"]',
+    SIDEBAR_NATIVE_CHAT_HISTORY:
+        'infinite-scroller:not([data-test-id="chat-history-container"]) > .chat-history',
+    SIDEBAR_NATIVE_CHATS:
+        'expandable-section[data-test-id="chats-expandable-section"]',
     SIDEBAR_SCROLLER:
         'infinite-scroller:not([data-test-id="chat-history-container"])',
     SIDEBAR_CONVERSATION_ITEMS_CONTAINER: ".conversation-items-container",
@@ -65,12 +67,12 @@ export const Gemini = Object.freeze({
     SEARCH_ZERO_STATE: "search-zero-state",
 
     SIDEBAR_NEW_CHAT_BUTTON: 'a[href="/app"]',
-    GLOBAL_CLICK_NEW_CHAT_CONFIRM: '[data-test-id="confirm-button"]:not(.glh-confirm-btn)',
+    GLOBAL_CLICK_NEW_CHAT_CONFIRM:
+        '[data-test-id="confirm-button"]:not(.glh-confirm-btn)',
     GLOBAL_CLICK_VIDEOS: 'a[href="/videos"]',
-    GLOBAL_CLICK_MOBILE_BACK: 'search-bar gem-icon-button[data-test-id="clear-button"]',
+    GLOBAL_CLICK_MOBILE_BACK:
+        'search-bar gem-icon-button[data-test-id="clear-button"]',
     GLOBAL_CLICK_TEMPORARY_CHAT: '[data-test-id="temp-chat-button"]',
 
     LIBRARY_ROUTE_ANCHOR: "disclaimer mat-icon",
 });
-
-

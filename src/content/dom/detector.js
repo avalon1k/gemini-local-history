@@ -40,7 +40,7 @@ export function sidebarMutation(infiniteScroller) {
 
 /**
  * Detects activity status changes by observing the addition or removal of the native .chat-history.
- * 
+ *
  * When activity is OFF, Gemini inserts the native .chat-history container (containing the nagBox)
  * directly into the sidebar scroller. When activity is ON, it removes it.
  *

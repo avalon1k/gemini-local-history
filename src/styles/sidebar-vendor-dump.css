@@ -45,7 +45,9 @@ mat-icon.lm-icon-m {
 }
 
 .gds-body-s {
-    --gds-type-scale-default-rond: var(--gem-sys-typography-type-scale--body-s-font-rond);
+    --gds-type-scale-default-rond: var(
+        --gem-sys-typography-type-scale--body-s-font-rond
+    );
     font-family:
         Google Sans Flex,
         Google Sans,
@@ -55,7 +57,9 @@ mat-icon.lm-icon-m {
     font-weight: var(--gem-sys-typography-type-scale--body-s-font-weight);
     letter-spacing: var(--gem-sys-typography-type-scale--body-s-font-tracking);
     line-height: var(--gem-sys-typography-type-scale--body-s-line-height);
-    --gds-type-scale-default-wdth: var(--gem-sys-typography-type-scale--body-s-font-width);
+    --gds-type-scale-default-wdth: var(
+        --gem-sys-typography-type-scale--body-s-font-width
+    );
     font-variation-settings:
         var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
         var(--gds-type-scale-default-rond);
@@ -96,8 +100,10 @@ mat-icon.lm-icon-m {
     scrollbar-width: none;
 }
 
-:where(.theme-host):where(.dark-theme) mat-action-list.gds-sidenav-list::-webkit-scrollbar,
-:where(.theme-host):where(.dark-theme) mat-nav-list.gds-sidenav-list::-webkit-scrollbar {
+:where(.theme-host):where(.dark-theme)
+    mat-action-list.gds-sidenav-list::-webkit-scrollbar,
+:where(.theme-host):where(.dark-theme)
+    mat-nav-list.gds-sidenav-list::-webkit-scrollbar {
     display: none;
 }
 
@@ -115,13 +121,17 @@ chat-app.enable-lr26-markdown-styling a {
 }
 
 .lm-enabled[_nghost-ng-c1487935219] {
-    --mat-badge-background-color: color(from var(--lumi-sys-color--on-surface) srgb r g b/0.08);
+    --mat-badge-background-color: color(
+        from var(--lumi-sys-color--on-surface) srgb r g b/0.08
+    );
     --mat-badge-text-color: var(--lumi-sys-color--on-surface);
     --mat-badge-container-size: var(--gem-sys-spacing--l);
     --mat-badge-container-shape: var(--gem-sys-spacing--s);
     --mat-badge-text-size: var(--gem-sys-spacing--m);
     --mat-badge-text-weight: 600;
-    --mat-badge-small-size-container-overlap-offset: calc(var(--gem-sys-spacing--m) * -1);
+    --mat-badge-small-size-container-overlap-offset: calc(
+        var(--gem-sys-spacing--m) * -1
+    );
     --mat-badge-small-size-container-size: var(--gem-sys-spacing--s);
     border-radius: var(--gem-sys-shape--corner-full);
 }
@@ -137,19 +147,34 @@ chat-app.enable-lr26-markdown-styling a {
 }
 
 .lm-enabled[_nghost-ng-c1487935219] a[_ngcontent-ng-c1487935219]:focus-visible,
-.lm-enabled[_nghost-ng-c1487935219] button[_ngcontent-ng-c1487935219]:focus-visible {
+.lm-enabled[_nghost-ng-c1487935219]
+    button[_ngcontent-ng-c1487935219]:focus-visible {
     outline: 3px solid var(--lumi-sys-color--on-surface);
     outline-offset: 2px;
 }
 
 .gem-button[_nghost-ng-c1487935219] {
-    --mat-icon-button-disabled-icon-color: color(from var(--gem-sys-color--on-surface) srgb r g b/var(--gem-sys-state--disabled-text-layer-opacity));
-    --mat-icon-button-disabled-state-layer-color: color(from var(--gem-sys-color--on-surface) srgb r g b/var(--gem-sys-state--disabled-state-layer-opacity));
+    --mat-icon-button-disabled-icon-color: color(
+        from var(--gem-sys-color--on-surface) srgb r g
+            b/var(--gem-sys-state--disabled-text-layer-opacity)
+    );
+    --mat-icon-button-disabled-state-layer-color: color(
+        from var(--gem-sys-color--on-surface) srgb r g
+            b/var(--gem-sys-state--disabled-state-layer-opacity)
+    );
     --mat-icon-button-icon-color: var(--gem-sys-color--on-surface-variant);
-    --mat-icon-button-ripple-color: color(from var(--gem-sys-color--on-surface-variant) srgb r g b/0.1);
-    --mat-icon-button-state-layer-color: var(--gem-sys-color--on-surface-variant);
-    --mat-icon-button-hover-state-layer-opacity: var(--gem-sys-state--hover-state-layer-opacity);
-    --mat-icon-button-pressed-state-layer-opacity: var(--gem-sys-state--pressed-state-layer-opacity);
+    --mat-icon-button-ripple-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g b/0.1
+    );
+    --mat-icon-button-state-layer-color: var(
+        --gem-sys-color--on-surface-variant
+    );
+    --mat-icon-button-hover-state-layer-opacity: var(
+        --gem-sys-state--hover-state-layer-opacity
+    );
+    --mat-icon-button-pressed-state-layer-opacity: var(
+        --gem-sys-state--pressed-state-layer-opacity
+    );
     display: inline-block;
     width: fit-content;
     height: fit-content;
@@ -171,7 +196,9 @@ chat-app.enable-lr26-markdown-styling a {
 .lm-enabled.gem-button-type-on-surface[_nghost-ng-c1487935219],
 .lm-enabled.gem-button-type-text-primary[_nghost-ng-c1487935219] {
     --mat-icon-button-icon-color: var(--lumi-sys-color--on-surface);
-    --mat-icon-button-ripple-color: color(from var(--lumi-sys-color--on-surface) srgb r g b/0.1);
+    --mat-icon-button-ripple-color: color(
+        from var(--lumi-sys-color--on-surface) srgb r g b/0.1
+    );
 }
 
 .mat-mdc-icon-button {
@@ -187,13 +214,21 @@ chat-app.enable-lr26-markdown-styling a {
     cursor: pointer;
     z-index: 0;
     overflow: visible;
-    border-radius: var(--mat-icon-button-container-shape,
-            var(--mat-sys-corner-full, 50%));
+    border-radius: var(
+        --mat-icon-button-container-shape,
+        var(--mat-sys-corner-full, 50%)
+    );
     flex-shrink: 0;
     text-align: center;
     width: var(--mat-icon-button-state-layer-size, 40px);
     height: var(--mat-icon-button-state-layer-size, 40px);
-    padding: calc(calc(var(--mat-icon-button-state-layer-size, 40px) - var(--mat-icon-button-icon-size, 24px)) / 2);
+    padding: calc(
+        calc(
+                var(--mat-icon-button-state-layer-size, 40px) -
+                    var(--mat-icon-button-icon-size, 24px)
+            ) /
+            2
+    );
     font-size: var(--mat-icon-button-icon-size, 24px);
     color: var(--mat-icon-button-icon-color, var(--mat-sys-on-surface-variant));
 }
@@ -224,24 +259,30 @@ chat-app.enable-lr26-markdown-styling a {
     border-radius: inherit;
 }
 
-.mat-mdc-icon-button:focus-visible>.mat-focus-indicator::before {
+.mat-mdc-icon-button:focus-visible > .mat-focus-indicator::before {
     content: "";
     border-radius: inherit;
 }
 
 .mat-mdc-icon-button .mat-mdc-button-persistent-ripple::before {
-    background-color: var(--mat-icon-button-state-layer-color,
-            var(--mat-sys-on-surface-variant));
+    background-color: var(
+        --mat-icon-button-state-layer-color,
+        var(--mat-sys-on-surface-variant)
+    );
 }
 
-.mat-mdc-icon-button:hover>.mat-mdc-button-persistent-ripple::before {
-    opacity: var(--mat-icon-button-hover-state-layer-opacity,
-            var(--mat-sys-hover-state-layer-opacity));
+.mat-mdc-icon-button:hover > .mat-mdc-button-persistent-ripple::before {
+    opacity: var(
+        --mat-icon-button-hover-state-layer-opacity,
+        var(--mat-sys-hover-state-layer-opacity)
+    );
 }
 
-.mat-mdc-icon-button:active>.mat-mdc-button-persistent-ripple::before {
-    opacity: var(--mat-icon-button-pressed-state-layer-opacity,
-            var(--mat-sys-pressed-state-layer-opacity));
+.mat-mdc-icon-button:active > .mat-mdc-button-persistent-ripple::before {
+    opacity: var(
+        --mat-icon-button-pressed-state-layer-opacity,
+        var(--mat-sys-pressed-state-layer-opacity)
+    );
 }
 
 .mat-mdc-icon-button .mat-mdc-button-touch-target {
@@ -260,8 +301,10 @@ chat-app.enable-lr26-markdown-styling a {
 }
 
 .mat-mdc-icon-button .mat-mdc-button-persistent-ripple {
-    border-radius: var(--mat-icon-button-container-shape,
-            var(--mat-sys-corner-full, 50%));
+    border-radius: var(
+        --mat-icon-button-container-shape,
+        var(--mat-sys-corner-full, 50%)
+    );
 }
 
 .mat-mdc-icon-button.mat-unthemed:not(.mdc-ripple-upgraded):focus::before,
@@ -273,7 +316,6 @@ chat-app.enable-lr26-markdown-styling a {
 }
 
 @media (forced-colors: active) {
-
     .mat-mdc-button:not(.mdc-button--outlined),
     .mat-mdc-unelevated-button:not(.mdc-button--outlined),
     .mat-mdc-raised-button:not(.mdc-button--outlined),
@@ -349,9 +391,7 @@ mat-icon.mat-warn {
     stroke: var(--mdc-theme-primary, #6200ee);
 }
 
-@media (-ms-high-contrast: active),
-screen and (forced-colors: active) {
-
+@media (-ms-high-contrast: active), screen and (forced-colors: active) {
     .mdc-circular-progress__determinate-circle,
     .mdc-circular-progress__indeterminate-circle-graphic {
         stroke: canvastext;
@@ -406,7 +446,8 @@ screen and (forced-colors: active) {
     overflow: hidden;
 }
 
-.mdc-circular-progress__gap-patch .mdc-circular-progress__indeterminate-circle-graphic {
+.mdc-circular-progress__gap-patch
+    .mdc-circular-progress__indeterminate-circle-graphic {
     left: -900%;
     width: 2000%;
     transform: rotate(180deg);
@@ -420,36 +461,48 @@ screen and (forced-colors: active) {
     overflow: hidden;
 }
 
-.mdc-circular-progress__circle-clipper .mdc-circular-progress__indeterminate-circle-graphic {
+.mdc-circular-progress__circle-clipper
+    .mdc-circular-progress__indeterminate-circle-graphic {
     width: 200%;
 }
 
-.mdc-circular-progress__circle-right .mdc-circular-progress__indeterminate-circle-graphic {
+.mdc-circular-progress__circle-right
+    .mdc-circular-progress__indeterminate-circle-graphic {
     left: -100%;
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__determinate-container {
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__determinate-container {
     opacity: 0;
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__indeterminate-container {
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__indeterminate-container {
     opacity: 1;
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__indeterminate-container {
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__indeterminate-container {
     animation: 1.56824s linear infinite mdc-circular-progress-container-rotate;
 }
 
 .mdc-circular-progress--indeterminate .mdc-circular-progress__spinner-layer {
-    animation: 5332ms cubic-bezier(0.4, 0, 0.2, 1) infinite both mdc-circular-progress-spinner-layer-rotate;
+    animation: 5332ms cubic-bezier(0.4, 0, 0.2, 1) infinite both
+        mdc-circular-progress-spinner-layer-rotate;
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__circle-left .mdc-circular-progress__indeterminate-circle-graphic {
-    animation: 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite both mdc-circular-progress-left-spin;
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__circle-left
+    .mdc-circular-progress__indeterminate-circle-graphic {
+    animation: 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite both
+        mdc-circular-progress-left-spin;
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__circle-right .mdc-circular-progress__indeterminate-circle-graphic {
-    animation: 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite both mdc-circular-progress-right-spin;
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__circle-right
+    .mdc-circular-progress__indeterminate-circle-graphic {
+    animation: 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite both
+        mdc-circular-progress-right-spin;
 }
 
 mat-menu {
@@ -466,23 +519,29 @@ mat-menu {
     padding-right: var(--mat-menu-item-with-icon-leading-spacing, 12px);
 }
 
-.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932] .chat-history-list[_ngcontent-ng-c942779932],
-.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932] bot-list[_ngcontent-ng-c942779932],
-.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932] mat-action-list[_ngcontent-ng-c942779932] {
+.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932]
+    .chat-history-list[_ngcontent-ng-c942779932],
+.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932]
+    bot-list[_ngcontent-ng-c942779932],
+.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932]
+    mat-action-list[_ngcontent-ng-c942779932] {
     animation-delay: 0s;
 }
 
-.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932] .chat-history[_ngcontent-ng-c942779932] {
+.sidenav-with-history-container.expanded[_ngcontent-ng-c942779932]
+    .chat-history[_ngcontent-ng-c942779932] {
     opacity: 1;
     visibility: visible;
 }
 
-.sidenav-with-history-container[_ngcontent-ng-c942779932] .chat-history[_ngcontent-ng-c942779932] {
+.sidenav-with-history-container[_ngcontent-ng-c942779932]
+    .chat-history[_ngcontent-ng-c942779932] {
     -moz-box-flex: 1;
     flex: 1 1 auto;
     opacity: 0;
     transition:
-        opacity var(--chat-opacity-duration) var(--opacity-curve) var(--chat-opacity-delay),
+        opacity var(--chat-opacity-duration) var(--opacity-curve)
+            var(--chat-opacity-delay),
         visibility var(--chat-visibility-duration);
     overflow: hidden auto;
 }
@@ -496,18 +555,27 @@ mat-menu {
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.1s ease-in-out;
-    --mat-progress-spinner-active-indicator-color: var(--gem-sys-color--on-surface);
+    --mat-progress-spinner-active-indicator-color: var(
+        --gem-sys-color--on-surface
+    );
 }
 
-.ia-redesign[_nghost-ng-c942779932] .sidenav-with-history-container[_ngcontent-ng-c942779932] infinite-scroller[_ngcontent-ng-c942779932]>[_ngcontent-ng-c942779932] {
+.ia-redesign[_nghost-ng-c942779932]
+    .sidenav-with-history-container[_ngcontent-ng-c942779932]
+    infinite-scroller[_ngcontent-ng-c942779932]
+    > [_ngcontent-ng-c942779932] {
     opacity: 0;
     transition:
-        opacity var(--chat-opacity-duration) var(--opacity-curve) var(--chat-opacity-delay),
+        opacity var(--chat-opacity-duration) var(--opacity-curve)
+            var(--chat-opacity-delay),
         visibility var(--chat-visibility-duration);
     overflow: hidden auto;
 }
 
-.ia-redesign[_nghost-ng-c942779932] .sidenav-with-history-container.expanded.content-loaded[_ngcontent-ng-c942779932] infinite-scroller[_ngcontent-ng-c942779932]>[_ngcontent-ng-c942779932] {
+.ia-redesign[_nghost-ng-c942779932]
+    .sidenav-with-history-container.expanded.content-loaded[_ngcontent-ng-c942779932]
+    infinite-scroller[_ngcontent-ng-c942779932]
+    > [_ngcontent-ng-c942779932] {
     opacity: 1;
     visibility: visible;
 }
@@ -531,7 +599,7 @@ mat-menu {
 }
 
 @media (hover: none) {
-    .mat-mdc-button-base:hover>span.mat-mdc-button-persistent-ripple::before {
+    .mat-mdc-button-base:hover > span.mat-mdc-button-persistent-ripple::before {
         opacity: 0;
     }
 }
@@ -555,8 +623,8 @@ mat-menu {
 }
 
 @media (forced-colors: active) {
-
-    .mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic,
+    .mat-mdc-progress-spinner
+        .mdc-circular-progress__indeterminate-circle-graphic,
     .mat-mdc-progress-spinner .mdc-circular-progress__determinate-circle {
         stroke: canvastext;
     }
@@ -566,9 +634,14 @@ mat-menu {
     --mat-progress-spinner-animation-multiplier: 1.25;
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__indeterminate-container {
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__indeterminate-container {
     opacity: 1;
-    animation: mdc-circular-progress-container-rotate calc(1568.2352941176ms * var(--mat-progress-spinner-animation-multiplier)) linear infinite;
+    animation: mdc-circular-progress-container-rotate
+        calc(
+            1568.2352941176ms * var(--mat-progress-spinner-animation-multiplier)
+        )
+        linear infinite;
 }
 
 .mdc-circular-progress__determinate-circle-graphic,
@@ -578,14 +651,16 @@ mat-menu {
 
 .mat-mdc-progress-spinner .mdc-circular-progress__determinate-circle,
 .mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
-    stroke: var(--mat-progress-spinner-active-indicator-color,
-            var(--mat-sys-primary));
+    stroke: var(
+        --mat-progress-spinner-active-indicator-color,
+        var(--mat-sys-primary)
+    );
 }
 
 @media (forced-colors: active) {
-
     .mat-mdc-progress-spinner .mdc-circular-progress__determinate-circle,
-    .mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+    .mat-mdc-progress-spinner
+        .mdc-circular-progress__indeterminate-circle-graphic {
         stroke: canvastext;
     }
 }
@@ -594,16 +669,26 @@ mat-menu {
     transition: stroke-dashoffset 500ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__circle-left .mdc-circular-progress__indeterminate-circle-graphic {
-    animation: mdc-circular-progress-left-spin calc(1333ms * var(--mat-progress-spinner-animation-multiplier)) cubic-bezier(0.4, 0, 0.2, 1) infinite both;
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__circle-left
+    .mdc-circular-progress__indeterminate-circle-graphic {
+    animation: mdc-circular-progress-left-spin
+        calc(1333ms * var(--mat-progress-spinner-animation-multiplier))
+        cubic-bezier(0.4, 0, 0.2, 1) infinite both;
 }
 
-.mdc-circular-progress--indeterminate .mdc-circular-progress__circle-right .mdc-circular-progress__indeterminate-circle-graphic {
-    animation: mdc-circular-progress-right-spin calc(1333ms * var(--mat-progress-spinner-animation-multiplier)) cubic-bezier(0.4, 0, 0.2, 1) infinite both;
+.mdc-circular-progress--indeterminate
+    .mdc-circular-progress__circle-right
+    .mdc-circular-progress__indeterminate-circle-graphic {
+    animation: mdc-circular-progress-right-spin
+        calc(1333ms * var(--mat-progress-spinner-animation-multiplier))
+        cubic-bezier(0.4, 0, 0.2, 1) infinite both;
 }
 
 .mdc-circular-progress--indeterminate .mdc-circular-progress__spinner-layer {
-    animation: mdc-circular-progress-spinner-layer-rotate calc(5332ms * var(--mat-progress-spinner-animation-multiplier)) cubic-bezier(0.4, 0, 0.2, 1) infinite both;
+    animation: mdc-circular-progress-spinner-layer-rotate
+        calc(5332ms * var(--mat-progress-spinner-animation-multiplier))
+        cubic-bezier(0.4, 0, 0.2, 1) infinite both;
 }
 
 .mdc-list {
@@ -625,8 +710,10 @@ mat-menu {
     align-items: stretch;
     cursor: pointer;
     background-color: var(--mat-list-list-item-container-color, transparent);
-    border-radius: var(--mat-list-list-item-container-shape,
-            var(--mat-sys-corner-none));
+    border-radius: var(
+        --mat-list-list-item-container-shape,
+        var(--mat-sys-corner-none)
+    );
 }
 
 .mdc-list-item:focus {
@@ -672,8 +759,10 @@ a.mdc-list-item {
 }
 
 .mdc-list-item--with-leading-icon .mdc-list-item__start {
-    color: var(--mat-list-list-item-leading-icon-color,
-            var(--mat-sys-on-surface-variant));
+    color: var(
+        --mat-list-list-item-leading-icon-color,
+        var(--mat-sys-on-surface-variant)
+    );
     width: var(--mat-list-list-item-leading-icon-size, 24px);
     height: var(--mat-list-list-item-leading-icon-size, 24px);
     margin-left: 16px;
@@ -690,21 +779,33 @@ a.mdc-list-item {
 }
 
 .mdc-list-item--with-trailing-meta .mdc-list-item__end {
-    font-family: var(--mat-list-list-item-trailing-supporting-text-font,
-            var(--mat-sys-label-small-font));
-    line-height: var(--mat-list-list-item-trailing-supporting-text-line-height,
-            var(--mat-sys-label-small-line-height));
-    font-size: var(--mat-list-list-item-trailing-supporting-text-size,
-            var(--mat-sys-label-small-size));
-    font-weight: var(--mat-list-list-item-trailing-supporting-text-weight,
-            var(--mat-sys-label-small-weight));
-    letter-spacing: var(--mat-list-list-item-trailing-supporting-text-tracking,
-            var(--mat-sys-label-small-tracking));
+    font-family: var(
+        --mat-list-list-item-trailing-supporting-text-font,
+        var(--mat-sys-label-small-font)
+    );
+    line-height: var(
+        --mat-list-list-item-trailing-supporting-text-line-height,
+        var(--mat-sys-label-small-line-height)
+    );
+    font-size: var(
+        --mat-list-list-item-trailing-supporting-text-size,
+        var(--mat-sys-label-small-size)
+    );
+    font-weight: var(
+        --mat-list-list-item-trailing-supporting-text-weight,
+        var(--mat-sys-label-small-weight)
+    );
+    letter-spacing: var(
+        --mat-list-list-item-trailing-supporting-text-tracking,
+        var(--mat-sys-label-small-tracking)
+    );
 }
 
 .mdc-list-item.mdc-list-item--with-trailing-meta .mdc-list-item__end {
-    color: var(--mat-list-list-item-trailing-supporting-text-color,
-            var(--mat-sys-on-surface-variant));
+    color: var(
+        --mat-list-list-item-trailing-supporting-text-color,
+        var(--mat-sys-on-surface-variant)
+    );
 }
 
 .mdc-list-item__content {
@@ -720,28 +821,44 @@ a.mdc-list-item {
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-    color: var(--mat-list-list-item-label-text-color,
-            var(--mat-sys-on-surface));
-    font-family: var(--mat-list-list-item-label-text-font,
-            var(--mat-sys-body-large-font));
-    line-height: var(--mat-list-list-item-label-text-line-height,
-            var(--mat-sys-body-large-line-height));
-    font-size: var(--mat-list-list-item-label-text-size,
-            var(--mat-sys-body-large-size));
-    font-weight: var(--mat-list-list-item-label-text-weight,
-            var(--mat-sys-body-large-weight));
-    letter-spacing: var(--mat-list-list-item-label-text-tracking,
-            var(--mat-sys-body-large-tracking));
+    color: var(
+        --mat-list-list-item-label-text-color,
+        var(--mat-sys-on-surface)
+    );
+    font-family: var(
+        --mat-list-list-item-label-text-font,
+        var(--mat-sys-body-large-font)
+    );
+    line-height: var(
+        --mat-list-list-item-label-text-line-height,
+        var(--mat-sys-body-large-line-height)
+    );
+    font-size: var(
+        --mat-list-list-item-label-text-size,
+        var(--mat-sys-body-large-size)
+    );
+    font-weight: var(
+        --mat-list-list-item-label-text-weight,
+        var(--mat-sys-body-large-weight)
+    );
+    letter-spacing: var(
+        --mat-list-list-item-label-text-tracking,
+        var(--mat-sys-body-large-tracking)
+    );
 }
 
 .mdc-list-item:hover .mdc-list-item__primary-text {
-    color: var(--mat-list-list-item-hover-label-text-color,
-            var(--mat-sys-on-surface));
+    color: var(
+        --mat-list-list-item-hover-label-text-color,
+        var(--mat-sys-on-surface)
+    );
 }
 
 .mdc-list-item:focus .mdc-list-item__primary-text {
-    color: var(--mat-list-list-item-focus-label-text-color,
-            var(--mat-sys-on-surface));
+    color: var(
+        --mat-list-list-item-focus-label-text-color,
+        var(--mat-sys-on-surface)
+    );
 }
 
 .mdc-list-item--with-leading-radio.mdc-list-item,
@@ -770,17 +887,25 @@ a.mdc-list-item {
 }
 
 .mdc-list-item:hover::before {
-    background-color: var(--mat-list-list-item-hover-state-layer-color,
-            var(--mat-sys-on-surface));
-    opacity: var(--mat-list-list-item-hover-state-layer-opacity,
-            var(--mat-sys-hover-state-layer-opacity));
+    background-color: var(
+        --mat-list-list-item-hover-state-layer-color,
+        var(--mat-sys-on-surface)
+    );
+    opacity: var(
+        --mat-list-list-item-hover-state-layer-opacity,
+        var(--mat-sys-hover-state-layer-opacity)
+    );
 }
 
 .mdc-list-item:focus::before {
-    background-color: var(--mat-list-list-item-focus-state-layer-color,
-            var(--mat-sys-on-surface));
-    opacity: var(--mat-list-list-item-focus-state-layer-opacity,
-            var(--mat-sys-focus-state-layer-opacity));
+    background-color: var(
+        --mat-list-list-item-focus-state-layer-color,
+        var(--mat-sys-on-surface)
+    );
+    opacity: var(
+        --mat-list-list-item-focus-state-layer-opacity,
+        var(--mat-sys-focus-state-layer-opacity)
+    );
 }
 
 .mat-mdc-list-item-icon {
@@ -812,27 +937,33 @@ a.mdc-list-item {
     border-radius: inherit;
 }
 
-.mat-mdc-list-item>.mat-focus-indicator {
+.mat-mdc-list-item > .mat-focus-indicator {
     inset: 0px;
     position: absolute;
     pointer-events: none;
 }
 
-.mat-mdc-list-item:focus-visible>.mat-focus-indicator::before {
+.mat-mdc-list-item:focus-visible > .mat-focus-indicator::before {
     content: "";
 }
 
 .mdc-list-item--with-leading-icon .mdc-list-item__start {
-    margin-inline-start: var(--mat-list-list-item-leading-icon-start-space,
-            16px);
+    margin-inline-start: var(
+        --mat-list-list-item-leading-icon-start-space,
+        16px
+    );
     margin-inline-end: var(--mat-list-list-item-leading-icon-end-space, 16px);
 }
 
 .mat-mdc-nav-list .mat-mdc-list-item {
-    border-radius: var(--mat-list-active-indicator-shape,
-            var(--mat-sys-corner-full));
-    --mat-focus-indicator-border-radius: var(--mat-list-active-indicator-shape,
-            var(--mat-sys-corner-full));
+    border-radius: var(
+        --mat-list-active-indicator-shape,
+        var(--mat-sys-corner-full)
+    );
+    --mat-focus-indicator-border-radius: var(
+        --mat-list-active-indicator-shape,
+        var(--mat-sys-corner-full)
+    );
 }
 
 [_nghost-ng-c1004263765] {
@@ -840,30 +971,40 @@ a.mdc-list-item {
     --mat-list-list-item-disabled-state-layer-opacity: 0;
     --mat-list-list-item-label-text-color: var(--lumi-sys-color--on-surface);
     --mat-list-list-item-leading-icon-color: var(--lumi-sys-color--on-surface);
-    --mat-list-list-item-trailing-icon-color: var(--gem-sys-color--on-surface-variant);
+    --mat-list-list-item-trailing-icon-color: var(
+        --gem-sys-color--on-surface-variant
+    );
     --mat-list-list-item-leading-icon-end-space: 0;
     --mat-list-list-item-leading-icon-start-space: 0;
     --mat-list-list-item-one-line-container-height: fit-content;
     position: relative;
 }
 
-[_nghost-ng-c1004263765]:not(.is-mobile) .gem-nav-list-item.gmat-override[_ngcontent-ng-c1004263765] {
+[_nghost-ng-c1004263765]:not(.is-mobile)
+    .gem-nav-list-item.gmat-override[_ngcontent-ng-c1004263765] {
     height: 32px;
     padding-inline: var(--gem-sys-spacing--s);
     gap: var(--gem-sys-spacing--s);
 }
 
-[_nghost-ng-c1004263765]:not(.is-mobile).has-hovered-trailing-content:focus-within .label-and-badge[_ngcontent-ng-c1004263765],
-[_nghost-ng-c1004263765]:not(.is-mobile).has-hovered-trailing-content:hover .label-and-badge[_ngcontent-ng-c1004263765] {
+[_nghost-ng-c1004263765]:not(
+        .is-mobile
+    ).has-hovered-trailing-content:focus-within
+    .label-and-badge[_ngcontent-ng-c1004263765],
+[_nghost-ng-c1004263765]:not(.is-mobile).has-hovered-trailing-content:hover
+    .label-and-badge[_ngcontent-ng-c1004263765] {
     padding-inline-end: var(--gem-sys-spacing--xl);
 }
 
-[_nghost-ng-c1004263765]:not(.is-mobile) .hovered-trailing-content[_ngcontent-ng-c1004263765] {
+[_nghost-ng-c1004263765]:not(.is-mobile)
+    .hovered-trailing-content[_ngcontent-ng-c1004263765] {
     visibility: hidden;
 }
 
-[_nghost-ng-c1004263765]:not(.is-mobile) .hovered-trailing-content.visible[_ngcontent-ng-c1004263765],
-[_nghost-ng-c1004263765]:not(.is-mobile) .hovered-trailing-content[_ngcontent-ng-c1004263765]:focus-within {
+[_nghost-ng-c1004263765]:not(.is-mobile)
+    .hovered-trailing-content.visible[_ngcontent-ng-c1004263765],
+[_nghost-ng-c1004263765]:not(.is-mobile)
+    .hovered-trailing-content[_ngcontent-ng-c1004263765]:focus-within {
     visibility: visible;
 }
 
@@ -926,6 +1067,10 @@ a.mdc-list-item {
     height: 44px;
     user-select: none;
     color: var(--bard-color-lm-on-surface-variant);
+
+    /* PATCH: grayed-out color */
+    color: var(--lumi-sys-color--on-surface-variant);
+
     padding-inline-start: var(--gem-sys-spacing--l);
     background: transparent;
     border: medium;
@@ -964,8 +1109,10 @@ a.mdc-list-item {
         margin-inline-start: var(--gem-sys-spacing--xs);
     }
 
-    .expandable-section-header[_ngcontent-ng-c3635736960]:focus-visible .toggle-icon[_ngcontent-ng-c3635736960],
-    .expandable-section-header[_ngcontent-ng-c3635736960]:hover .toggle-icon[_ngcontent-ng-c3635736960] {
+    .expandable-section-header[_ngcontent-ng-c3635736960]:focus-visible
+        .toggle-icon[_ngcontent-ng-c3635736960],
+    .expandable-section-header[_ngcontent-ng-c3635736960]:hover
+        .toggle-icon[_ngcontent-ng-c3635736960] {
         opacity: 1;
     }
 }
@@ -978,7 +1125,8 @@ a.mdc-list-item {
         -ms-grid-rows 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.expanded[_nghost-ng-c3635736960] .expandable-section-content[_ngcontent-ng-c3635736960] {
+.expanded[_nghost-ng-c3635736960]
+    .expandable-section-content[_ngcontent-ng-c3635736960] {
     grid-template-rows: 1fr;
 }
 
@@ -987,13 +1135,30 @@ a.mdc-list-item {
 }
 
 [_nghost-ng-c3836186471] {
-    --button-ripple-color: color(from var(--gem-sys-color--on-surface-variant) srgb r g b/0.08);
-    --sidenav-button-default-text-color: var(--gem-sys-color--on-surface-variant);
-    --sidenav-button-selected-background-color: var(--gem-sys-color--primary-container);
-    --sidenav-button-selected-text-color: var(--gem-sys-color--on-primary-container);
-    --sidenav-button-hover-background-color: color(from var(--gem-sys-color--on-surface-variant) srgb r g b/var(--gem-sys-state--hover-state-layer-opacity));
-    --sidenav-button-focus-background-color: color(from var(--gem-sys-color--on-surface-variant) srgb r g b/var(--gem-sys-state--focus-state-layer-opacity));
-    --sidenav-button-pressed-background-color: color(from var(--gem-sys-color--on-surface-variant) srgb r g b/var(--gem-sys-state--pressed-state-layer-opacity));
+    --button-ripple-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g b/0.08
+    );
+    --sidenav-button-default-text-color: var(
+        --gem-sys-color--on-surface-variant
+    );
+    --sidenav-button-selected-background-color: var(
+        --gem-sys-color--primary-container
+    );
+    --sidenav-button-selected-text-color: var(
+        --gem-sys-color--on-primary-container
+    );
+    --sidenav-button-hover-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--hover-state-layer-opacity)
+    );
+    --sidenav-button-focus-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--focus-state-layer-opacity)
+    );
+    --sidenav-button-pressed-background-color: color(
+        from var(--gem-sys-color--on-surface-variant) srgb r g
+            b/var(--gem-sys-state--pressed-state-layer-opacity)
+    );
     display: grid;
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0px, 1fr);
@@ -1035,15 +1200,27 @@ mat-nav-list[_ngcontent-ng-c3836186471] {
 
 /*---------".section-divider" (manually copy and pasted from "Rules")-------------------------------------------------------------------------------------------*/
 
-.ia-redesign[_nghost-ng-c2343527451] .sidenav-with-history-container.expanded.content-loaded[_ngcontent-ng-c2343527451] infinite-scroller[_ngcontent-ng-c2343527451]>[_ngcontent-ng-c2343527451] {
+.ia-redesign[_nghost-ng-c2343527451]
+    .sidenav-with-history-container.expanded.content-loaded[_ngcontent-ng-c2343527451]
+    infinite-scroller[_ngcontent-ng-c2343527451]
+    > [_ngcontent-ng-c2343527451] {
     opacity: 1;
     visibility: visible;
 }
 
-.ia-redesign[_nghost-ng-c2343527451] .sidenav-with-history-container[_ngcontent-ng-c2343527451] infinite-scroller[_ngcontent-ng-c2343527451]>[_ngcontent-ng-c2343527451] {
+.ia-redesign[_nghost-ng-c2343527451]
+    .sidenav-with-history-container[_ngcontent-ng-c2343527451]
+    infinite-scroller[_ngcontent-ng-c2343527451]
+    > [_ngcontent-ng-c2343527451] {
     opacity: 0;
-    -webkit-transition: opacity var(--chat-opacity-duration) var(--opacity-curve) var(--chat-opacity-delay), visibility var(--chat-visibility-duration);
-    transition: opacity var(--chat-opacity-duration) var(--opacity-curve) var(--chat-opacity-delay), visibility var(--chat-visibility-duration);
+    -webkit-transition:
+        opacity var(--chat-opacity-duration) var(--opacity-curve)
+            var(--chat-opacity-delay),
+        visibility var(--chat-visibility-duration);
+    transition:
+        opacity var(--chat-opacity-duration) var(--opacity-curve)
+            var(--chat-opacity-delay),
+        visibility var(--chat-visibility-duration);
     overflow: hidden auto;
 }
 
@@ -1070,10 +1247,47 @@ mat-icon.lm-icon-m {
     font-weight: 320;
     letter-spacing: 0px;
     line-height: 1.25rem;
-    font-variation-settings: "FILL" 0, "wght" 320, "GRAD" 0, "opsz" 20, "ROND" 100;
+    font-variation-settings:
+        "FILL" 0,
+        "wght" 320,
+        "GRAD" 0,
+        "opsz" 20,
+        "ROND" 100;
 }
 
-:where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) {
+:where(.theme-host):where(.enable-lm-locale-line-height):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    ) {
     --gem-sys-typography-type-scale--display-l-line-height: 3.375rem;
     --gem-sys-typography-type-scale--display-m-line-height: 3rem;
     --gem-sys-typography-type-scale--display-s-line-height: 2.6875rem;
@@ -1112,29 +1326,265 @@ mat-icon.lm-icon-m {
     --gem-sys-typography-markdown-type-scale--p-strong-line-height: 1.625rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-blockquote {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-blockquote {
     line-height: 1.875rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-takeaway {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-takeaway {
     line-height: 1.5rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-caption {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-caption {
     line-height: 1.1875rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-code,
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) code {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-code,
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    code {
     line-height: 1.1875rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-bullet {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-bullet {
     line-height: 1.5rem;
 }
 
 @media screen and (max-width: 959.98px) {
-    :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) {
+    :where(.theme-host):where(.enable-lm-locale-line-height):not(
+            :lang(be),
+            :lang(bg),
+            :lang(cs),
+            :lang(da),
+            :lang(de),
+            :lang(el),
+            :lang(en),
+            :lang(es),
+            :lang(et),
+            :lang(fi),
+            :lang(fr),
+            :lang(he),
+            :lang(hr),
+            :lang(hu),
+            :lang(it),
+            :lang(lt),
+            :lang(lv),
+            :lang(mk),
+            :lang(nl),
+            :lang(no),
+            :lang(pl),
+            :lang(pt),
+            :lang(ro),
+            :lang(ru),
+            :lang(sk),
+            :lang(sl),
+            :lang(sr),
+            :lang(sv),
+            :lang(uk),
+            :lang(my),
+            :lang(te)
+        ) {
         --gem-sys-typography-type-scale--display-l-line-height: 3.375rem;
         --gem-sys-typography-type-scale--display-m-line-height: 3rem;
         --gem-sys-typography-type-scale--display-s-line-height: 2.6875rem;
@@ -1173,46 +1623,466 @@ mat-icon.lm-icon-m {
         --gem-sys-typography-markdown-type-scale--p-strong-line-height: 1.625rem;
     }
 
-    .luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-blockquote {
+    .luminous-ui
+        :where(.theme-host):where(.enable-lm-locale-line-height):not(
+            :lang(be),
+            :lang(bg),
+            :lang(cs),
+            :lang(da),
+            :lang(de),
+            :lang(el),
+            :lang(en),
+            :lang(es),
+            :lang(et),
+            :lang(fi),
+            :lang(fr),
+            :lang(he),
+            :lang(hr),
+            :lang(hu),
+            :lang(it),
+            :lang(lt),
+            :lang(lv),
+            :lang(mk),
+            :lang(nl),
+            :lang(no),
+            :lang(pl),
+            :lang(pt),
+            :lang(ro),
+            :lang(ru),
+            :lang(sk),
+            :lang(sl),
+            :lang(sr),
+            :lang(sv),
+            :lang(uk),
+            :lang(my),
+            :lang(te)
+        )
+        .gds-extended-blockquote {
         line-height: 1.875rem;
     }
 
-    .luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-takeaway {
+    .luminous-ui
+        :where(.theme-host):where(.enable-lm-locale-line-height):not(
+            :lang(be),
+            :lang(bg),
+            :lang(cs),
+            :lang(da),
+            :lang(de),
+            :lang(el),
+            :lang(en),
+            :lang(es),
+            :lang(et),
+            :lang(fi),
+            :lang(fr),
+            :lang(he),
+            :lang(hr),
+            :lang(hu),
+            :lang(it),
+            :lang(lt),
+            :lang(lv),
+            :lang(mk),
+            :lang(nl),
+            :lang(no),
+            :lang(pl),
+            :lang(pt),
+            :lang(ro),
+            :lang(ru),
+            :lang(sk),
+            :lang(sl),
+            :lang(sr),
+            :lang(sv),
+            :lang(uk),
+            :lang(my),
+            :lang(te)
+        )
+        .gds-extended-takeaway {
         line-height: 1.5rem;
     }
 
-    .luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-caption {
+    .luminous-ui
+        :where(.theme-host):where(.enable-lm-locale-line-height):not(
+            :lang(be),
+            :lang(bg),
+            :lang(cs),
+            :lang(da),
+            :lang(de),
+            :lang(el),
+            :lang(en),
+            :lang(es),
+            :lang(et),
+            :lang(fi),
+            :lang(fr),
+            :lang(he),
+            :lang(hr),
+            :lang(hu),
+            :lang(it),
+            :lang(lt),
+            :lang(lv),
+            :lang(mk),
+            :lang(nl),
+            :lang(no),
+            :lang(pl),
+            :lang(pt),
+            :lang(ro),
+            :lang(ru),
+            :lang(sk),
+            :lang(sl),
+            :lang(sr),
+            :lang(sv),
+            :lang(uk),
+            :lang(my),
+            :lang(te)
+        )
+        .gds-extended-caption {
         line-height: 1.1875rem;
     }
 
-    .luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-code,
-    .luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) code {
+    .luminous-ui
+        :where(.theme-host):where(.enable-lm-locale-line-height):not(
+            :lang(be),
+            :lang(bg),
+            :lang(cs),
+            :lang(da),
+            :lang(de),
+            :lang(el),
+            :lang(en),
+            :lang(es),
+            :lang(et),
+            :lang(fi),
+            :lang(fr),
+            :lang(he),
+            :lang(hr),
+            :lang(hu),
+            :lang(it),
+            :lang(lt),
+            :lang(lv),
+            :lang(mk),
+            :lang(nl),
+            :lang(no),
+            :lang(pl),
+            :lang(pt),
+            :lang(ro),
+            :lang(ru),
+            :lang(sk),
+            :lang(sl),
+            :lang(sr),
+            :lang(sv),
+            :lang(uk),
+            :lang(my),
+            :lang(te)
+        )
+        .gds-extended-code,
+    .luminous-ui
+        :where(.theme-host):where(.enable-lm-locale-line-height):not(
+            :lang(be),
+            :lang(bg),
+            :lang(cs),
+            :lang(da),
+            :lang(de),
+            :lang(el),
+            :lang(en),
+            :lang(es),
+            :lang(et),
+            :lang(fi),
+            :lang(fr),
+            :lang(he),
+            :lang(hr),
+            :lang(hu),
+            :lang(it),
+            :lang(lt),
+            :lang(lv),
+            :lang(mk),
+            :lang(nl),
+            :lang(no),
+            :lang(pl),
+            :lang(pt),
+            :lang(ro),
+            :lang(ru),
+            :lang(sk),
+            :lang(sl),
+            :lang(sr),
+            :lang(sv),
+            :lang(uk),
+            :lang(my),
+            :lang(te)
+        )
+        code {
         line-height: 1.1875rem;
     }
 
-    .luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-bullet {
+    .luminous-ui
+        :where(.theme-host):where(.enable-lm-locale-line-height):not(
+            :lang(be),
+            :lang(bg),
+            :lang(cs),
+            :lang(da),
+            :lang(de),
+            :lang(el),
+            :lang(en),
+            :lang(es),
+            :lang(et),
+            :lang(fi),
+            :lang(fr),
+            :lang(he),
+            :lang(hr),
+            :lang(hu),
+            :lang(it),
+            :lang(lt),
+            :lang(lv),
+            :lang(mk),
+            :lang(nl),
+            :lang(no),
+            :lang(pl),
+            :lang(pt),
+            :lang(ro),
+            :lang(ru),
+            :lang(sk),
+            :lang(sl),
+            :lang(sr),
+            :lang(sv),
+            :lang(uk),
+            :lang(my),
+            :lang(te)
+        )
+        .gds-extended-bullet {
         line-height: 1.5rem;
     }
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):where(.dark-theme):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-blockquote {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):where(
+        .dark-theme
+    ):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-blockquote {
     line-height: 1.875rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):where(.dark-theme):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-takeaway {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):where(
+        .dark-theme
+    ):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-takeaway {
     line-height: 1.5rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):where(.dark-theme):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-caption {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):where(
+        .dark-theme
+    ):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-caption {
     line-height: 1.1875rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):where(.dark-theme):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-code,
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):where(.dark-theme):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) code {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):where(
+        .dark-theme
+    ):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-code,
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):where(
+        .dark-theme
+    ):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    code {
     line-height: 1.1875rem;
 }
 
-.luminous-ui :where(.theme-host):where(.enable-lm-locale-line-height):where(.dark-theme):not(:lang(be), :lang(bg), :lang(cs), :lang(da), :lang(de), :lang(el), :lang(en), :lang(es), :lang(et), :lang(fi), :lang(fr), :lang(he), :lang(hr), :lang(hu), :lang(it), :lang(lt), :lang(lv), :lang(mk), :lang(nl), :lang(no), :lang(pl), :lang(pt), :lang(ro), :lang(ru), :lang(sk), :lang(sl), :lang(sr), :lang(sv), :lang(uk), :lang(my), :lang(te)) .gds-extended-bullet {
+.luminous-ui
+    :where(.theme-host):where(.enable-lm-locale-line-height):where(
+        .dark-theme
+    ):not(
+        :lang(be),
+        :lang(bg),
+        :lang(cs),
+        :lang(da),
+        :lang(de),
+        :lang(el),
+        :lang(en),
+        :lang(es),
+        :lang(et),
+        :lang(fi),
+        :lang(fr),
+        :lang(he),
+        :lang(hr),
+        :lang(hu),
+        :lang(it),
+        :lang(lt),
+        :lang(lv),
+        :lang(mk),
+        :lang(nl),
+        :lang(no),
+        :lang(pl),
+        :lang(pt),
+        :lang(ro),
+        :lang(ru),
+        :lang(sk),
+        :lang(sl),
+        :lang(sr),
+        :lang(sv),
+        :lang(uk),
+        :lang(my),
+        :lang(te)
+    )
+    .gds-extended-bullet {
     line-height: 1.5rem;
 }
 
@@ -1273,7 +2143,10 @@ mat-icon.mat-warn {
 }
 
 .mdc-list-item--with-leading-icon .mdc-list-item__start {
-    color: var(--mat-list-list-item-leading-icon-color, var(--mat-sys-on-surface-variant));
+    color: var(
+        --mat-list-list-item-leading-icon-color,
+        var(--mat-sys-on-surface-variant)
+    );
     width: var(--mat-list-list-item-leading-icon-size, 24px);
     height: var(--mat-list-list-item-leading-icon-size, 24px);
     margin-left: 16px;
@@ -1295,7 +2168,10 @@ mat-icon.mat-warn {
 }
 
 .mdc-list-item--with-leading-icon .mdc-list-item__start {
-    margin-inline-start: var(--mat-list-list-item-leading-icon-start-space, 16px);
+    margin-inline-start: var(
+        --mat-list-list-item-leading-icon-start-space,
+        16px
+    );
     margin-inline-end: var(--mat-list-list-item-leading-icon-end-space, 16px);
 }
 

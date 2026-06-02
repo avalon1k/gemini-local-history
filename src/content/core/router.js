@@ -43,12 +43,12 @@ import { Logger } from "content/core/logger.js";
  *    - /notebook/<hash>.
  *    - Renders an identical chat stage DOM. However, when the first prompt is sent,
  *      Gemini performs a re-route to /app/<new_hash> which completely destroys the DOM.
- *    
+ *
  * 5. IMAGES:
  *    - /images also renders an identical chat stage DOM,
  *      but upon first chat it destroys the DOM and re-routes to -> /app/<hash>.
  *    - Our existing logic then handles it gracefully. We can ignore.
- * 
+ *
  * 6. VIDEOS:
  *    - "Videos" button in the sidebar just re-routes to /app.
  *    - We handle this with a global click listener since
@@ -64,11 +64,11 @@ import { Logger } from "content/core/logger.js";
  * - observers.js:   Initialize/tear down observers.
  * - sidebar.js :    Reset sidebar selection.
  * - search.js :     Manage search state.
- * 
+ *
  * PUSHERS:
  * - globalClick.js:   Catches clicks on links that can bypass the SPA router
  *                     Triggers resetToLive() which pushes "/app" -> which we intercept here.
- * 
+ *
  * - navigateToChat(): Pushes /app to rebuild the DOM for archive view swaps
  *                     from non-app route origins.
  *
@@ -76,17 +76,17 @@ import { Logger } from "content/core/logger.js";
  * 📌 STRUCTURE & PROCESS FLOW
  * ────────────────────────────────────────────────────────────────────────────
  * The sequential order of the execution blocks is highly deliberate:
- * 
+ *
  *   1. Notebook State Reset: Must intercept first (pre-flight check) to reset
  *      stale activeUrl or pendingTitle metadata whenever leaving a notebook
  *      context (either to a new chat or a delete route). Because these transitions
  *      can span non-app to non-app routes (e.g. /notebook/<hash> -> delete route)
  *      or internal app routes (e.g. /app/<notebook_hash> -> /app), handling them
  *      at the top keeps the rest of the lifecycle transitions completely decoupled.
- * 
+ *
  *   2. Exits: Search/app cleanups must run to cleanup relevant state/DOM/observers
  *             and bail from async tasks, like polls.
- * 
+ *
  *   3. Entries: Setup of DOM/state/observers (Final pass, do not fall through).
  *
  * ────────────────────────────────────────────────────────────────────────────
@@ -104,7 +104,7 @@ import { Logger } from "content/core/logger.js";
  *   - /app/<hash> -> /app
  *   - Rationale: We keep the observers running because the chat stage container is not
  *                destroyed, avoiding unnecessary observer initialization.
- * 
+ *
  * ────────────────────────────────────────────────────────────────────────────
  * 📌 ADDITIONAL:
  * ────────────────────────────────────────────────────────────────────────────
@@ -123,24 +123,24 @@ export async function handleNavigation(url) {
     }
 
     //─────── DEFINE CONDITIONS ────────────────────────────────────────────────────────────────
+    const previousViewUrl = State.Nav.currentViewUrl;
     State.Nav.currentViewUrl = url;
 
-    // Route States
     const onApp = isAppUrl(url);
+    const wasOnApp = isAppUrl(previousViewUrl);
+
     const onSearch = isSearchUrl(url);
-    const notebookStateActive = Boolean(State.Notebooks.pendingTitle || State.Notebooks.activeUrl);
+    const wasOnSearch = isSearchUrl(previousViewUrl);
 
-    const wasOnApp = State.Observers.appActive; // TODO: maybe we should change these to use prevUrl .includes()
-    const wasOnSearch = State.Search.active;
-
-    // Classify Transitions
-    const isEnteringNotebookSetup = isNotebookSetupUrl(url);
+    const notebookStateActive = State.Notebooks.isActive;
 
     const isEnteringApp = !wasOnApp && onApp; // non-app route -> /app
     const isExitingApp = wasOnApp && !onApp; // /app -> non-app
 
     const isEnteringSearch = !wasOnSearch && onSearch; // !wasOnSearch is defensive
     const isExitingSearch = wasOnSearch && !onSearch; // !onSearch is defensive
+
+    const isEnteringNotebookSetup = isNotebookSetupUrl(url);
     //───────────────────────────────────────────────────────────────────────────────────────────
 
     // 1. Notebook state (must be handled first)
@@ -151,13 +151,14 @@ export async function handleNavigation(url) {
         if (isNewChat || isDeleteRoute) {
             Logger.Router.LOG_NOTEBOOK_STATE_RESET();
 
-            State.Notebooks.activeUrl = "";
-            State.Notebooks.pendingTitle = "";
+            State.Notebooks.title = "";
 
-            Events.dispatch(Events.Type.APP_DOM_DESTROYED, {});
+            Events.dispatch(Events.Type.APP_DOM_DESTROYED, {
+                liveViewDestroyed: true,
+            });
 
             if (isNewChat) {
-                return; // do not fall through
+                return; // Do not fall through. No other routing conditions can be valid.
             }
         }
     }
@@ -171,14 +172,16 @@ export async function handleNavigation(url) {
 
     if (isExitingApp) {
         ViewStyles.removeArchiveStyles(); // TODO: this is a layer breach
+        let liveViewDestroyed = false;
 
         // if we had a live chat, and navigated to delete routes -> live chat is gone
         if (urlMatchesDeleteRoute(url)) {
             State.Nav.liveViewUrl = "";
+            liveViewDestroyed = true;
         }
-        // cleanup app observers and remove sidebar selections.
         Logger.Router.LOG_APP_DOM_DESTROYED();
-        Events.dispatch(Events.Type.APP_DOM_DESTROYED, {});
+        // cleanup app observers and remove sidebar selections.
+        Events.dispatch(Events.Type.APP_DOM_DESTROYED, { liveViewDestroyed });
     }
 
     // 3. Entries (Final pass, do not fall through)
@@ -250,7 +253,7 @@ export function urlMatchesNewChat(url) {
  * but have stale view state. (e.g. "New Chat" btn)
  *
  * NOTE: exported for globalClick.js
- * 
+ *
  * @returns {void}
  */
 export function resetToLive() {
@@ -286,16 +289,6 @@ const routesThatDeleteApp = [
  */
 function urlMatchesDeleteRoute(url) {
     return routesThatDeleteApp.some((route) => url.includes(route));
-}
-
-/**
- * Determines whether we are on an archive view based on the currentViewUrl and liveViewUrl.
- * @returns {boolean}
- */
-export function onArchiveView() {
-    const liveView = State.Nav.liveViewUrl || window.location.href; // liveView starts with ""
-    const onArchive = State.Nav.currentViewUrl.includes("/app") && urlMatchesNewChat(liveView);
-    return onArchive;
 }
 
 /**

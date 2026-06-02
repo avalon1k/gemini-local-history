@@ -22,11 +22,7 @@ export async function chatStageObserver() {
 
     initScrapeTurn(); // no element dependency
 
-    const elements = await Utils.waitForElement(
-        Find.chatStage,
-        100,
-        signal,
-    );
+    const elements = await Utils.waitForElement(Find.chatStage, 100, signal);
     if (!elements) return;
 
     const { chatHistory, infiniteScroller } = elements;

@@ -1,6 +1,7 @@
 /* menuActions.js */
 import * as Db from "content/db.js";
 import * as Events from "content/core/events.js";
+import * as Views from "content/modules/views.js";
 import { State } from "content/core/state.js";
 
 // TODO: still need to hook this up to notebook chats
@@ -10,7 +11,9 @@ import { State } from "content/core/state.js";
  * @param {string} url
  * @returns {void}
  */
-export function downloadChat(url) { }
+export function downloadChat(url) {
+    console.warn("downloadChat not implemented", url);
+}
 
 /**
  * Toggles the pinned state of a chat and dispatches the result.
@@ -67,18 +70,13 @@ export async function renameChat(url, newTitle, item) {
  * @returns {Promise<void>}
  */
 export async function deleteChat(url, item) {
-
-    // TODO: we aren't properly handling live chat deletions.
-    // Currently, if a live chat is deleted, it works, but subsequent turns in the chat do not save it again.
-    // Idk if we should be handling that edge case, or not.
-    // Regardless, RESET_TO_LIVE is wrong. It does not bring us back to the initial Greeting page.
-    // it just deletes it from our end.
-    // 
-    // we either need to reset the user to the greeting page, OR save subsequent turns after deleting the active  chat.
-    // That will require special handling in turnSignal. 
     try {
-        const success = await Db.deleteFullChat(url);
+        const success = State.Notebooks.isActive
+            ? await Db.deleteFullNotebookChat(url)
+            : await Db.deleteFullChat(url);
         if (!success) throw new Error(`deleteChat failed for url: ${url}`);
+
+        handleChatDeletion(url);
 
         Events.dispatch(
             Events.Type.APP_CHAT_DELETED,
@@ -86,18 +84,36 @@ export async function deleteChat(url, item) {
             "Gemini Local History: Chat deleted.",
         );
 
-        if (url === State.Nav.currentViewUrl) {
-            Events.dispatch(
-                Events.Type.APP_VIEW_SWITCH,
-                { mode: Events.Mode.RESET_TO_LIVE, url: "" },
-                "Gemini Local History: Active chat deleted. Returning to Live view.",
-            );
-        }
-
         Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY, {
             deletedUrl: url,
         });
     } catch (e) {
         console.error("Gemini Local History: ", e);
+    }
+}
+
+/**
+ * Clears navigation state caches when a chat is deleted.
+ * @param {string} url
+ * @returns {void}
+ */
+export function handleChatDeletion(url) {
+    const onArchive = Views.onArchive();
+
+    // Allow for a new APP_URL_UPDATE upon live chat deletion -> continue chat
+    State.Nav.uniqueUrls.delete(url);
+
+    if (State.Nav.liveViewUrl === url) {
+        State.Nav.liveViewUrl = "";
+
+        // Reset this so we scrape all sheets again if the chat is continued.
+        State.Scrape.processedSheets.clear();
+    }
+
+    // If we just deleted the archive we are looking at, view swap back to live view.
+    if (onArchive && url === State.Nav.currentViewUrl) {
+        Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
+            mode: Events.Mode.RESET_TO_LIVE,
+        });
     }
 }

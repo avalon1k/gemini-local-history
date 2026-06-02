@@ -3,9 +3,15 @@ import * as Events from "content/core/events.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Db from "content/db.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
-import * as Utils from "content/core/utils.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
+
+/**
+ * @typedef {"" | "LIVE" | "ARCHIVE"} ViewMode
+ */
+
+/** @type {ViewMode} */
+let view = "";
 
 let refs = null;
 
@@ -30,7 +36,7 @@ let refs = null;
 export function setupListeners() {
     Events.listenGroup("GLOBAL", Events.Type.APP_VIEW_SWITCH, (e) => {
         handleViewSwitch(
-            /** @type {ViewSwitchEvent} */(/** @type {any} */ (e).detail),
+            /** @type {ViewSwitchEvent} */ (/** @type {any} */ (e).detail),
             refs,
         );
     });
@@ -40,20 +46,20 @@ export function setupListeners() {
 
 /**
  * Wraps existing DOM elements to create the following DOM structure:
- * 
+ *
  * <div id="liveView">
  *    <div id="chatHistory">
  *        <infinite-scroller>...</infinite-scroller>
  *    </div>
  *    <div id="autosuggestScrim"></div>
  * </div>
- * 
+ *
  * <div id="archiveView">
  *    <div id="archiveChatHistory">
  *        <infinite-scroller id="archiveScroller">...</infinite-scroller>
  *    </div>
  * </div>
- * 
+ *
  * @param {HTMLElement} chatHistory
  * @param {HTMLElement} infiniteScroller
  * @returns {HTMLElement | null}
@@ -178,12 +184,14 @@ async function handleViewSwitch(event, refs) {
             State.Nav.navigatingToChat = false;
             return;
         }
+        view = "ARCHIVE";
         await switchToArchive(refs, url);
     } else if (
         mode === Events.Mode.LIVE ||
         mode === Events.Mode.RESET_TO_LIVE
     ) {
         Logger.Views.LOG_LIVE_SWITCH();
+        view = "LIVE";
         switchToLive(refs);
     }
     // NOTE: Releases the navigation lock set in router.js::navigateToChat().
@@ -252,4 +260,21 @@ function switchToLive(refs) {
     archiveScroller.innerHTML = "";
     ViewStyles.removeArchiveStyles();
     ViewStyles.toggleInputArea(true);
+}
+
+/**
+ * Determines if we're currently viewing an archive.
+ *
+ * Works on all cases:
+ * - Fresh gemini
+ * - non-app routes
+ * - app routes.
+ * @returns {boolean}
+ */
+export function onArchive() {
+    const currentView = State.Nav.currentViewUrl || window.location.href;
+    const onApp = currentView.includes("/app");
+
+    if (!onApp) return false;
+    return view === "ARCHIVE";
 }

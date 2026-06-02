@@ -44,7 +44,6 @@ export const State = {
          * Used to disregard internal history.pushState() events in router.js.
          * We guard this at the top of router.js. If true -> early return.
          * Removes cognitive overload of perfectly managing fall-through conditions in router.js
-         * We never want to react to **ANY** of our internal pushState().
          */
         ignoreHistoryState: false,
     },
@@ -58,6 +57,13 @@ export const State = {
          * @type {Set<string>}
          */
         knownHashes: new Set(),
+
+        /**
+         * Tracks sheets already processed in styleScraper.js.
+         * Clear this on chat deletion to force re-sweeping.
+         * @type {Set<CSSStyleSheet>}
+         */
+        processedSheets: new Set(),
     },
 
     // ── Observer Lifecycle ──────────────────────────────────────────────
@@ -88,17 +94,20 @@ export const State = {
         /**
          * Title captured from [data-test-id="project-name"] on /notebook/<hash>.
          * Set by notebookScraper on NOTEBOOK_ROUTE_ENTERED.
-         * Consumed (reset to "") after the first notebook turn is saved.
+         *
+         * Used as a signal to determine if the chat is a notebook chat.
+         * Reset on "New Chat" or delete routes.
          * @type {string}
          */
-        pendingTitle: "",
+        title: "",
+
         /**
-         * The /app/<hash> URL locked in when the first notebook turn is saved.
-         * Used to identify subsequent turns in the same notebook session.
-         * Never explicitly cleared — naturally overwritten when a new notebook
-         * session begins. activeUrl === url fails on any non-matching URL.
-         * @type {string}
+         * Whether the current chat is a notebook chat.
+         * `title` is only reset on "New Chat" or delete routes.
+         * @returns {boolean}
          */
-        activeUrl: "",
+        get isActive() {
+            return Boolean(this.title);
+        },
     },
 };

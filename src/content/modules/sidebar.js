@@ -6,11 +6,13 @@ import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Utils from "content/core/utils.js";
 import * as Dialogs from "content/modules/dialogs.js";
 import * as Router from "content/core/router.js";
+import * as MenuActions from "content/modules/menuActions.js";
 import * as Selectors from "content/core/selectors.js";
-import { State } from "content/core/state.js";
-import { Logger } from "content/core/logger.js";
 import * as Find from "content/dom/finder.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
+import * as Views from "content/modules/views.js";
+import { State } from "content/core/state.js";
+import { Logger } from "content/core/logger.js";
 
 // TODO:
 // On case:
@@ -33,7 +35,7 @@ import * as ViewStyles from "content/dom/viewStyles.js";
 
 /**
  * @typedef {Object} NewChat
- * @property {boolean} isNotebook 
+ * @property {boolean} isNotebook
  */
 
 /**
@@ -55,11 +57,15 @@ import * as ViewStyles from "content/dom/viewStyles.js";
  */
 
 /**
+ * @typedef {Object} AppDomDestroyedEvent
+ * @property {boolean} liveViewDestroyed
+ */
+
+/**
  * Bootstraps the sidebar extension logic.
  * @param {HTMLElement} infiniteScroller
  * @returns {void}
  */
-
 export function initSidebar(infiniteScroller) {
     // prevent race from DOM_SIDEBAR_OPENED detector.js
     // we just let this win first check, then detector.js sees `State.Sidebar.isOpen === state` and early returns
@@ -69,7 +75,6 @@ export function initSidebar(infiniteScroller) {
             Logger.Sidebar.LOG_SIDEBAR_OPEN();
 
             renderLocal(infiniteScroller);
-            checkNewChatButtonState();
         } else {
             State.Sidebar.isOpen = false;
         }
@@ -94,20 +99,24 @@ export function initSidebar(infiniteScroller) {
             // Defensive
             if (!records.length) return;
 
-            let selector = isNotebook ? "#glh-notebook-item-list" : "#glh-item-list";
+            let selector = isNotebook
+                ? "#glh-notebook-item-list"
+                : "#glh-item-list";
             let itemList = infiniteScroller.querySelector(selector);
             // Defensive
             if (!itemList) return;
 
             let newItem = isNotebook
                 ? createItem(
-                      /** @type {NotebookChatListRecord} */ /** @type {any} */(records[0]),
-                    Templates.Sidebar.NOTEBOOK_ITEM,
-                )
+                      /** @type {NotebookChatListRecord} */ /** @type {any} */ (
+                          records[0]
+                      ),
+                      Templates.Sidebar.NOTEBOOK_ITEM,
+                  )
                 : createItem(
-                      /** @type {ChatListRecord} */(records[0]),
-                    Templates.Sidebar.ITEM,
-                );
+                      /** @type {ChatListRecord} */ (records[0]),
+                      Templates.Sidebar.ITEM,
+                  );
 
             itemList.prepend(newItem);
         },
@@ -150,29 +159,42 @@ export function initSidebar(infiniteScroller) {
     Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_CLOSED, () => {
         removeSidebarElements();
     });
-    Events.listenGroup("GLOBAL", Events.Type.APP_DOM_DESTROYED, () => {
-        setSidebarItemAsSelected(null); // this is safe.
-        resetLiveViewItemSelection();
-    });
-    Events.listenGroup("GLOBAL", Events.Type.APP_VIEW_SWITCH, (/** @type {CustomEvent<import("content/modules/views.js").ViewSwitchEvent>} */ { detail }) => {
-        const { mode } = detail;
-        if (mode === Events.Mode.RESET_TO_LIVE) {
-            resetLiveViewItemSelection();
-            // We need generic item to also cover resetToLive() while on archive case.
-            setSidebarItemAsSelected(null);
-        }
-        checkNewChatButtonState();
-    });
+    Events.listenGroup(
+        "GLOBAL",
+        Events.Type.APP_DOM_DESTROYED,
+        (/** @type {CustomEvent<AppDomDestroyedEvent>} */ { detail }) => {
+            const { liveViewDestroyed } = detail;
+            if (liveViewDestroyed) {
+                resetLiveViewItemSelection();
+            }
+            setSidebarItemAsSelected(null); // this is safe.
+        },
+    );
+    Events.listenGroup(
+        "GLOBAL",
+        Events.Type.APP_VIEW_SWITCH,
+        (
+            /** @type {CustomEvent<import("content/modules/views.js").ViewSwitchEvent>} */ {
+                detail,
+            },
+        ) => {
+            const { mode } = detail;
+            if (mode === Events.Mode.RESET_TO_LIVE) {
+                resetLiveViewItemSelection();
+                // We need generic item to also cover resetToLive() while on archive case.
+                setSidebarItemAsSelected(null);
+            }
+            // Enable on archive views, disable on live views.
+            checkNewChatButtonState();
+        },
+    );
 
     // Sync from other tabs
     Events.onBroadcast("GLOBAL", (data) => {
         if (data.mode !== Events.Mode.BROADCAST_SYNC_HISTORY) return;
 
-        if (data?.deletedUrl === State.Nav.currentViewUrl) {
-            Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
-                mode: Events.Mode.RESET_TO_LIVE,
-                url: window.location.href,
-            });
+        if (data?.deletedUrl) {
+            MenuActions.handleChatDeletion(data.deletedUrl);
         }
 
         // New turn scraped in another tab — re-render sidebar to show it.
@@ -185,7 +207,7 @@ export function initSidebar(infiniteScroller) {
     // Sidebar item clicks — handles both chat and notebook items via shared .glh-item class
     Events.listenGroup("GLOBAL", "click", (e) => {
         // Only handle clicks inside the infinite scroller
-        if (infiniteScroller.contains(/** @type {Node} */(e.target))) {
+        if (infiniteScroller.contains(/** @type {Node} */ (e.target))) {
             handleSidebarClick(e);
         }
     });
@@ -224,7 +246,9 @@ async function renderLocalNotebooks(infiniteScroller) {
     await applyExpandedState(shim, "notebooks");
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
-    const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
+    const chatHistory = infiniteScroller.querySelector(
+        Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY,
+    );
     chatHistory.parentNode.insertBefore(shim, chatHistory);
 }
 
@@ -252,7 +276,9 @@ async function renderLocalHistory(infiniteScroller) {
     await applyExpandedState(shim, "chats");
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
-    const chatHistory = infiniteScroller.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
+    const chatHistory = infiniteScroller.querySelector(
+        Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY,
+    );
     chatHistory.parentNode.insertBefore(shim, chatHistory);
     chatHistory.classList.add("glh-activity-hidden");
 }
@@ -264,7 +290,9 @@ async function renderLocalHistory(infiniteScroller) {
  * @returns {Promise<void>}
  */
 async function applyExpandedState(shim, storageKey) {
-    const expandableEl = shim.querySelector(`expandable-section[storagekey="${storageKey}"]`);
+    const expandableEl = shim.querySelector(
+        `expandable-section[storagekey="${storageKey}"]`,
+    );
     // Defensive
     if (!expandableEl) return;
 
@@ -278,7 +306,9 @@ async function applyExpandedState(shim, storageKey) {
 
     expandableEl.classList.remove("expanded");
 
-    const toggleBtn = expandableEl.querySelector("[data-test-id='expandable-section-toggle']");
+    const toggleBtn = expandableEl.querySelector(
+        "[data-test-id='expandable-section-toggle']",
+    );
     toggleBtn.setAttribute("aria-expanded", "false");
 
     const icon = toggleBtn.querySelector("[id$='-expand-icon']");
@@ -315,7 +345,9 @@ async function handleExpandableClick(toggleBtn) {
     const data = await browser.storage.local.get("GLH_EXPANDED_SECTIONS");
     const expandedSections = data.GLH_EXPANDED_SECTIONS || {};
     expandedSections[storageKey] = isExpanded;
-    await browser.storage.local.set({ GLH_EXPANDED_SECTIONS: expandedSections });
+    await browser.storage.local.set({
+        GLH_EXPANDED_SECTIONS: expandedSections,
+    });
 }
 
 /**
@@ -334,9 +366,7 @@ function createFragmentFromRecords(records, shimTemplate, itemFactory) {
     const itemList = shim.querySelector(".glh-item-list");
 
     // 2. Map records to element nodes
-    const items = records
-        .map((record) => itemFactory(record))
-        .filter(Boolean); // Defensive
+    const items = records.map((record) => itemFactory(record)).filter(Boolean); // Defensive
 
     // 3. Assemble the tree
     itemList.append(...items);
@@ -433,12 +463,12 @@ export function setSidebarItemAsSelected(item) {
 
 /**
  * Resets the green border-left box on the live-view sidebar item
- * 
- * NOTE: temporarily used by router.js (layer breach)
  * @returns {void}
  */
 export function resetLiveViewItemSelection() {
-    document.querySelectorAll("a.glh-live-view")?.forEach((e) => e.classList.remove("glh-live-view"))
+    document
+        .querySelectorAll("a.glh-live-view")
+        ?.forEach((e) => e.classList.remove("glh-live-view"));
 }
 
 /**
@@ -465,14 +495,22 @@ function checkNewChatButtonState() {
     const btn = Find.newChatBtn();
     if (!btn) return;
 
-    if (Router.onArchiveView()) {
-        ViewStyles.toggleNewChatButton(btn, true);
+    const onArchive = Views.onArchive();
+    const btnEnabled = ViewStyles.isNewChatButtonEnabled(btn);
+
+    // NOTE: we only need to fallback here because of DOM_SIDEBAR_OPENED event, which can fire before currentViewUrl is set.
+    const isNewChat = Router.urlMatchesNewChat(
+        State.Nav.currentViewUrl || window.location.href,
+    );
+
+    if (onArchive) {
+        // enable "New Chat" button on archive views
+        if (!btnEnabled) {
+            ViewStyles.toggleNewChatButton(btn, true);
+        }
     } else {
-        // Only disable on bare /app. Handles both cases.
-        // Case #1: Open sidebar -> on live conversation (/app/<id>) -> onArchive is false -> must skip.
-        // Case #2: Click "New Chat" -> resetToLive() -> currentViewUrl is /app -> must toggle.
-        const isNewChat = Router.urlMatchesNewChat(State.Nav.currentViewUrl);
-        if (isNewChat) {
+        // disable "New Chat" button on live view (without active chat)
+        if (isNewChat && btnEnabled) {
             ViewStyles.toggleNewChatButton(btn, false);
         }
     }

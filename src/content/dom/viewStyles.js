@@ -184,3 +184,18 @@ export function toggleNewChatButton(btn, active) {
     }
 }
 
+/**
+ * TODO: this is flickering on archive -> /search -> archive
+ * may be unavoidable.
+ *
+ * Returns whether the native "New chat" button is currently enabled.
+ * @param {HTMLElement} btn
+ * @returns {boolean}
+ */
+export function isNewChatButtonEnabled(btn) {
+    return (
+        !btn.hasAttribute("inert") &&
+        btn.getAttribute("aria-disabled") !== "true" &&
+        !btn.classList.contains("mdc-list-item--disabled")
+    );
+}

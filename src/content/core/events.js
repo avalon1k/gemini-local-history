@@ -75,12 +75,12 @@ export function dispatch(eventName, detail, msg = "") {
 
 /**
  * Active lifecycle groups mapping.
- * 
+ *
  * WHY LIFE-CYCLE GROUPS AND ABORT SIGNALS ARE USED:
- * 1. Cleanup Simplification: Eliminates the need to track individual listener references. 
+ * 1. Cleanup Simplification: Eliminates the need to track individual listener references.
  *    Calling `cleanupGroup(name)` instantly tears down all events/observers in that category.
  * 2. Zombie Prevention: Prevents leaks when SPA cleanup occurs during pending async tasks.
- * 
+ *
  * @type {Object<string, AbortController>}
  */
 const groups = {};
@@ -155,5 +155,7 @@ export function onBroadcast(groupName, callback) {
         groups[groupName] = new AbortController();
     }
     const handler = (msg) => callback(msg.data);
-    bc.addEventListener("message", handler, { signal: groups[groupName].signal });
+    bc.addEventListener("message", handler, {
+        signal: groups[groupName].signal,
+    });
 }

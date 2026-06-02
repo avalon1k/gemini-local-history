@@ -30,20 +30,24 @@ export function initTurnSignal(debounceMs = 800) {
 
     timer = Utils.createTimer(currentDebounceMs, handleTurnCompleted);
 
-    Events.listenGroup("APP", Events.Type.DOM_TURN_MUTATION, (/** @type {CustomEvent}*/ { detail }) => {
-        const { newestTurn } = detail;
+    Events.listenGroup(
+        "APP",
+        Events.Type.DOM_TURN_MUTATION,
+        (/** @type {CustomEvent}*/ { detail }) => {
+            const { newestTurn } = detail;
 
-        // If we're already observing this turn, simply restart the timer
-        if (liveTurnContainer === newestTurn) {
+            // If we're already observing this turn, simply restart the timer
+            if (liveTurnContainer === newestTurn) {
+                timer?.start(currentDebounceMs);
+                return;
+            }
+
+            // A brand new turn has started, initialize tracking
+            liveTurnContainer = newestTurn;
+            liveTurnUrl = window.location.href;
             timer?.start(currentDebounceMs);
-            return;
-        }
-
-        // A brand new turn has started, initialize tracking
-        liveTurnContainer = newestTurn;
-        liveTurnUrl = window.location.href;
-        timer?.start(currentDebounceMs);
-    });
+        },
+    );
 }
 
 /**

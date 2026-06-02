@@ -176,27 +176,33 @@ export async function saveChatTurn(chatData, turnData) {
 export async function saveStyles(url, { newStyleIds, newStyles }) {
     if (!newStyleIds.length) return; // TODO: is this defensive or necessary? Does caller also guard this?
 
-    return await db.transaction("rw", [db.chats, db.notebookChats, db.styles], async () => {
-        // 1. Upsert new Style records (bulkPut avoids primary-key conflicts on
-        //    processedSheets reset, where the same sheet is re-encountered).
-        // TODO: is this defensive or necessary? Can there ever be no hashes, but styles? I don't think so.
-        if (newStyles.length > 0) {
-            await db.styles.bulkPut(newStyles);
-        }
+    return await db.transaction(
+        "rw",
+        [db.chats, db.notebookChats, db.styles],
+        async () => {
+            // 1. Upsert new Style records (bulkPut avoids primary-key conflicts on
+            //    processedSheets reset, where the same sheet is re-encountered).
+            // TODO: is this defensive or necessary? Can there ever be no hashes, but styles? I don't think so.
+            if (newStyles.length > 0) {
+                await db.styles.bulkPut(newStyles);
+            }
 
-        // 2. Merge hashes into the chat's styleIds array.
-        let chat = await db.chats.get(url);
-        let table = db.chats;
-        if (!chat) {
-            chat = await db.notebookChats.get(url);
-            table = db.notebookChats;
-        }
+            // 2. Merge hashes into the chat's styleIds array.
+            let chat = await db.chats.get(url);
+            let table = db.chats;
+            if (!chat) {
+                chat = await db.notebookChats.get(url);
+                table = db.notebookChats;
+            }
 
-        if (!chat) return; // Defensive: chat record hasnt been created by saveChatTurn
+            if (!chat) return; // Defensive: chat record hasnt been created by saveChatTurn
 
-        const merged = Array.from(new Set([...chat.styleIds, ...newStyleIds]));
-        await table.update(url, { styleIds: merged });
-    });
+            const merged = Array.from(
+                new Set([...chat.styleIds, ...newStyleIds]),
+            );
+            await table.update(url, { styleIds: merged });
+        },
+    );
 }
 
 /**
@@ -351,52 +357,57 @@ export async function getAllTurns() {
 export async function saveNotebookChatTurn(chatData, turnData) {
     const now = Date.now();
 
-    return await db.transaction("rw", [db.notebookChats, db.turns], async () => {
-        // 1. Update/Create NotebookChat Metadata
-        const existingChat = await db.notebookChats.get(chatData.url);
+    return await db.transaction(
+        "rw",
+        [db.notebookChats, db.turns],
+        async () => {
+            // 1. Update/Create NotebookChat Metadata
+            const existingChat = await db.notebookChats.get(chatData.url);
 
-        await db.notebookChats.put({
-            url: chatData.url,
-            timestamp: now,
-            title: existingChat?.title || chatData.title,
-            notebookTitle: existingChat?.notebookTitle || chatData.notebookTitle,
-            email: chatData.email,
-            styleIds: existingChat?.styleIds ?? [],
-        });
-
-        // 2. Upsert the Turn (shared turns table, same logic as saveChatTurn)
-        const match = await db.turns
-            .where("[url+turnIndex]")
-            .equals([chatData.url, turnData.turnIndex])
-            .first();
-
-        if (match) {
-            await db.turns.update(match.id, {
-                timestamp: now,
-                outerHtml: turnData.outerHtml,
-                promptText: turnData.promptText,
-                responseText: turnData.responseText,
-            });
-        } else {
-            await db.turns.add({
+            await db.notebookChats.put({
                 url: chatData.url,
-                turnIndex: turnData.turnIndex,
                 timestamp: now,
-                outerHtml: turnData.outerHtml,
-                promptText: turnData.promptText,
-                responseText: turnData.responseText,
+                title: existingChat?.title || chatData.title,
+                notebookTitle:
+                    existingChat?.notebookTitle || chatData.notebookTitle,
+                email: chatData.email,
+                styleIds: existingChat?.styleIds ?? [],
             });
-        }
 
-        // Prune stale future turns from edited prompt branches
-        await db.turns
-            .where("[url+turnIndex]")
-            .between(
-                [chatData.url, turnData.turnIndex + 1],
-                [chatData.url, 999999],
-            )
-            .delete();
-    });
+            // 2. Upsert the Turn (shared turns table, same logic as saveChatTurn)
+            const match = await db.turns
+                .where("[url+turnIndex]")
+                .equals([chatData.url, turnData.turnIndex])
+                .first();
+
+            if (match) {
+                await db.turns.update(match.id, {
+                    timestamp: now,
+                    outerHtml: turnData.outerHtml,
+                    promptText: turnData.promptText,
+                    responseText: turnData.responseText,
+                });
+            } else {
+                await db.turns.add({
+                    url: chatData.url,
+                    turnIndex: turnData.turnIndex,
+                    timestamp: now,
+                    outerHtml: turnData.outerHtml,
+                    promptText: turnData.promptText,
+                    responseText: turnData.responseText,
+                });
+            }
+
+            // Prune stale future turns from edited prompt branches
+            await db.turns
+                .where("[url+turnIndex]")
+                .between(
+                    [chatData.url, turnData.turnIndex + 1],
+                    [chatData.url, 999999],
+                )
+                .delete();
+        },
+    );
 }
 
 /**
@@ -467,4 +478,42 @@ export async function toggleNotebookPin(url) {
     const newPinnedState = !chat.pinned;
     await db.notebookChats.update(url, { pinned: newPinnedState });
     return newPinnedState;
+}
+
+/**
+ * Checks if a normal chat exists in the database.
+ * @param {string} url
+ * @returns {Promise<boolean>}
+ */
+export async function chatExists(url) {
+    const chat = await db.chats.get(url);
+    return Boolean(chat);
+}
+
+/**
+ * Checks if a notebook chat exists in the database.
+ * @param {string} url
+ * @returns {Promise<boolean>}
+ */
+export async function notebookChatExists(url) {
+    const chat = await db.notebookChats.get(url);
+    return Boolean(chat);
+}
+
+/**
+ * Retrieves a normal chat record by URL.
+ * @param {string} url
+ * @returns {Promise<Chat|undefined>}
+ */
+export async function getChat(url) {
+    return await db.chats.get(url);
+}
+
+/**
+ * Retrieves a notebook chat record by URL.
+ * @param {string} url
+ * @returns {Promise<NotebookChat|undefined>}
+ */
+export async function getNotebookChat(url) {
+    return await db.notebookChats.get(url);
 }

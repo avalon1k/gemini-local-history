@@ -38,11 +38,11 @@ import { Logger } from "content/core/logger.js";
 /** @type {string} */
 const MOBILE_MEDIA_QUERY = "(max-width: 960px)";
 /** @type {number} */
-const REFERENCE_VP_WIDTH = 1280;       // My viewport size that I used when finding char limits
+const REFERENCE_VP_WIDTH = 1280; // My viewport size that I used when finding char limits
 /** @type {number} */
-const REFERENCE_CHAR_LIMIT = 112;      // Target character limit at reference width
+const REFERENCE_CHAR_LIMIT = 112; // Target character limit at reference width
 /** @type {number} */
-const PADDING_RATIO = 0.33;            // Golden ratio for centering snippet match
+const PADDING_RATIO = 0.33; // Golden ratio for centering snippet match
 
 /** @type {Array<ChatWithTurns>} */
 let cachedChats = [];
@@ -129,7 +129,9 @@ function createSearchWrapper(nativeSearch) {
     // Snip Gemini's native close button on mobile/tablet VPs
     const isMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
     if (isMobile) {
-        const nativeCloseBtn = search.querySelector('[data-test-id="close-button"]');
+        const nativeCloseBtn = search.querySelector(
+            '[data-test-id="close-button"]',
+        );
         nativeCloseBtn?.remove();
     }
 
@@ -211,7 +213,9 @@ function handleSearchInput(event, clearBtn, search) {
 
     const isMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
     if (!isMobile) {
-        const clearBtnHidden = clearBtn.classList.contains("glh-clear-btn-hidden");
+        const clearBtnHidden = clearBtn.classList.contains(
+            "glh-clear-btn-hidden",
+        );
         if (query && clearBtnHidden) {
             clearBtn.classList.remove("glh-clear-btn-hidden");
         } else if (!query && !clearBtnHidden) {
@@ -233,7 +237,9 @@ function handleClearInput(clearBtn, searchInput, search) {
     const isMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
     if (isMobile) {
         // if live chat, navigate back to it, else navigate to "/app"
-        Router.navigateToChat(State.Nav.liveViewUrl ? State.Nav.liveViewUrl : "/app")
+        Router.navigateToChat(
+            State.Nav.liveViewUrl ? State.Nav.liveViewUrl : "/app",
+        );
     } else {
         searchInput.value = "";
         clearBtn.classList.add("glh-clear-btn-hidden");
@@ -327,7 +333,9 @@ function createRecentChatItem(chatWithTurns) {
 
     const titleEl = item.querySelector(".title");
     titleEl.textContent = chatWithTurns.title;
-    item.querySelector(".date").textContent = Utils.formatDate(chatWithTurns.timestamp);
+    item.querySelector(".date").textContent = Utils.formatDate(
+        chatWithTurns.timestamp,
+    );
 
     if (chatWithTurns.isNotebook) {
         titleEl.prepend(createNotebookIcon());
@@ -514,7 +522,10 @@ async function refreshCachedChats() {
         ]);
 
         const taggedChats = chats.map((c) => ({ ...c, isNotebook: false }));
-        const taggedNotebooks = notebookChats.map((c) => ({ ...c, isNotebook: true }));
+        const taggedNotebooks = notebookChats.map((c) => ({
+            ...c,
+            isNotebook: true,
+        }));
 
         const mergedChats = [...taggedChats, ...taggedNotebooks];
         mergedChats.sort(Db.pinnedAndTimestamps);
@@ -582,14 +593,13 @@ function createNotebookIcon() {
  * @returns {void}
  */
 function handleKeyboardNavigation(e, search, searchInput) {
-    const items =
-        Array.from(
-        /** @type {NodeListOf<HTMLElement>} */(
-                search.querySelectorAll(
-                    ".snippet-container, .conversation-container"
-                )
+    const items = Array.from(
+        /** @type {NodeListOf<HTMLElement>} */ (
+            search.querySelectorAll(
+                ".snippet-container, .conversation-container",
             )
-        );
+        ),
+    );
     if (items.length === 0) return;
 
     const active = /** @type {HTMLElement} */ (document.activeElement);
@@ -611,9 +621,11 @@ function handleKeyboardNavigation(e, search, searchInput) {
  * @returns {number} The dynamic character limit.
  */
 function getMaxChars() {
-    const vpWidth = document.body.getBoundingClientRect().width
+    const vpWidth = document.body.getBoundingClientRect().width;
 
-    const calculated = Math.floor((vpWidth / REFERENCE_VP_WIDTH) * REFERENCE_CHAR_LIMIT);
+    const calculated = Math.floor(
+        (vpWidth / REFERENCE_VP_WIDTH) * REFERENCE_CHAR_LIMIT,
+    );
 
     return calculated;
 }

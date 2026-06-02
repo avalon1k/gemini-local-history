@@ -50,7 +50,7 @@ export function removeElementsByClass(className) {
 /**
  * Polls until finderFn returns a truthy value, then resolves with that value.
  * If a signal is provided and aborts, clears the interval and resolves to null.
- * 
+ *
  * @template T
  * @param {function(): T} finderFn - Logic to locate the target.
  * @param {number} [intervalMs=100] - Polling frequency.
@@ -74,10 +74,14 @@ export function waitForElement(finderFn, intervalMs = 100, signal = null) {
         }, intervalMs);
 
         if (signal) {
-            signal.addEventListener("abort", () => {
-                clearInterval(interval);
-                resolve(null);
-            }, { once: true });
+            signal.addEventListener(
+                "abort",
+                () => {
+                    clearInterval(interval);
+                    resolve(null);
+                },
+                { once: true },
+            );
         }
     });
 }
@@ -241,7 +245,7 @@ export async function createHashFromSheet(sheet) {
         );
         const view = new Uint8Array(hashBuf, 0, 12);
         return [...view].map((b) => b.toString(16).padStart(2, "0")).join("");
-    } catch (e) {
+    } catch {
         return null;
     }
 }
@@ -326,7 +330,7 @@ export function safeHighlight(snippet, query, className = "") {
 
 /**
  * Extracts a snippet around the matched keyword.
- * 
+ *
  * NOTE: we don't add '...' to the end of the snippet because the searchResult css does it automatically
  * TODO: this should be moved back to search.js it's not very generic.
  * @param {string} text - The raw body text of the turn.

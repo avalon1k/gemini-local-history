@@ -1,19 +1,15 @@
 /* finder.js */
 import * as Selectors from "content/core/selectors.js";
-import { State } from "content/core/state.js";
 
 /**
  * Finds the main chat container and its internal scroller.
  * @returns {{ chatHistory: HTMLElement, infiniteScroller: HTMLElement } | null}
  */
 export function chatStage() {
-
     const chatHistory = document.querySelector(
         Selectors.Gemini.CHAT_STAGE_HISTORY,
     );
     if (!(chatHistory instanceof HTMLElement)) return null;
-
-
 
     const infiniteScroller = chatHistory.querySelector(
         Selectors.Gemini.CHAT_STAGE_SCROLLER,
@@ -99,19 +95,23 @@ export function chatSidenavContent() {
  * @returns {HTMLElement | null}
  */
 export function chatHistory() {
-    const chatHistory = document.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY);
+    const chatHistory = document.querySelector(
+        Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY,
+    );
     return chatHistory instanceof HTMLElement ? chatHistory : null;
 }
 
 /**
  * Finds the necessary prerequisite DOM anchor elements required before Find.nagBox().
- * 
+ *
  * NOTE: We could probably just look for <infinite-scroller>, but this is safer.
- * 
+ *
  * @returns {boolean} - Returns true if the native chats expandable section or chat history element exist.
  */
 export function activityAnchor() {
-    const nativeChats = document.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_CHATS);
+    const nativeChats = document.querySelector(
+        Selectors.Gemini.SIDEBAR_NATIVE_CHATS,
+    );
     if (nativeChats) return true;
     if (chatHistory()) return true;
     return false;
@@ -138,4 +138,3 @@ export function newChatBtn() {
     const el = document.querySelector(Selectors.Gemini.SIDEBAR_NEW_CHAT_BUTTON);
     return el instanceof HTMLElement ? el : null;
 }
-

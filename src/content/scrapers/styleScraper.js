@@ -8,13 +8,6 @@ import { State } from "content/core/state.js";
 let url = "";
 
 /**
- * Tracks sheets already processed this chat session.
- * Reset on each APP_URL_UPDATE to ensure new chats get full style coverage.
- * @type {Set<CSSStyleSheet>}
- */
-let processedSheets = new Set();
-
-/**
  * Registers the APP_URL_UPDATE listener.
  * Safe to call multiple times.
  * @returns {void}
@@ -47,7 +40,7 @@ export function handleStyle(el) {
     // Guard 1: non-/app route — mark processed so we don't reprocess on
     // re-entry, but do not link to any chat.
     if (!window.location.href.includes("/app")) {
-        processedSheets.add(sheet);
+        State.Scrape.processedSheets.add(sheet);
         return;
     }
 
@@ -66,7 +59,7 @@ export function handleStyle(el) {
  */
 function handleAppUrlUpdate(newUrl) {
     url = newUrl;
-    processedSheets = new Set();
+    State.Scrape.processedSheets.clear();
     sweep();
 }
 
@@ -81,25 +74,25 @@ async function sweep() {
     const newStyles = [];
 
     for (const sheet of sheets) {
-        if (processedSheets.has(sheet)) continue;
+        if (State.Scrape.processedSheets.has(sheet)) continue;
 
         // Skip our own archive style sheet.
         if (
             sheet.ownerNode instanceof HTMLElement &&
             sheet.ownerNode.id === "archiveStyle"
         ) {
-            processedSheets.add(sheet);
+            State.Scrape.processedSheets.add(sheet);
             continue;
         }
 
         const hash = await Utils.createHashFromSheet(sheet);
         if (!hash) {
             // CORS-blocked or inaccessible — mark so we skip next time.
-            processedSheets.add(sheet);
+            State.Scrape.processedSheets.add(sheet);
             continue;
         }
 
-        processedSheets.add(sheet);
+        State.Scrape.processedSheets.add(sheet);
 
         if (sheet.ownerNode instanceof HTMLElement) {
             sheet.ownerNode.setAttribute("data-glh-hash", hash);
@@ -127,16 +120,16 @@ async function sweep() {
  * @returns {Promise<void>}
  */
 async function processSheet(sheet) {
-    if (processedSheets.has(sheet)) return;
+    if (State.Scrape.processedSheets.has(sheet)) return;
 
     const hash = await Utils.createHashFromSheet(sheet);
     if (!hash) {
         // CORS-blocked or inaccessible — mark so we skip next time.
-        processedSheets.add(sheet);
+        State.Scrape.processedSheets.add(sheet);
         return;
     }
 
-    processedSheets.add(sheet);
+    State.Scrape.processedSheets.add(sheet);
 
     if (sheet.ownerNode instanceof HTMLElement) {
         sheet.ownerNode.setAttribute("data-glh-hash", hash);

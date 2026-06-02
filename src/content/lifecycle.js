@@ -158,5 +158,5 @@ export async function activityStatus() {
     // TODO: we should really be using strings for this. It's too confusing to track bools with OFF/ON
 
     // if we find nagBox -> activity OFF (false), otherwise activity ON (true)
-    return !Boolean(Find.nagBox());
+    return !Find.nagBox();
 }
