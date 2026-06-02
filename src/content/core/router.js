@@ -7,6 +7,9 @@ import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
+// TODO: router.js should be moved out of core/
+// it has outgrown core/
+
 // TODO: Investigate edge case where user sends a chat on an stale/deleted hash.
 // We currently scrape this gracefully as a fresh chat, but we need to confirm whether it merges/upserts or duplicates in the DB.
 

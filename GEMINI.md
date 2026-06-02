@@ -3,9 +3,10 @@
 ## A Firefox extension that stores Gemini chats locally, designed specifically for users who keep Gemini Activity: OFF.
 
 ### Core Mission:
-* Persistent History: Creates a local, read-only history layer since Gemini wipes "Activity OFF" chats after the session.
-* IndexedDB Storage: Uses Dexie to store chats, turns, and hashed CSS styles.
-* Native Integration: Injects local records directly into the Gemini sidebar and swaps the live chat stage for an archived view while preserving original styling.
+
+- Persistent History: Creates a local, read-only history layer since Gemini wipes "Activity OFF" chats after the session.
+- IndexedDB Storage: Uses Dexie to store chats, turns, and hashed CSS styles.
+- Native Integration: Injects local records directly into the Gemini sidebar and swaps the live chat stage for an archived view while preserving original styling.
 
 ---
 
@@ -80,29 +81,31 @@
 - Always include `@returns {void}` for functions that do not return a value.
 - Absolute paths for imports (relative to /src).
 - Early returns instead of nested conditions whenever possible.
-- For "impossible" situations, add `// Defensive` comments, so it's clear the guard is optional. 
+- For "impossible" situations, add `// Defensive` comments, so it's clear the guard is optional.
 - When you (AI) make edits, please preserve all existing comments verbatim unless the are legacy.
 - I write all of my issues inline, at top of file, or at the JSDoc. All issues are prefixed with "TODO".
+- I prefer Boolean() over `!!`
 
 ---
 
 ### 🛠 Project Status
+
 - Current Phase: Notebooks Integration & Decoupled Refinement. Having established a resilient architecture, we extended support to Gemini's notebook interface and added local storage persistence for UI states alongside live indicators.
 
 - Recent Milestones (newest to oldest):
-  - **Sidebar "New Chat" Button Restoration**: Restored native "New chat" button behavior during archived views by dynamically toggling `inert`/`disabled` attributes and intercepting click propagation to bypass the confirmation dialog without utilizing mutation observers.
-  - **Notebook Chat Support**: Implemented custom IndexedDB schema updates, scraping logic (`notebookScraper.js`), automated title capture, 3-dot action menu rendering, and navigation handling for Gemini's notebook-style interface.
-  - **Architectural Overhaul**: Decomposed monolithic observers into isolated domains (`app`, `global`, `activity`) coordinated by an `AbortController`-backed event bus (`events.js`). Cleaned up global state to prevent race conditions and memory leaks.
-  - **Gemini May 19 UI Overhaul Recovery**: Successfully recovered from Google's major UI update by adapting the sidebar injection points, updating native Angular selectors, and restoring stable stylesheet and turn-scraping logic.
-  - **Full-Text Archive Search & Styling Fix**: Integrated IndexedDB-powered local search on Gemini's `/search` route, and fixed a major styling bug by transitioning style scraping to a robust multi-sheet capture system.
-  - **UI Polish & Navigation Polish**: Added a flashing "Live" badge and green left-borders on live view items, persisted `<expandable-section>` sidebar states in local storage, and introduced a unified click interceptor (`globalClick.js`) to stabilize `/app -> /app` transitions.
-  - **Rebranding & Activity Syncing**: Redesigned the extension popup UI with a Tokyo Night-inspired palette, designed custom brand SVGs, rebranded to GLH (Gemini Local History), and implemented automatic bootstrap/cleanup lifecycle hooks tied directly to Gemini's Activity status (ON/OFF).
+    - **Sidebar "New Chat" Button Restoration**: Restored native "New chat" button behavior during archived views by dynamically toggling `inert`/`disabled` attributes and intercepting click propagation to bypass the confirmation dialog without utilizing mutation observers.
+    - **Notebook Chat Support**: Implemented custom IndexedDB schema updates, scraping logic (`notebookScraper.js`), automated title capture, 3-dot action menu rendering, and navigation handling for Gemini's notebook-style interface.
+    - **Architectural Overhaul**: Decomposed monolithic observers into isolated domains (`app`, `global`, `activity`) coordinated by an `AbortController`-backed event bus (`events.js`). Cleaned up global state to prevent race conditions and memory leaks.
+    - **Gemini May 19 UI Overhaul Recovery**: Successfully recovered from Google's major UI update by adapting the sidebar injection points, updating native Angular selectors, and restoring stable stylesheet and turn-scraping logic.
+    - **Full-Text Archive Search & Styling Fix**: Integrated IndexedDB-powered local search on Gemini's `/search` route, and fixed a major styling bug by transitioning style scraping to a robust multi-sheet capture system.
+    - **UI Polish & Navigation Polish**: Added a flashing "Live" badge and green left-borders on live view items, persisted `<expandable-section>` sidebar states in local storage, and introduced a unified click interceptor (`globalClick.js`) to stabilize `/app -> /app` transitions.
+    - **Rebranding & Activity Syncing**: Redesigned the extension popup UI with a Tokyo Night-inspired palette, designed custom brand SVGs, rebranded to GLH (Gemini Local History), and implemented automatic bootstrap/cleanup lifecycle hooks tied directly to Gemini's Activity status (ON/OFF).
 
 ---
 
 ### Additional
 
-- Stats: ~3.3k LOC (JS, comments excluded) | ~450 hours invested.
+- Stats: ~3.5k LOC (JS, comments excluded) | ~500 hours invested.
 - Stability: High. Scraping, styling preservation, sidebar integration, view swapping, notebook chat integration, and local IndexedDB search are all fully recovered, stabilized, and functional.
   Architecture is in an end-game state. No more big refactors necessary.
-- Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export). 
+- Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export).
