@@ -24,8 +24,7 @@ export const Sidebar = {
             <div _ngcontent-ng-c942779932="" class="chat-history ng-star-inserted">
                 <div _ngcontent-ng-c942779932="" class="chat-history-list ng-star-inserted">
     <conversations-list _ngcontent-ng-c942779932="" data-test-id="all-conversations" class="sidenav-style-updates ng-tns-c3836186471-25 ia-redesign side-nav-style-updates enable-sidenav-v2 lr26 ng-star-inserted" _nghost-ng-c3836186471="">
-    <mat-nav-list id="glh-item-list" _ngcontent-ng-c3836186471="" role="navigation" gem-sidenav-list="" class="glh-item-list mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c3836186471-25 ng-star-inserted" aria-disabled="false">
-    </mat-nav-list>
+        <mat-nav-list id="glh-item-list" _ngcontent-ng-c3836186471="" role="navigation" gem-sidenav-list="" class="glh-item-list mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c3836186471-25 ng-star-inserted" aria-disabled="false"></mat-nav-list>
     </conversations-list>
                     <div _ngcontent-ng-c942779932="" class="loading-history-spinner-container ng-star-inserted">
                         <mat-progress-spinner _ngcontent-ng-c942779932="" role="progressbar" tabindex="-1"
@@ -163,7 +162,7 @@ export const Sidebar = {
 
     NOTEBOOK_ITEM: `
 <gem-nav-list-item _ngcontent-ng-c3836186471="" data-test-id="conversation" _nghost-ng-c1004263765=""
-    class="glh-item ng-tns-c3836186471-25 has-hovered-trailing-content ng-star-inserted">
+    class="glh-item ng-tns-c3836186471-25 has-hovered-trailing-content ng-star-inserted" data-glh-is-notebook="true">
     <a _ngcontent-ng-c1004263765=""
         mat-list-item="" theme="lm" gemtooltipposition="right"
         class="mat-mdc-list-item mdc-list-item mat-mdc-tooltip-trigger gem-nav-list-item gmat-override mat-mdc-list-item-interactive mdc-list-item--with-leading-icon mdc-list-item--with-trailing-meta mat-mdc-list-item-both-leading-and-trailing _mat-animation-noopable lm-enabled mat-mdc-list-item-single-line mdc-list-item--with-one-line ng-star-inserted"

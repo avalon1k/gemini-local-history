@@ -77,13 +77,14 @@
 
 ### Coding styles
 
+- ALWAYS verify your edits by running: `npm run verify`.
 - JSDoc comments for all functions (except arrow functions).
 - Always include `@returns {void}` for functions that do not return a value.
 - Absolute paths for imports (relative to /src).
 - Early returns instead of nested conditions whenever possible.
 - For "impossible" situations, add `// Defensive` comments, so it's clear the guard is optional.
-- When you (AI) make edits, please preserve all existing comments verbatim unless the are legacy.
-- I write all of my issues inline, at top of file, or at the JSDoc. All issues are prefixed with "TODO".
+- When you make edits, please preserve all existing comments verbatim unless the are legacy.
+- I write all of my issues inline. All issues are prefixed with "TODO".
 - I prefer Boolean() over `!!`
 
 ---
@@ -105,7 +106,7 @@
 
 ### Additional
 
-- Stats: ~3.5k LOC (JS, comments excluded) | ~500 hours invested.
+- Stats: ~3.5k LOC (JS, comments excluded) | ~430 hours invested.
 - Stability: High. Scraping, styling preservation, sidebar integration, view swapping, notebook chat integration, and local IndexedDB search are all fully recovered, stabilized, and functional.
   Architecture is in an end-game state. No more big refactors necessary.
 - Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export).

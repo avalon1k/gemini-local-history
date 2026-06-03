@@ -2,9 +2,9 @@
 import * as Db from "content/db.js";
 import * as Events from "content/core/events.js";
 import * as Views from "content/modules/views.js";
+import * as RelativeFind from "content/dom/relativeFinder.js";
 import { State } from "content/core/state.js";
-
-// TODO: still need to hook this up to notebook chats
+import { Logger } from "content/core/logger.js";
 
 /**
  * Download a specific chat. (future feature)
@@ -22,19 +22,21 @@ export function downloadChat(url) {
  * @returns {Promise<void>}
  */
 export async function pinChat(url, item) {
-    const pinned = await Db.togglePin(url);
+    const isNotebook = RelativeFind.isNotebookItem(item);
+    // NOTE: I can't guard this with try/catch because we expect a bool already from togglePin
+    // TODO: we should refactor the db fns to take a `currPinnedState` arg, and set the pinned state inside of sidebar.js in the items.
+    const newPinnedState = isNotebook
+        ? await Db.toggleNotebookPin(url)
+        : await Db.togglePin(url);
 
-    const eventType = pinned
+    const eventType = newPinnedState
         ? Events.Type.APP_CHAT_PINNED
         : Events.Type.APP_CHAT_UNPINNED;
 
-    const payload = pinned ? { item } : {};
+    const payload = newPinnedState ? { item } : {};
 
-    const msg = pinned
-        ? "Gemini Local History: Chat pinned."
-        : "Gemini Local History: Chat unpinned.";
-
-    Events.dispatch(eventType, payload, msg);
+    Logger.MenuActions.LOG_CHAT_PINNED(newPinnedState);
+    Events.dispatch(eventType, payload);
     Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
 }
 
@@ -47,19 +49,17 @@ export async function pinChat(url, item) {
  */
 export async function renameChat(url, newTitle, item) {
     try {
-        // NOTE: none of these menuActions functions should ever need to be guarded.
-        // But just to be safe, since it interacts with DB.
-        const success = await Db.updateTitle(url, newTitle);
-        if (!success) throw new Error(`renameChat failed for url: ${url}`);
+        const isNotebook = RelativeFind.isNotebookItem(item);
+        const success = isNotebook
+            ? await Db.updateNotebookChatTitle(url, newTitle)
+            : await Db.updateTitle(url, newTitle);
+        if (!success) throw new Error();
 
-        Events.dispatch(
-            Events.Type.APP_CHAT_RENAMED,
-            { item, newTitle },
-            "Gemini Local History: Chat renamed.",
-        );
+        Logger.MenuActions.LOG_CHAT_RENAMED(newTitle);
+        Events.dispatch(Events.Type.APP_CHAT_RENAMED, { item, newTitle });
         Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY);
-    } catch (e) {
-        console.error("Gemini Local History: ", e);
+    } catch {
+        Logger.MenuActions.WARN_CHAT_RENAMED(url);
     }
 }
 
@@ -71,24 +71,22 @@ export async function renameChat(url, newTitle, item) {
  */
 export async function deleteChat(url, item) {
     try {
-        const success = State.Notebooks.isActive
+        const isNotebook = RelativeFind.isNotebookItem(item);
+        const success = isNotebook
             ? await Db.deleteFullNotebookChat(url)
             : await Db.deleteFullChat(url);
-        if (!success) throw new Error(`deleteChat failed for url: ${url}`);
+        if (!success) throw new Error();
 
         handleChatDeletion(url);
 
-        Events.dispatch(
-            Events.Type.APP_CHAT_DELETED,
-            { item },
-            "Gemini Local History: Chat deleted.",
-        );
+        Logger.MenuActions.LOG_CHAT_DELETED();
+        Events.dispatch(Events.Type.APP_CHAT_DELETED, { item });
 
         Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY, {
             deletedUrl: url,
         });
-    } catch (e) {
-        console.error("Gemini Local History: ", e);
+    } catch {
+        Logger.MenuActions.WARN_CHAT_DELETED(url);
     }
 }
 
@@ -100,7 +98,7 @@ export async function deleteChat(url, item) {
 export function handleChatDeletion(url) {
     const onArchive = Views.onArchive();
 
-    // Allow for a new APP_URL_UPDATE upon live chat deletion -> continue chat
+    // Allow for a new APP_URL_UPDATE upon case: live chat deletion -> continue chat
     State.Nav.uniqueUrls.delete(url);
 
     if (State.Nav.liveViewUrl === url) {

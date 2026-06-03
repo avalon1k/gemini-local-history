@@ -7,9 +7,11 @@
         "lib": "lib"
     },
     "scripts": {
-        "lint": "eslint \"src/**/*.js\"",
+        "check": "tsc -p jsconfig.json --noEmit",
         "format": "prettier --write \"src/**/*.{js,json,css,md}\"",
-        "lint:fix": "eslint --fix \"src/**/*.js\""
+        "lint": "eslint \"src/**/*.js\"",
+        "build": "npx vite build > /dev/null",
+        "verify": "tsc -p jsconfig.json --noEmit && eslint \"src/**/*.js\" && npx vite build > /dev/null"
     },
     "keywords": [],
     "author": "",
@@ -23,6 +25,7 @@
         "eslint-plugin-prettier": "^5.5.6",
         "globals": "^17.6.0",
         "prettier": "^3.8.3",
+        "typescript": "^6.0.3",
         "vite-plugin-web-extension": "^4.5.1"
     },
     "dependencies": {

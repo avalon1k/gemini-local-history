@@ -266,13 +266,7 @@ export async function deleteFullChat(url) {
             await db.chats.delete(url);
         });
         return true;
-    } catch (error) {
-        // TODO: we logging here and in menuActions.js. We only should log once.
-        console.error(
-            "Gemini Local History: Failed to delete chat with URL: ",
-            url,
-            error,
-        );
+    } catch {
         return false;
     }
 }
@@ -445,13 +439,7 @@ export async function deleteFullNotebookChat(url) {
             await db.notebookChats.delete(url);
         });
         return true;
-    } catch (error) {
-        // TODO: same thing ^^^ double logs
-        console.error(
-            "Gemini Local History: Failed to delete notebook chat with URL: ",
-            url,
-            error,
-        );
+    } catch {
         return false;
     }
 }

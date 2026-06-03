@@ -170,6 +170,20 @@ export const Logger = {
                 `${p} [data-test-id="project-name"] not found on notebook setup page.`,
             ),
     },
+    MenuActions: {
+        LOG_CHAT_DELETED: () => console.log(`${p} Chat Deleted`),
+        LOG_CHAT_PINNED: (newPinnedState) =>
+            console.log(`${p} Chat ${newPinnedState ? "Pinned" : "Unpinned"}`),
+        LOG_CHAT_RENAMED: (newTitle) =>
+            console.log(`${p} Chat renamed to ${newTitle}`),
+
+        WARN_CHAT_DELETED: (url) =>
+            console.log(`${p} Failed to delete chat: ${url}`),
+        WARN_CHAT_PINNED: (url) =>
+            console.log(`${p}  Failed to pin chat: ${url}`),
+        WARN_CHAT_RENAMED: (url) =>
+            console.log(`${p} Failed to rename chat: ${url}`),
+    },
     Debug: (m) =>
         console.log(
             "%cDEBUG",

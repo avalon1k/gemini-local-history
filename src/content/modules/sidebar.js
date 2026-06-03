@@ -14,7 +14,22 @@ import * as Views from "content/modules/views.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO:
+// TODO @priority(high): on case:
+// - resize gemini to small VP
+// - resize back to large VP
+// The sidebar fully bugs out. No longer renders for the entire lifecycle.
+// Have to either, restart the extension via popup, or refresh the tab.
+// Toggling the sidebar open/closed does not fix.
+
+// TODO @priority(medium): small VP sidebar vendor styles are different. (our fonts are too small)
+// I need to run the IIFE on small VP, then we need to toggle the css based on view size.
+// I'm confused why @media queries aren't working. We should've scraped them.
+// Is google changing the css with JS?
+//
+// NOTE: Thankfully, we have 100% CSS accuracy on turns saved from mobile/desktop.
+// mobile turns render perfectly on desktop, and desktop turns render perfectly on mobile.
+
+// TODO @priority(medium):
 // On case:
 // - sidebar open
 // - live chat open
@@ -23,9 +38,9 @@ import { Logger } from "content/core/logger.js";
 //
 //
 
-// TODO: we are having issues with rendering initial chats sometimes.
-// I don't know how to reproduce it, but sometimes normal chats are rendering under "Local Notebooks"
-// instead of "Local History".
+// TODO @priority(low): Pin/Hover Icon Sync: Mirror native Gemini and add a new Pinned and Unpinned icon that is toggled visible on sidebar item hover. - When a chat is pinned, hide the 3-dot actions button and un-hide the pin icon.
+// - When that specific pinned chat is hovered, hide the pin icon and show the 3-dot button.
+// - When the chat is unpinned, hide/remove the pin icon.
 
 /**
  * @typedef {Object} ChatListRecord
@@ -74,6 +89,7 @@ export function initSidebar(infiniteScroller) {
             State.Sidebar.isOpen = true;
             Logger.Sidebar.LOG_SIDEBAR_OPEN();
 
+            // TODO: I wonder if we can get rid of the locks if we just awaited this
             renderLocal(infiniteScroller);
         } else {
             State.Sidebar.isOpen = false;
@@ -140,8 +156,12 @@ export function initSidebar(infiniteScroller) {
         // move item from existing location to top
         item.remove();
 
-        const itemList = infiniteScroller.querySelector("#glh-item-list");
-        if (!itemList) return; // Defensive
+        const isNotebook = RelativeFind.isNotebookItem(item);
+        const selector = isNotebook
+            ? "#glh-notebook-item-list"
+            : "#glh-item-list";
+        const itemList = infiniteScroller.querySelector(selector);
+        if (!itemList) return; // Mostly defensive
         itemList.prepend(item);
     });
 
@@ -151,8 +171,12 @@ export function initSidebar(infiniteScroller) {
         renderLocal(infiniteScroller);
     });
 
-    Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_OPENED, () => {
-        renderLocal(infiniteScroller);
+    Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_OPENED, async () => {
+        await renderLocal(infiniteScroller);
+        // If we closed sidebar while on viewing an archive, we need to re-select it
+        if (Views.onArchive()) {
+            setSidebarItemAsSelectedByUrl(State.Nav.currentViewUrl);
+        }
         checkNewChatButtonState();
     });
 
@@ -190,7 +214,7 @@ export function initSidebar(infiniteScroller) {
     );
 
     // Sync from other tabs
-    Events.onBroadcast("GLOBAL", (data) => {
+    Events.onBroadcast("GLOBAL", async (data) => {
         if (data.mode !== Events.Mode.BROADCAST_SYNC_HISTORY) return;
 
         if (data?.deletedUrl) {
@@ -200,7 +224,11 @@ export function initSidebar(infiniteScroller) {
         // New turn scraped in another tab — re-render sidebar to show it.
         Logger.Sidebar.LOG_BROADCAST_SYNC();
         if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-            renderLocal(infiniteScroller);
+            await renderLocal(infiniteScroller);
+            // If we closed sidebar while on viewing an archive, we need to re-select it
+            if (Views.onArchive()) {
+                setSidebarItemAsSelectedByUrl(State.Nav.currentViewUrl);
+            }
         }
     });
 

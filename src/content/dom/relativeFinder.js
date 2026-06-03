@@ -47,6 +47,16 @@ export function sidebarItem(menuContainer) {
 }
 
 /**
+ * Determines if a sidebar item is a notebook item.
+ * @param {HTMLElement | null} item
+ * @returns {boolean}
+ */
+export function isNotebookItem(item) {
+    if (!(item instanceof HTMLElement)) return false;
+    return item.hasAttribute("data-glh-is-notebook");
+}
+
+/**
  * Finds the bard avatar completion indicator within a turn container.
  * @param {HTMLElement} turnContainer
  * @returns {HTMLElement | null}
