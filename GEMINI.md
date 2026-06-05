@@ -78,7 +78,7 @@
 ### Coding styles
 
 - ALWAYS verify your edits by running: `npm run verify`.
-- JSDoc comments for all functions (except arrow functions).
+- JSDoc comments for all file scope functions and variables (except arrow functions).
 - Always include `@returns {void}` for functions that do not return a value.
 - Absolute paths for imports (relative to /src).
 - Early returns instead of nested conditions whenever possible.

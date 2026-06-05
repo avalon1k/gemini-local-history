@@ -16,7 +16,7 @@ export const Gemini = Object.freeze({
     SIDEBAR_NATIVE_CHATS:
         'expandable-section[data-test-id="chats-expandable-section"]',
     SIDEBAR_SCROLLER:
-        'infinite-scroller:not([data-test-id="chat-history-container"])',
+        'infinite-scroller:not([data-test-id="chat-history-container"], #archiveScroller)',
     SIDEBAR_CONVERSATION_ITEMS_CONTAINER: ".conversation-items-container",
     SIDEBAR_CONVERSATION_ACTIONS_CONTAINER: ".conversation-actions-container",
     SIDEBAR_CONVERSATION_ACTIONS_MENU_BUTTON:

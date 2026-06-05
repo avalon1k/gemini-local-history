@@ -82,23 +82,26 @@ import { Logger } from "content/core/logger.js";
  * @returns {void}
  */
 export function initSidebar(infiniteScroller) {
-    // prevent race from DOM_SIDEBAR_OPENED detector.js
-    // we just let this win first check, then detector.js sees `State.Sidebar.isOpen === state` and early returns
-    if (State.Sidebar.isOpen === null) {
-        if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-            State.Sidebar.isOpen = true;
-            Logger.Sidebar.LOG_SIDEBAR_OPEN();
+    const currentlyOpen = RelativeFind.isSidebarOpen(infiniteScroller);
+    const wasNull = State.Sidebar.isOpen === null;
 
-            // TODO: I wonder if we can get rid of the locks if we just awaited this
-            renderLocal(infiniteScroller);
-        } else {
-            State.Sidebar.isOpen = false;
+    State.Sidebar.isOpen = currentlyOpen;
+
+    if (currentlyOpen) {
+        if (wasNull) {
+            Logger.Sidebar.LOG_SIDEBAR_OPEN();
         }
+        renderLocal(infiniteScroller).then(() => {
+            if (Views.onArchive()) {
+                setSidebarItemAsSelectedByUrl(State.Nav.currentViewUrl);
+            }
+            checkNewChatButtonState();
+        });
     }
 
     /* ------- Sidebar Event Listeners ------- */
     Events.listenGroup(
-        "GLOBAL",
+        "SIDEBAR",
         Events.Type.APP_URL_UPDATE,
         async (/** @type {CustomEvent<NewChat>} */ { detail }) => {
             const { isNotebook } = detail;
@@ -138,7 +141,7 @@ export function initSidebar(infiniteScroller) {
         },
     );
 
-    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_RENAMED, (e) => {
+    Events.listenGroup("SIDEBAR", Events.Type.APP_CHAT_RENAMED, (e) => {
         const { item, newTitle } =
             /** @type {CustomEvent<ChatRenamedEvent>} */ (e).detail;
 
@@ -146,12 +149,12 @@ export function initSidebar(infiniteScroller) {
         if (titleEl) titleEl.textContent = newTitle;
     });
 
-    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_DELETED, (e) => {
+    Events.listenGroup("SIDEBAR", Events.Type.APP_CHAT_DELETED, (e) => {
         const { item } = /** @type {CustomEvent<ChatItemEvent>} */ (e).detail;
         item.remove();
     });
 
-    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_PINNED, (e) => {
+    Events.listenGroup("SIDEBAR", Events.Type.APP_CHAT_PINNED, (e) => {
         const { item } = /** @type {CustomEvent<ChatItemEvent>} */ (e).detail;
         // move item from existing location to top
         item.remove();
@@ -165,13 +168,13 @@ export function initSidebar(infiniteScroller) {
         itemList.prepend(item);
     });
 
-    Events.listenGroup("GLOBAL", Events.Type.APP_CHAT_UNPINNED, () => {
+    Events.listenGroup("SIDEBAR", Events.Type.APP_CHAT_UNPINNED, () => {
         // This is needed because the unpinned item could be in or out of the sidebar after this.
         // We don't care, so just reset
         renderLocal(infiniteScroller);
     });
 
-    Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_OPENED, async () => {
+    Events.listenGroup("SIDEBAR", Events.Type.DOM_SIDEBAR_OPENED, async () => {
         await renderLocal(infiniteScroller);
         // If we closed sidebar while on viewing an archive, we need to re-select it
         if (Views.onArchive()) {
@@ -180,11 +183,11 @@ export function initSidebar(infiniteScroller) {
         checkNewChatButtonState();
     });
 
-    Events.listenGroup("GLOBAL", Events.Type.DOM_SIDEBAR_CLOSED, () => {
+    Events.listenGroup("SIDEBAR", Events.Type.DOM_SIDEBAR_CLOSED, () => {
         removeSidebarElements();
     });
     Events.listenGroup(
-        "GLOBAL",
+        "SIDEBAR",
         Events.Type.APP_DOM_DESTROYED,
         (/** @type {CustomEvent<AppDomDestroyedEvent>} */ { detail }) => {
             const { liveViewDestroyed } = detail;
@@ -195,7 +198,7 @@ export function initSidebar(infiniteScroller) {
         },
     );
     Events.listenGroup(
-        "GLOBAL",
+        "SIDEBAR",
         Events.Type.APP_VIEW_SWITCH,
         (
             /** @type {CustomEvent<import("content/modules/views.js").ViewSwitchEvent>} */ {
@@ -214,7 +217,7 @@ export function initSidebar(infiniteScroller) {
     );
 
     // Sync from other tabs
-    Events.onBroadcast("GLOBAL", async (data) => {
+    Events.onBroadcast("SIDEBAR", async (data) => {
         if (data.mode !== Events.Mode.BROADCAST_SYNC_HISTORY) return;
 
         if (data?.deletedUrl) {
@@ -233,7 +236,7 @@ export function initSidebar(infiniteScroller) {
     });
 
     // Sidebar item clicks — handles both chat and notebook items via shared .glh-item class
-    Events.listenGroup("GLOBAL", "click", (e) => {
+    Events.listenGroup("SIDEBAR", "click", (e) => {
         // Only handle clicks inside the infinite scroller
         if (infiniteScroller.contains(/** @type {Node} */ (e.target))) {
             handleSidebarClick(e);

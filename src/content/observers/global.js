@@ -13,21 +13,29 @@ import {
 
 /**
  * Self-contained sidebar observer.
- * @returns {Promise<void>}
+ * @returns {Promise<HTMLElement | null>}
  */
 export async function sidebarObserver() {
-    const signal = Events.getGroupSignal("GLOBAL");
+    const signal = Events.getGroupSignal("SIDEBAR");
 
     const scroller = await Utils.waitForElement(
         Find.sidebarScroller,
         100,
         signal,
     );
-    if (!scroller) return;
+    if (!scroller) {
+        Logger.Debug(`global.js::sidebarObserver / aborting due to scroller`);
+        return null;
+    }
 
     // Wait for nagBox to exist (needed for sidebar init)
     // NOTE: sidebarObserver() only fires on activity OFF, so this is safe.
     await Utils.waitForElement(Find.nagBox, 100, signal);
+
+    if (signal.aborted) {
+        Logger.Debug(`global.js::sidebarObserver / aborting due to nagBox`);
+        return null;
+    }
 
     initSidebar(scroller);
 
@@ -41,6 +49,7 @@ export async function sidebarObserver() {
     signal.addEventListener("abort", stopObserver);
 
     Logger.Observers.LOG_SIDEBAR();
+    return scroller;
 }
 
 /**
