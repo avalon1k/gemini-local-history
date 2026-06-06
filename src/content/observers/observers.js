@@ -33,9 +33,6 @@ export async function initApp() {
     App.chatStageObserver();
 }
 
-let currentSidebarScroller = null;
-let lock = false;
-
 /**
  * Initializes observers for persistent UI components (Sidebar, Overlays, Styles).
  * These run on ALL Gemini routes.
@@ -46,41 +43,10 @@ export async function initGlobal() {
     if (State.Observers.globalActive) return;
     State.Observers.globalActive = true;
 
-    currentSidebarScroller = await Global.sidebarObserver();
     Global.styleObserver();
 
-    // TODO: this should be an imported handler.
-    Events.listenGroup("GLOBAL", "resize", async () => {
-        Logger.Debug(`observers.js::initGlobal / RESIZE event`);
-        if (lock) return;
-        lock = true;
-        setTimeout(async () => {
-            if (currentSidebarScroller && !currentSidebarScroller.isConnected) {
-                Logger.Debug(`observers.js::initGlobal / NODE DETACHED`);
-                // check if its dynamic/lazy classes as the issue
-                Events.cleanupGroup("SIDEBAR");
-
-                const signal = Events.getGroupSignal("GLOBAL");
-                const scroller = await Global.sidebarObserver();
-                if (signal.aborted) {
-                    Logger.Debug(
-                        `observers.js::initGlobal / resize FAILED signal.aborted: ${scroller}`,
-                    );
-                    lock = false;
-                    currentSidebarScroller = null;
-                    return;
-                }
-
-                Logger.Debug(
-                    `observers.js::initGlobal / resize PASSED scroller: ${scroller}`,
-                );
-                currentSidebarScroller = scroller;
-            } else {
-                Logger.Debug(`observers.js::initGlobal / NODE NOT DETACHED`);
-            }
-            lock = false;
-        }, 1000);
-    });
+    const scroller = await Global.sidebarObserver();
+    Global.sidebarResizeObserver(scroller);
 }
 
 /**
@@ -110,7 +76,6 @@ function cleanupGlobal() {
     Logger.Observers.LOG_CLEANUP_GLOBAL();
     Events.cleanupGroup("GLOBAL");
     Events.cleanupGroup("SIDEBAR");
-    currentSidebarScroller = null;
     State.Observers.globalActive = false;
 }
 

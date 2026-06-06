@@ -14,13 +14,6 @@ import * as Views from "content/modules/views.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO @priority(high): on case:
-// - resize gemini to small VP
-// - resize back to large VP
-// The sidebar fully bugs out. No longer renders for the entire lifecycle.
-// Have to either, restart the extension via popup, or refresh the tab.
-// Toggling the sidebar open/closed does not fix.
-
 // TODO @priority(medium): small VP sidebar vendor styles are different. (our fonts are too small)
 // I need to run the IIFE on small VP, then we need to toggle the css based on view size.
 // I'm confused why @media queries aren't working. We should've scraped them.
@@ -78,6 +71,7 @@ import { Logger } from "content/core/logger.js";
 
 /**
  * Bootstraps the sidebar extension logic.
+ *
  * @param {HTMLElement} infiniteScroller
  * @returns {void}
  */
@@ -85,6 +79,7 @@ export function initSidebar(infiniteScroller) {
     const currentlyOpen = RelativeFind.isSidebarOpen(infiniteScroller);
     const wasNull = State.Sidebar.isOpen === null;
 
+    // NOTE: Syncing State.Sidebar.isOpen here prevents races with detector.js
     State.Sidebar.isOpen = currentlyOpen;
 
     if (currentlyOpen) {

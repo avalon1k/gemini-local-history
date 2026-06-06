@@ -487,3 +487,8 @@ export function formatDate(timestamp) {
     }
     return `${month} ${day}, ${year}`;
 }
+
+/** @param {number} ms @returns {Promise<void>} */
+export function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
