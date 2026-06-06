@@ -25,6 +25,9 @@ export async function startExtension() {
     try {
         await Db.initDB();
 
+        // Seed initial URL state so we don't start on "" or stale value.
+        State.Nav.currentViewUrl = window.location.href;
+
         // Setup /search listeners
         Search.setupListeners();
 
@@ -86,6 +89,7 @@ export function cleanupExtension() {
 
     // state we must cleanup // TODO: we should cleanup the rest of the state here, no?
     State.Sidebar.isOpen = null;
+    State.Nav.currentViewUrl = "";
 }
 
 /**
