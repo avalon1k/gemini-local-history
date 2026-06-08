@@ -104,8 +104,14 @@ mat-icon.lm-icon-m {
     --mat-list-list-item-focus-state-layer-opacity: 0;
 }
 
-.mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme .mat-mdc-menu-item-text,
-.mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme
+/* PATCH (added :not pseudo-class to fix a settings button alignment) */
+.mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme:not(
+        [data-test-id="import-hub-settings-button"]
+    )
+    .mat-mdc-menu-item-text,
+.mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme:not(
+        [data-test-id="import-hub-settings-button"]
+    )
     .mat-mdc-menu-item-text {
     display: flex;
     -moz-box-orient: horizontal;

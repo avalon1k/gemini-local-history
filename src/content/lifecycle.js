@@ -71,6 +71,8 @@ export async function startExtension() {
 /**
  * Tears down all extension observers, removes injected DOM, and
  * resets the minimal state required for a clean restart.
+ *
+ * TODO: we should probably be cleaning up the CSS as well.
  * @returns {void}
  */
 export function cleanupExtension() {
