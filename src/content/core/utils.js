@@ -329,6 +329,51 @@ export function safeHighlight(snippet, query, className = "") {
 }
 
 /**
+ * Highlights matches of a query within a plain text string by returning a DocumentFragment.
+ *
+ * @param {string} text - The raw text content.
+ * @param {string} query - The query to highlight.
+ * @param {string} [className=""] - Optional class to apply to the mark tags.
+ * @returns {DocumentFragment}
+ */
+export function highlightText(text, query, className = "") {
+    const fragment = document.createDocumentFragment();
+    if (!query) {
+        fragment.appendChild(document.createTextNode(text));
+        return fragment;
+    }
+
+    const escapedQuery = escapeRegExp(query);
+    const regex = new RegExp(`(${escapedQuery})`, "gi");
+    const parts = text.split(regex);
+
+    // Note: When split() is called with a RegExp containing a capturing group (e.g. `/(query)/`),
+    // It splits on start and end of `query`.
+    // Example:
+    // - "This is python code"
+    // - text.split(/(python)/gi)
+    // - The resulting array is: ['This is ', 'python', ' code']
+
+    parts.forEach((part, index) => {
+        if (index % 2 === 0) {
+            if (part) {
+                fragment.appendChild(document.createTextNode(part));
+            }
+        } else {
+            // Index 1 is guaranteed to only have the match.
+            const mark = document.createElement("mark");
+            if (className) {
+                mark.className = className;
+            }
+            mark.textContent = part;
+            fragment.appendChild(mark);
+        }
+    });
+
+    return fragment;
+}
+
+/**
  * Extracts a snippet around the matched keyword.
  *
  * NOTE: we don't add '...' to the end of the snippet because the searchResult css does it automatically

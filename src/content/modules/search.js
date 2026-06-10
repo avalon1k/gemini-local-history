@@ -405,16 +405,14 @@ function createSearchResultItem(result, query, maxChars) {
 
     const { chatWithTurns, titleMatch, matchedTurn, isPromptMatch } = result;
 
-    // TODO: `"`, `""`, `'`, `''` all types of quotes are not being highlighted
-    // (happens on titles and turns)
-    // TODO: also not highlighting matched words inside of a codeblock
-
     // 1. Highlight or set title
     if (titleMatch) {
-        titleEl.innerHTML = Utils.safeHighlight(
-            chatWithTurns.title,
-            query,
-            "glh-search-highlight",
+        titleEl.replaceChildren(
+            Utils.highlightText(
+                chatWithTurns.title,
+                query,
+                "glh-search-highlight",
+            ),
         );
     } else {
         titleEl.textContent = chatWithTurns.title;
@@ -432,19 +430,16 @@ function createSearchResultItem(result, query, maxChars) {
             query,
             padding,
         );
-        const highlightedMatch = Utils.safeHighlight(
-            snippet,
-            query,
-            "glh-search-highlight",
+        textEl.replaceChildren(
+            Utils.highlightText(snippet, query, "glh-search-highlight"),
         );
-        textEl.innerHTML = `${highlightedMatch}`;
     } else {
         // Title-only match fallback: show first turn's prompt
         const firstTurn = chatWithTurns.turns[0];
         const truncated = firstTurn
             ? firstTurn.promptText.slice(0, maxChars)
             : "";
-        textEl.innerHTML = `${Utils.escapeHtml(truncated)}`;
+        textEl.textContent = truncated;
     }
 
     // 3. Format Date
