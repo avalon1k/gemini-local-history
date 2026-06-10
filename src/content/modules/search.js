@@ -40,10 +40,7 @@ const MOBILE_MEDIA_QUERY = "(max-width: 960px)";
 /** @type {number} */
 const REFERENCE_VP_WIDTH = 1280; // My viewport size that I used when finding char limits
 /** @type {number} */
-const REFERENCE_CHAR_LIMIT = 112; // Target character limit at reference width
-/** @type {number} */
-const PADDING_RATIO = 0.33; // Golden ratio for centering snippet match
-
+const REFERENCE_CHAR_LIMIT = 72; // truncation character limit at reference width
 /** @type {Array<ChatWithTurns>} */
 let cachedChats = [];
 
@@ -424,11 +421,10 @@ function createSearchResultItem(result, query, maxChars) {
 
     // 2. Format matching body snippet
     if (matchedTurn) {
-        const padding = maxChars * PADDING_RATIO;
         const snippet = Utils.extractSurroundingSnippet(
             isPromptMatch ? matchedTurn.promptText : matchedTurn.responseText,
             query,
-            padding,
+            maxChars,
         );
         textEl.replaceChildren(
             Utils.highlightText(snippet, query, "glh-search-highlight"),

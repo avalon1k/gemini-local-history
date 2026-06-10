@@ -173,13 +173,12 @@ function buildTurnData(userQuery, modelResponse, turnContainer, turnIndex) {
 
     const responseText =
         modelResponse instanceof HTMLElement
-            ? modelResponse.textContent.trim()
+            ? modelResponse.innerText.trim()
             : "";
 
     // TODO: this should use the entire user-query text, and we should make sidebar.js truncate the displayed title.
     // Do this so that /search can display longer results.
-    const title =
-        promptText.length > 35 ? promptText.substring(0, 35) : promptText;
+    const title = promptText;
 
     return {
         title,

@@ -380,24 +380,76 @@ export function highlightText(text, query, className = "") {
  * TODO: this should be moved back to search.js it's not very generic.
  * @param {string} text - The raw body text of the turn.
  * @param {string} query - The query keyword.
- * @param {number} [padding] - Number of characters to take on the left and right.
+ * @param {number} maxChars - The maximum visual character limit for the snippet.
  * @returns {string} The text snippet.
  */
-export function extractSurroundingSnippet(text, query, padding) {
+export function extractSurroundingSnippet(text, query, maxChars) {
     if (!text) return "";
-    const cleanText = text.replace(/\s+/g, " ").trim();
-    const index = cleanText.toLowerCase().indexOf(query.toLowerCase());
 
-    if (index === -1) {
-        if (cleanText.length <= padding * 2) return cleanText;
-        return cleanText.slice(0, padding * 2);
+    const lines = text.split("\n");
+    let selectedLine = "";
+
+    // 1. Select the line (either the first matching line or the first non-empty fallback line)
+    if (query) {
+        const lowerQuery = query.toLowerCase();
+        const match = lines.find((line) =>
+            line.toLowerCase().includes(lowerQuery),
+        );
+        if (match) {
+            selectedLine = match.trim();
+        }
     }
 
-    const start = Math.max(0, index - padding);
-    const end = Math.min(cleanText.length, index + query.length + padding);
+    if (!selectedLine) {
+        const fallback = lines.find((line) => line.trim() !== "");
+        selectedLine = fallback ? fallback.trim() : "";
+    }
 
-    let snippet = cleanText.slice(start, end);
-    if (start > 0) snippet = "..." + snippet;
+    if (!selectedLine) return "";
+
+    // 2. Return short lines whole
+    if (selectedLine.length <= maxChars) {
+        return selectedLine;
+    }
+
+    // 3. Slice and pad long lines
+    let start = 0;
+    let end = maxChars;
+
+    if (query) {
+        //----- Sliding Window algorithm -----------------------------------------------
+        const index = selectedLine.toLowerCase().indexOf(query.toLowerCase());
+        if (index !== -1) {
+            // Distribute remaining context padding equally on both sides of the match.
+            const totalPadding = Math.max(0, maxChars - query.length);
+            const sidePadding = Math.floor(totalPadding / 2);
+
+            start = index - sidePadding;
+            end = start + maxChars;
+
+            // Slide window if bounds exceed the line length
+            if (start < 0) {
+                start = 0;
+                end = Math.min(selectedLine.length, maxChars);
+            } else if (end > selectedLine.length) {
+                end = selectedLine.length;
+                start = Math.max(0, end - maxChars);
+            }
+
+            // Adjust start right by 3 to leave room for the leading ellipsis "..."
+            if (start > 0) {
+                start = Math.min(index, start + 3);
+            }
+        }
+        //---------------------------------------------------------------------------------
+    }
+
+    let snippet = selectedLine.slice(start, end);
+
+    // Prepend leading ellipsis if cut off on the left (CSS handles the right)
+    if (start > 0) {
+        snippet = "..." + snippet;
+    }
 
     return snippet;
 }

@@ -414,6 +414,10 @@ export const Overlay = {
 </div>`,
 };
 
+// TODO @priority(medium): gemini replaced the search result and search recent items.
+// I need to rescrape them
+//
+
 export const Search = {
     // <========= MOST RECENT CHATS (placeholder results) =======================================>
     // The only child element inside <search-zero-state> when activity OFF
