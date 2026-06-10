@@ -22,15 +22,6 @@ import { Logger } from "content/core/logger.js";
 // NOTE: Thankfully, we have 100% CSS accuracy on turns saved from mobile/desktop.
 // mobile turns render perfectly on desktop, and desktop turns render perfectly on mobile.
 
-// TODO @priority(medium):
-// On case:
-// - sidebar open
-// - live chat open
-// - menuActions delete an archive
-// The live chat gets deleted. [LIVE] banner goes away.
-//
-//
-
 // TODO @priority(low): Pin/Hover Icon Sync: Mirror native Gemini and add a new Pinned and Unpinned icon that is toggled visible on sidebar item hover. - When a chat is pinned, hide the 3-dot actions button and un-hide the pin icon.
 // - When that specific pinned chat is hovered, hide the pin icon and show the 3-dot button.
 // - When the chat is unpinned, hide/remove the pin icon.
@@ -488,13 +479,15 @@ export function setSidebarItemAsSelected(item) {
 }
 
 /**
- * Resets the green border-left box on the live-view sidebar item
+ * Removes the live-view badge styling from all sidebar items if there is no active live chat.
  * @returns {void}
  */
 export function resetLiveViewItemSelection() {
-    document
-        .querySelectorAll("a.glh-live-view")
-        ?.forEach((e) => e.classList.remove("glh-live-view"));
+    if (State.Nav.liveViewUrl === "") {
+        document
+            .querySelectorAll("a.glh-live-view")
+            ?.forEach((e) => e.classList.remove("glh-live-view"));
+    }
 }
 
 /**
