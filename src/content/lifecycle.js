@@ -72,7 +72,7 @@ export async function startExtension() {
  * Tears down all extension observers, removes injected DOM, and
  * resets the minimal state required for a clean restart.
  *
- * TODO: we should probably be cleaning up the CSS as well.
+ * CHORE: we should probably be cleaning up the CSS as well.
  * @returns {void}
  */
 export function cleanupExtension() {
@@ -89,7 +89,7 @@ export function cleanupExtension() {
 
     removeBrowserListener();
 
-    // state we must cleanup // TODO: we should cleanup the rest of the state here, no?
+    // state we must cleanup // CHORE: we should cleanup the rest of the state here, no?
     State.Sidebar.isOpen = null;
     State.Nav.currentViewUrl = "";
 }
@@ -161,7 +161,7 @@ export async function extensionStatus() {
 export async function activityStatus() {
     await Utils.waitForElement(Find.activityAnchor);
 
-    // TODO: we should really be using strings for this. It's too confusing to track bools with OFF/ON
+    // CHORE: we should really be using strings for this. It's too confusing to track bools with OFF/ON
 
     // if we find nagBox -> activity OFF (false), otherwise activity ON (true)
     return !Find.nagBox();

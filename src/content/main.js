@@ -39,7 +39,7 @@ async function bootstrap() {
         await Lifecycle.startExtension();
     }
 
-    // TODO: instead of attaching observer at the end here (bad coupling and layer breach)
+    // CHORE: instead of attaching observer at the end here (bad coupling and layer breach)
     // we should just make startExtension() call it, and use file scope `initialized` state.
     // It won't follow our existing init/cleanup pattern, but at least we don't have to have it in main.js
 

@@ -419,7 +419,7 @@ function createFragmentFromRecords(records, shimTemplate, itemFactory) {
  * @returns {HTMLElement}
  */
 function createItem(record, template) {
-    // TODO: please scope all of these to "#glh-notebook-shim" to avoid this confusion,
+    // CHORE: please scope all of these to "#glh-notebook-shim" to avoid this confusion,
     // and so we can reuse all classes. Also remove ids from both, and just use scope + className.
     const item = Utils.createElementFromTemplate(template);
     item.setAttribute("data-glh-sidebar-url", record.url);

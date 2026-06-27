@@ -377,7 +377,7 @@ export function highlightText(text, query, className = "") {
  * Extracts a snippet around the matched keyword.
  *
  * NOTE: we don't add '...' to the end of the snippet because the searchResult css does it automatically
- * TODO: this should be moved back to search.js it's not very generic.
+ * CHORE: this should be moved back to search.js it's not very generic.
  * @param {string} text - The raw body text of the turn.
  * @param {string} query - The query keyword.
  * @param {number} maxChars - The maximum visual character limit for the snippet.

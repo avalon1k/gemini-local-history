@@ -221,7 +221,7 @@ async function switchToArchive(refs, url) {
     ViewStyles.toggleLoadingBar();
 
     const knownHashes = State.Scrape.knownHashes;
-    // TODO: we can just pass the knownHashes as a detail in APP_VIEW_SWITCH and drill it down to here
+    // CHORE: we can just pass the knownHashes as a detail in APP_VIEW_SWITCH and drill it down to here
     // Or maybe we just don't optimize this part. Making 80 hashes is like 5ms
     const { turns, styles } = await Db.getArchiveData(url, knownHashes);
     if (!turns.length) {
@@ -230,7 +230,7 @@ async function switchToArchive(refs, url) {
         return;
     }
 
-    // TODO: should probably make 2 functions for these
+    // CHORE: should probably make 2 functions for these
     // Regex swap: change <p> to <gemini-p>
     // This prevents the browser from ejecting the inner divs.
     let turnHtml = turns.map((turn) => turn.outerHtml).join("");

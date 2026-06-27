@@ -174,7 +174,7 @@ export async function saveChatTurn(chatData, turnData) {
  * @returns {Promise<void>}
  */
 export async function saveStyles(url, { newStyleIds, newStyles }) {
-    if (!newStyleIds.length) return; // TODO: is this defensive or necessary? Does caller also guard this?
+    if (!newStyleIds.length) return; // CHORE: is this defensive or necessary? Does caller also guard this?
 
     return await db.transaction(
         "rw",
@@ -182,7 +182,7 @@ export async function saveStyles(url, { newStyleIds, newStyles }) {
         async () => {
             // 1. Upsert new Style records (bulkPut avoids primary-key conflicts on
             //    processedSheets reset, where the same sheet is re-encountered).
-            // TODO: is this defensive or necessary? Can there ever be no hashes, but styles? I don't think so.
+            // CHORE: is this defensive or necessary? Can there ever be no hashes, but styles? I don't think so.
             if (newStyles.length > 0) {
                 await db.styles.bulkPut(newStyles);
             }

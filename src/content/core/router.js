@@ -7,7 +7,7 @@ import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO: router.js should be moved out of core/
+// CHORE: router.js should be moved out of core/
 // it has outgrown core/
 
 // TODO: Investigate edge case where user sends a chat on an stale/deleted hash.
@@ -174,7 +174,7 @@ export async function handleNavigation(url) {
     }
 
     if (isExitingApp) {
-        ViewStyles.removeArchiveStyles(); // TODO: this is a layer breach
+        ViewStyles.removeArchiveStyles(); // CHORE: this is a layer breach
         let liveViewDestroyed = false;
 
         // if we had a live chat, and navigated to delete routes -> live chat is gone

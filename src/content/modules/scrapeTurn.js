@@ -75,7 +75,7 @@ export async function scrapeAndSave(turnContainer, url) {
 
         const turnIndex = turnContainers.indexOf(turnContainer);
         if (turnIndex === -1) {
-            // TODO: this gets hit every single time I make a new chat from a live chat. It's safe, but it should probably be fixed.
+            // CHORE: this gets hit every single time I make a new chat from a live chat. It's safe, but it should probably be fixed.
             Logger.ScrapeTurn.WARN_NOT_IN_DOM();
             return;
         }
