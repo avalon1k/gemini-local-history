@@ -14,14 +14,6 @@ import * as Views from "content/modules/views.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO @priority(medium): small VP sidebar vendor styles are different. (our fonts are too small)
-// I need to run the IIFE on small VP, then we need to toggle the css based on view size.
-// I'm confused why @media queries aren't working. We should've scraped them.
-// Is google changing the css with JS?
-//
-// NOTE: Thankfully, we have 100% CSS accuracy on turns saved from mobile/desktop.
-// mobile turns render perfectly on desktop, and desktop turns render perfectly on mobile.
-
 // TODO @priority(low): Pin/Hover Icon Sync: Mirror native Gemini and add a new Pinned and Unpinned icon that is toggled visible on sidebar item hover. - When a chat is pinned, hide the 3-dot actions button and un-hide the pin icon.
 // - When that specific pinned chat is hovered, hide the pin icon and show the 3-dot button.
 // - When the chat is unpinned, hide/remove the pin icon.
@@ -59,6 +51,14 @@ import { Logger } from "content/core/logger.js";
  * @typedef {Object} AppDomDestroyedEvent
  * @property {boolean} liveViewDestroyed
  */
+
+/**
+ * Returns true if the current viewport is mobile (≤959px).
+ * @returns {boolean}
+ */
+function isMobileVP() {
+    return window.matchMedia("(max-width: 959px)").matches;
+}
 
 /**
  * Bootstraps the sidebar extension logic.
@@ -116,11 +116,15 @@ export function initSidebar(infiniteScroller) {
                       /** @type {NotebookChatListRecord} */ /** @type {any} */ (
                           records[0]
                       ),
-                      Templates.Sidebar.NOTEBOOK_ITEM,
+                      isMobileVP()
+                          ? Templates.Sidebar.MOBILE_NOTEBOOK_ITEM
+                          : Templates.Sidebar.NOTEBOOK_ITEM,
                   )
                 : createItem(
                       /** @type {ChatListRecord} */ (records[0]),
-                      Templates.Sidebar.ITEM,
+                      isMobileVP()
+                          ? Templates.Sidebar.MOBILE_ITEM
+                          : Templates.Sidebar.ITEM,
                   );
 
             itemList.prepend(newItem);
@@ -239,22 +243,33 @@ export function initSidebar(infiniteScroller) {
  */
 export async function renderLocal(infiniteScroller) {
     removeSidebarElements();
-    await renderLocalNotebooks(infiniteScroller);
-    await renderLocalHistory(infiniteScroller);
+    const isMobile = isMobileVP();
+    await renderLocalNotebooks(infiniteScroller, isMobile);
+    await renderLocalHistory(infiniteScroller, isMobile);
 }
 
 /**
+ * TODO:
+ * This is actually an 18+ only feature.
+ * I should only be rendering this if the user has the default notebook expandable section in the sidebar.
+ *
  * Renders the "Local Notebooks" expandable section.
  * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
+ * @param {boolean} isMobile
  * @returns {Promise<void>}
  */
-async function renderLocalNotebooks(infiniteScroller) {
+async function renderLocalNotebooks(infiniteScroller, isMobile) {
     const records = await Db.getRecentNotebookChatList(25, State.Session.email);
 
-    const shim = createFragmentFromRecords(
-        records,
-        Templates.Sidebar.NOTEBOOK_SHIM,
-        (record) => createItem(record, Templates.Sidebar.NOTEBOOK_ITEM),
+    const shimTemplate = isMobile
+        ? Templates.Sidebar.MOBILE_NOTEBOOK_SHIM
+        : Templates.Sidebar.NOTEBOOK_SHIM;
+    const itemTemplate = isMobile
+        ? Templates.Sidebar.MOBILE_NOTEBOOK_ITEM
+        : Templates.Sidebar.NOTEBOOK_ITEM;
+
+    const shim = createFragmentFromRecords(records, shimTemplate, (record) =>
+        createItem(record, itemTemplate),
     );
 
     const toggleBtn = /** @type {HTMLElement} */ (
@@ -272,19 +287,25 @@ async function renderLocalNotebooks(infiniteScroller) {
 /**
  * Renders the "Local History" expandable section.
  * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
+ * @param {boolean} isMobile
  * @returns {Promise<void>}
  */
-async function renderLocalHistory(infiniteScroller) {
+async function renderLocalHistory(infiniteScroller, isMobile) {
     /* TODO:
      * Eventually this needs to be dynamic — more records fetched as you scroll.
      * Currently hardcoded at 25.
      */
     const records = await Db.getRecentChatList(25, State.Session.email);
 
-    const shim = createFragmentFromRecords(
-        records,
-        Templates.Sidebar.SHIMMED_SIDEBAR,
-        (record) => createItem(record, Templates.Sidebar.ITEM),
+    const shimTemplate = isMobile
+        ? Templates.Sidebar.MOBILE_SHIMMED_SIDEBAR
+        : Templates.Sidebar.SHIMMED_SIDEBAR;
+    const itemTemplate = isMobile
+        ? Templates.Sidebar.MOBILE_ITEM
+        : Templates.Sidebar.ITEM;
+
+    const shim = createFragmentFromRecords(records, shimTemplate, (record) =>
+        createItem(record, itemTemplate),
     );
 
     const toggleBtn = /** @type {HTMLElement} */ (

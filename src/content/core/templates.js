@@ -24,12 +24,97 @@ export const Sidebar = {
             <div _ngcontent-ng-c942779932="" class="chat-history ng-star-inserted">
                 <div _ngcontent-ng-c942779932="" class="chat-history-list ng-star-inserted">
     <conversations-list _ngcontent-ng-c942779932="" data-test-id="all-conversations" class="sidenav-style-updates ng-tns-c3836186471-25 ia-redesign side-nav-style-updates enable-sidenav-v2 lr26 ng-star-inserted" _nghost-ng-c3836186471="">
-        <mat-nav-list id="glh-item-list" _ngcontent-ng-c3836186471="" role="navigation" gem-sidenav-list="" class="glh-item-list mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c3836186471-25 ng-star-inserted" aria-disabled="false"></mat-nav-list>
+        <mat-nav-list id="glh-item-list" _ngcontent-ng-c3836186471="" role="navigation" gem-sidenav-list="" class="glh-item-list mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c3836186471-25 ng-star-inserted" aria-disabled="false">
+        </mat-nav-list>
     </conversations-list>
                     <div _ngcontent-ng-c942779932="" class="loading-history-spinner-container ng-star-inserted">
                         <mat-progress-spinner _ngcontent-ng-c942779932="" role="progressbar" tabindex="-1"
                             data-test-id="loading-history-spinner" mode="indeterminate" diameter="24"
                             aria-label="Loading conversation history"
+                            class="mat-mdc-progress-spinner mdc-circular-progress mat-progress-spinner-reduced-motion mat-primary mdc-circular-progress--indeterminate"
+                            aria-valuemin="0" aria-valuemax="100"
+                            style="width: 24px; height: 24px; --mat-progress-spinner-size: 24px; --mat-progress-spinner-active-indicator-width: 24px;">
+                            <div aria-hidden="true" class="mdc-circular-progress__determinate-container"><svg
+                                    xmlns="http://www.w3.org/2000/svg" focusable="false"
+                                    class="mdc-circular-progress__determinate-circle-graphic" viewBox="0 0 16.4 16.4">
+                                    <circle cx="50%" cy="50%" class="mdc-circular-progress__determinate-circle"
+                                        style="stroke-dasharray: 43.9823px; stroke-width: 10%;" r="7"></circle>
+                                </svg></div>
+                            <div aria-hidden="true" class="mdc-circular-progress__indeterminate-container">
+                                <div class="mdc-circular-progress__spinner-layer">
+                                    <div
+                                        class="mdc-circular-progress__circle-clipper mdc-circular-progress__circle-left">
+                                        <svg xmlns="http://www.w3.org/2000/svg" focusable="false"
+                                            class="mdc-circular-progress__indeterminate-circle-graphic ng-star-inserted"
+                                            viewBox="0 0 16.4 16.4">
+                                            <circle cx="50%" cy="50%"
+                                                style="stroke-dasharray: 43.9823px; stroke-dashoffset: 21.9911px; stroke-width: 10%;"
+                                                r="7"></circle>
+                                        </svg>
+                                    </div>
+                                    <div class="mdc-circular-progress__gap-patch"><svg
+                                            xmlns="http://www.w3.org/2000/svg" focusable="false"
+                                            class="mdc-circular-progress__indeterminate-circle-graphic ng-star-inserted"
+                                            viewBox="0 0 16.4 16.4">
+                                            <circle cx="50%" cy="50%"
+                                                style="stroke-dasharray: 43.9823px; stroke-dashoffset: 21.9911px; stroke-width: 10%;"
+                                                r="7"></circle>
+                                        </svg></div>
+                                    <div
+                                        class="mdc-circular-progress__circle-clipper mdc-circular-progress__circle-right">
+                                        <svg xmlns="http://www.w3.org/2000/svg" focusable="false"
+                                            class="mdc-circular-progress__indeterminate-circle-graphic ng-star-inserted"
+                                            viewBox="0 0 16.4 16.4">
+                                            <circle cx="50%" cy="50%"
+                                                style="stroke-dasharray: 43.9823px; stroke-dashoffset: 21.9911px; stroke-width: 10%;"
+                                                r="7"></circle>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </mat-progress-spinner>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</expandable-section>
+<div _ngcontent-ng-c2343527451="" class="section-divider ng-star-inserted" style=""></div>
+</div>`,
+
+    MOBILE_SHIMMED_SIDEBAR: `
+    <div class="glh-cleanup-sidebar">
+<expandable-section id="glh-sidebar-shim" _ngcontent-ng-c3024120235="" storagekey="chats" data-test-id="chats-expandable-section"
+    _nghost-ng-c731761328="" class="glh-element ng-star-inserted expanded">
+    <button id="glh-expand-button" _ngcontent-ng-c731761328=""
+        data-test-id="expandable-section-toggle" class="expandable-section-header" aria-expanded="true"
+        aria-controls="sidenav-section-content-chats" aria-label="Toggle Local History">
+    <span _ngcontent-ng-c731761328="" class="expandable-section-title gds-body-l">Local History</span>
+    <gem-icon _ngcontent-ng-c731761328="" data-test-id="expandable-section-toggle-icon" class="toggle-icon" _nghost-ng-c2750365986="">
+    <mat-icon id="glh-expand-icon" _ngcontent-ng-c2750365986="" role="img"
+                class="mat-icon notranslate lm-icon-l mat-icon-no-color ng-star-inserted lumi-symbols mat-ligature-font"
+                aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="keyboard_arrow_down"
+                data-mat-icon-namespace="lumi-symbols" fonticon="keyboard_arrow_down"></mat-icon>
+    </gem-icon>
+    </button>
+    <div _ngcontent-ng-c731761328="" data-test-id="expandable-section-content" class="expandable-section-content"
+        id="sidenav-section-content-chats">
+        <div _ngcontent-ng-c731761328="" class="expandable-section-content-inner">
+            <div _ngcontent-ng-c3024120235="" class="chat-history mobile ng-star-inserted">
+                <div _ngcontent-ng-c3024120235="" class="chat-history-list ng-star-inserted">
+                    <conversations-list _ngcontent-ng-c3024120235="" data-test-id="all-conversations"
+                        class="sidenav-style-updates ng-tns-c2695691369-8 ia-redesign mobile side-nav-style-updates enable-sidenav-v2 lr26 ng-star-inserted"
+                        _nghost-ng-c2695691369="">
+                        <mat-nav-list id="glh-item-list" _ngcontent-ng-c2695691369="" role="navigation"
+                            gem-sidenav-list=""
+                            class="glh-item-list mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c2695691369-8 ng-star-inserted"
+                            aria-disabled="false">
+                        </mat-nav-list>
+                    </conversations-list>
+                    <div _ngcontent-ng-c3024120235="" class="loading-history-spinner-container ng-star-inserted">
+                        <mat-progress-spinner _ngcontent-ng-c3024120235="" role="progressbar" tabindex="-1"
+                            diameter="24" mode="indeterminate" aria-label="Loading conversation history"
+                            data-test-id="loading-history-spinner"
                             class="mat-mdc-progress-spinner mdc-circular-progress mat-progress-spinner-reduced-motion mat-primary mdc-circular-progress--indeterminate"
                             aria-valuemin="0" aria-valuemax="100"
                             style="width: 24px; height: 24px; --mat-progress-spinner-size: 24px; --mat-progress-spinner-active-indicator-width: 24px;">
@@ -126,6 +211,45 @@ export const Sidebar = {
     </div>
 </gem-nav-list-item>`,
 
+    MOBILE_ITEM: `
+<gem-nav-list-item _ngcontent-ng-c2695691369="" data-test-id="conversation" _nghost-ng-c1750964080=""
+    class="glh-item ng-tns-c2695691369-8 is-mobile ng-star-inserted has-hovered-trailing-content">
+    <a _ngcontent-ng-c1750964080=""
+        mat-list-item="" theme="lm" gemtooltipposition="right"
+        class="mat-mdc-list-item mdc-list-item mat-mdc-tooltip-trigger gem-nav-list-item gmat-override mat-mdc-list-item-interactive mdc-list-item--with-leading-icon mdc-list-item--with-trailing-meta mat-mdc-list-item-both-leading-and-trailing _mat-animation-noopable mat-mdc-tooltip-disabled lm-enabled mat-mdc-list-item-single-line mdc-list-item--with-one-line ng-star-inserted"
+        aria-label="<Chat_Title_Goes_Here>" tabindex="0" aria-disabled="false">
+        <div _ngcontent-ng-c1750964080="" matlistitemicon=""
+            class="mat-mdc-list-item-icon leading-icon-container removed mdc-list-item__start"></div>
+        <span class="mdc-list-item__content"><span
+            class="mat-mdc-list-item-unscoped-content mdc-list-item__primary-text"><span
+                _ngcontent-ng-c1750964080="" class="label-and-badge ng-star-inserted"><span
+                    _ngcontent-ng-c1750964080="" class="glh-item-title title-text gds-body-l"></span></span></span></span>
+        <div _ngcontent-ng-c1750964080="" matlistitemmeta=""
+            class="mat-mdc-list-item-meta mdc-list-item__end trailing-content gmat-override"></div>
+        <div class="mat-focus-indicator"></div>
+    </a>
+    <div _ngcontent-ng-c1750964080="" class="hovered-trailing-content visible ng-star-inserted">
+        <gem-icon-button _ngcontent-ng-c2695691369="" tabindex="-1" theme="lm" type="onSurface" data-test-id="actions-menu-button"
+            class="mat-mdc-menu-trigger gem-conversation-actions-menu-button gem-button gem-button-badge-size-small gem-button-size-small gem-button-type-on-surface lm-enabled is-mobile"
+            _nghost-ng-c3144634625="" aria-haspopup="menu" aria-expanded="false">
+            <button _ngcontent-ng-c3144634625="" maticonbutton="" matbadgeposition="after"
+                class="glh-item-button mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-badge mat-unthemed _mat-animation-noopable mat-badge-overlap mat-badge-above mat-badge-after mat-badge-small mat-badge-hidden ng-star-inserted"
+                mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="mat-mdc-button-ripple"
+                mat-ripple-loader-centered="" aria-label="More options for <Chat_Title_Goes_Here>">
+                <span class="mat-mdc-button-persistent-ripple mdc-icon-button__ripple"></span>
+                <gem-icon _ngcontent-ng-c3144634625="" _nghost-ng-c2750365986="">
+                    <mat-icon _ngcontent-ng-c2750365986="" role="img"
+                        class="mat-icon notranslate lm-icon-xl lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted"
+                        aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="more_vert"
+                        data-mat-icon-namespace="lumi-symbols" fonticon="more_vert"></mat-icon>
+                </gem-icon>
+                <span class="mat-focus-indicator"></span>
+                <span class="mat-mdc-button-touch-target"></span>
+            </button>
+        </gem-icon-button>
+    </div>
+</gem-nav-list-item>`,
+
     NOTEBOOK_SHIM: `
     <div class="glh-cleanup-sidebar">
 <expandable-section id="glh-notebook-shim" _ngcontent-ng-c942779932="" data-test-id="chats-expandable-section" storagekey="notebooks"
@@ -150,6 +274,39 @@ export const Sidebar = {
                 <div _ngcontent-ng-c942779932="" class="chat-history-list ng-star-inserted">
     <conversations-list _ngcontent-ng-c942779932="" data-test-id="all-conversations" class="sidenav-style-updates ng-tns-c3836186471-25 ia-redesign side-nav-style-updates enable-sidenav-v2 lr26 ng-star-inserted" _nghost-ng-c3836186471="">
     <mat-nav-list id="glh-notebook-item-list" _ngcontent-ng-c3836186471="" role="navigation" gem-sidenav-list="" class="glh-item-list mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c3836186471-25 ng-star-inserted" aria-disabled="false">
+    </mat-nav-list>
+    </conversations-list>
+                </div>
+            </div>
+        </div>
+    </div>
+</expandable-section>
+<div _ngcontent-ng-c2343527451="" class="section-divider ng-star-inserted" style=""></div>
+    </div>`,
+
+    MOBILE_NOTEBOOK_SHIM: `
+    <div class="glh-cleanup-sidebar">
+<expandable-section id="glh-notebook-shim" _ngcontent-ng-c3024120235="" data-test-id="chats-expandable-section" storagekey="notebooks"
+    _nghost-ng-c731761328="" class="glh-element expanded ng-star-inserted">
+    <button id="glh-notebook-expand-button" _ngcontent-ng-c731761328=""
+        data-test-id="expandable-section-toggle" class="expandable-section-header" aria-expanded="true"
+        aria-controls="sidenav-section-content-notebooks" aria-label="Toggle Local Notebooks">
+    <span _ngcontent-ng-c731761328="" class="expandable-section-title gds-body-l">Local Notebooks</span>
+    <gem-icon _ngcontent-ng-c731761328="" data-test-id="expandable-section-toggle-icon" class="toggle-icon" _nghost-ng-c2750365986="">
+    <mat-icon id="glh-notebook-expand-icon" _ngcontent-ng-c2750365986="" role="img"
+                class="mat-icon notranslate lm-icon-l mat-icon-no-color ng-star-inserted lumi-symbols mat-ligature-font"
+                aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="keyboard_arrow_down"
+                data-mat-icon-namespace="lumi-symbols" fonticon="keyboard_arrow_down">
+    </mat-icon>
+    </gem-icon>
+    </button>
+    <div _ngcontent-ng-c731761328="" data-test-id="expandable-section-content" class="expandable-section-content"
+        id="sidenav-section-content-notebooks">
+        <div _ngcontent-ng-c731761328="" class="expandable-section-content-inner">
+            <div _ngcontent-ng-c3024120235="" class="chat-history mobile ng-star-inserted">
+                <div _ngcontent-ng-c3024120235="" class="chat-history-list ng-star-inserted">
+    <conversations-list _ngcontent-ng-c3024120235="" data-test-id="all-conversations" class="sidenav-style-updates ng-tns-c2695691369-8 ia-redesign mobile side-nav-style-updates enable-sidenav-v2 lr26 ng-star-inserted" _nghost-ng-c2695691369="">
+    <mat-nav-list id="glh-notebook-item-list" _ngcontent-ng-c2695691369="" role="navigation" gem-sidenav-list="" class="glh-item-list mat-mdc-nav-list mat-mdc-list-base mdc-list gds-sidenav-list ng-tns-c2695691369-8 ng-star-inserted" aria-disabled="false">
     </mat-nav-list>
     </conversations-list>
                 </div>
@@ -198,6 +355,54 @@ export const Sidebar = {
                 <gem-icon _ngcontent-ng-c1487935219="" _nghost-ng-c206654976="">
                     <mat-icon _ngcontent-ng-c206654976="" role="img"
                         class="mat-icon notranslate lm-icon-m lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted"
+                        aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="more_vert"
+                        data-mat-icon-namespace="lumi-symbols" fonticon="more_vert"></mat-icon>
+                </gem-icon>
+                <span class="mat-focus-indicator"></span>
+                <span class="mat-mdc-button-touch-target"></span>
+            </button>
+        </gem-icon-button>
+    </div>
+</gem-nav-list-item>`,
+
+    MOBILE_NOTEBOOK_ITEM: `
+<gem-nav-list-item _ngcontent-ng-c2695691369="" data-test-id="conversation" _nghost-ng-c1750964080=""
+    class="glh-item ng-tns-c2695691369-8 is-mobile has-hovered-trailing-content ng-star-inserted" data-glh-is-notebook="true">
+    <a _ngcontent-ng-c1750964080=""
+        mat-list-item="" theme="lm" gemtooltipposition="right"
+        class="mat-mdc-list-item mdc-list-item mat-mdc-tooltip-trigger gem-nav-list-item gmat-override mat-mdc-list-item-interactive mdc-list-item--with-leading-icon mdc-list-item--with-trailing-meta mat-mdc-list-item-both-leading-and-trailing _mat-animation-noopable mat-mdc-tooltip-disabled lm-enabled mat-mdc-list-item-single-line mdc-list-item--with-one-line ng-star-inserted"
+        aria-label="<Chat_Title_Goes_Here>" tabindex="0"
+        aria-disabled="false" aria-current="page">
+        <div _ngcontent-ng-c2779179397="" matlistitemicon="" class="mat-mdc-list-item-icon leading-icon-container mdc-list-item__start">
+            <gem-icon _ngcontent-ng-c2779179397="" class="gem-nav-list-item-icon ng-star-inserted" _nghost-ng-c912528062="">
+                <mat-icon _ngcontent-ng-c912528062="" role="img" class="mat-icon notranslate lm-icon-xl lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted" aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="notebook" data-mat-icon-namespace="lumi-symbols" fonticon="notebook"></mat-icon>
+            </gem-icon>
+        </div>
+        <span class="mdc-list-item__content">
+            <span class="mat-mdc-list-item-unscoped-content mdc-list-item__primary-text">
+                <span _ngcontent-ng-c1750964080="" class="label-and-badge ng-star-inserted">
+                    <span _ngcontent-ng-c1750964080="" class="glh-item-title title-text gds-body-l"></span>
+                </span>
+            </span>
+        </span>
+        <div _ngcontent-ng-c1750964080="" matlistitemmeta=""
+            class="mat-mdc-list-item-meta mdc-list-item__end trailing-content gmat-override"></div>
+        <div class="mat-focus-indicator"></div>
+    </a>
+    <div _ngcontent-ng-c1750964080="" class="hovered-trailing-content visible ng-star-inserted">
+        <gem-icon-button
+            _ngcontent-ng-c2695691369="" type="onSurface" theme="lm" data-test-id="actions-menu-button"
+            class="mat-mdc-menu-trigger gem-conversation-actions-menu-button gem-button gem-button-badge-size-small gem-button-size-small gem-button-type-on-surface lm-enabled is-mobile"
+            _nghost-ng-c3144634625="" aria-haspopup="menu" aria-expanded="false">
+            <button _ngcontent-ng-c3144634625=""
+                maticonbutton="" matbadgeposition="after"
+                class="glh-item-button mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-badge mat-unthemed _mat-animation-noopable mat-badge-overlap mat-badge-above mat-badge-after mat-badge-small mat-badge-hidden ng-star-inserted"
+                mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="mat-mdc-button-ripple"
+                mat-ripple-loader-centered="" aria-label="More options for <Chat_Title_Goes_Here>">
+                <span class="mat-mdc-button-persistent-ripple mdc-icon-button__ripple"></span>
+                <gem-icon _ngcontent-ng-c3144634625="" _nghost-ng-c2750365986="">
+                    <mat-icon _ngcontent-ng-c2750365986="" role="img"
+                        class="mat-icon notranslate lm-icon-xl lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted"
                         aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="more_vert"
                         data-mat-icon-namespace="lumi-symbols" fonticon="more_vert"></mat-icon>
                 </gem-icon>

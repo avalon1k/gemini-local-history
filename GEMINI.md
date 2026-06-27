@@ -109,4 +109,4 @@
 - Stats: ~3.5k LOC (JS, comments excluded) | ~430 hours invested.
 - Stability: High. Scraping, styling preservation, sidebar integration, view swapping, notebook chat integration, and local IndexedDB search are all fully recovered, stabilized, and functional.
   Architecture is in an end-game state. No more big refactors necessary.
-- Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export).
+- Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export, initial onboarding overlay).

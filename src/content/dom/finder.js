@@ -79,18 +79,6 @@ export function searchWindowContainer() {
 }
 
 /**
- * Finds the bard-sidenav-content element.
- * Used by viewStyles.js to toggle flicker shielding.
- * @returns {HTMLElement | null}
- */
-export function chatSidenavContent() {
-    const el = document.querySelector(
-        Selectors.Gemini.CHAT_STAGE_SIDENAV_CONTENT,
-    );
-    return el instanceof HTMLElement ? el : null;
-}
-
-/**
  * Finds the native .chat-history element.
  * @returns {HTMLElement | null}
  */
@@ -124,7 +112,9 @@ export function activityAnchor() {
  * @returns {HTMLElement | null}
  */
 export function notebookTitle() {
-    const el = document.querySelector('[data-test-id="project-name"]');
+    const el = document.querySelector(
+        '[data-test-id="edu-notebook-project-name"]',
+    );
     if (!(el instanceof HTMLElement)) return null;
     if (!el.textContent.trim()) return null;
     return el;

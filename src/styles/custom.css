@@ -120,6 +120,35 @@ a.glh-selected .glh-item-title {
         var(--gds-type-scale-default-rond);
 }
 
+@media (max-width: 959px) {
+    a.glh-selected .glh-item-title {
+        --gds-type-scale-default-rond: var(
+            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-font-rond
+        );
+        font-size: var(
+            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-font-size
+        );
+        font-weight: var(
+            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-font-weight
+        );
+        letter-spacing: var(
+            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-font-tracking
+        );
+        line-height: var(
+            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-line-height
+        );
+        --gds-type-scale-default-wdth: var(
+            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-font-width
+        );
+        --gds-type-scale-default-wght: var(
+            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-font-wght
+        );
+        font-variation-settings:
+            var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
+            var(--gds-type-scale-default-rond), var(--gds-type-scale-default-wght);
+    }
+}
+
 a.glh-selected
     ~ .hovered-trailing-content
     .gem-conversation-actions-menu-button {

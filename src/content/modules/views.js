@@ -6,6 +6,14 @@ import * as ViewStyles from "content/dom/viewStyles.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
+// TODO @priority(low):
+// model-response buttons (like, dislike, etc) are broken in archive views.
+// I have no idea how this is possible. My guess is a custom.css regression
+//
+//  OHhhhh. It's from mobile.
+//  when you save a chat on mobile, it has different size action buttons.
+//  Not sure if I will fix it or not.
+
 /**
  * @typedef {"" | "LIVE" | "ARCHIVE"} ViewMode
  */

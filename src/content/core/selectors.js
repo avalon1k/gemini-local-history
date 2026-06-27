@@ -41,12 +41,14 @@ export const Gemini = Object.freeze({
     INPUT_CONTAINER: "chat-window input-container",
     INPUT_FIELDSET: "input-container fieldset.input-area-container",
 
+    CHAT_STAGE_ABOVE_WINDOW_DESKTOP: "bard-sidenav-content",
+    CHAT_STAGE_ABOVE_WINDOW_MOBILE: ".main-content .content-container",
+    CHAT_STAGE_WINDOW: "chat-window-content",
     CHAT_STAGE_SCROLLER:
         'infinite-scroller[data-test-id="chat-history-container"]',
     CHAT_STAGE_HISTORY: "#chat-history",
     CHAT_STAGE_AUTOSUGGEST_SCRIM: ".autosuggest-scrim",
     CHAT_STAGE_TURN_CONTAINER: ".conversation-container",
-    CHAT_STAGE_SIDENAV_CONTENT: "bard-sidenav-content",
 
     MODEL_RESPONSE_THUMB_UP_BUTTON: 'mat-icon[data-mat-icon-name="thumb_up"]',
     MODEL_RESPONSE_SOURCE_SIGNAL: "sources-sidebar-button",

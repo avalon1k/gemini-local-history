@@ -322,11 +322,14 @@ export async function navigateToChat(chatUrl) {
 
             ViewStyles.toggleViewFlicker(true);
 
-            // Delete the stale notebook chat history to prevent the observer from binding to it during the transition
+            // Delete the full chat window to prevent the observer from binding to it during the transition
             if (isNotebookSetupUrl(window.location.href)) {
                 document
-                    .querySelector(Selectors.Gemini.CHAT_STAGE_HISTORY)
+                    .querySelector(Selectors.Gemini.CHAT_STAGE_WINDOW)
                     ?.remove();
+
+                // clearing Notebooks.isActive so handleNavigation doesn't hit isNewChat → return on the internal /app push
+                State.Notebooks.title = "";
             }
 
             // We go to "/app" or "/app/<hash>" to get the elements we need to re-build the wrapper DOM

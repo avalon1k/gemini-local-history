@@ -6,12 +6,21 @@ import * as Utils from "content/core/utils.js";
 import { Logger } from "content/core/logger.js";
 
 /**
- * Makes the main view not flicker when navigating from non-app -> app.
- * @param {boolean} hide
- * @returns {void}
+ * Toggles a CSS class that prevents flicker when switching
+ * between the non‑app and app views (mobile & desktop).
+ *
+ * @param {boolean} hide – `true` to hide (add the class), `false` to show.
  */
 export function toggleViewFlicker(hide) {
-    Find.chatSidenavContent()?.classList.toggle("glh-flicker-hidden", hide);
+    const target =
+        document.querySelector(
+            Selectors.Gemini.CHAT_STAGE_ABOVE_WINDOW_DESKTOP,
+        ) || // desktop
+        document.querySelector(Selectors.Gemini.CHAT_STAGE_ABOVE_WINDOW_MOBILE); // mobile
+
+    if (target) {
+        target.classList.toggle("glh-flicker-hidden", hide);
+    }
 }
 
 /**
