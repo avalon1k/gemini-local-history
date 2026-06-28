@@ -471,6 +471,26 @@ export async function toggleNotebookPin(url) {
 }
 
 /**
+ * Clears all object stores. Called by the purge flow initiated from the popup.
+ * @returns {Promise<void>}
+ */
+export async function purgeAll() {
+    await db.transaction(
+        "rw",
+        [db.chats, db.notebookChats, db.turns, db.styles],
+        async () => {
+            await Promise.all([
+                db.chats.clear(),
+                db.notebookChats.clear(),
+                db.turns.clear(),
+                db.styles.clear(),
+            ]);
+        },
+    );
+    await persistStats();
+}
+
+/**
  * Returns total counts of all chats (regular + notebook) and turns across all accounts.
  * @returns {Promise<{chats: number, turns: number}>}
  */

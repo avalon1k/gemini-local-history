@@ -58,9 +58,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         browser.storage.onChanged.addListener(async (changes, areaName) => {
             if (areaName !== "local") return;
-            if ("EXTENSION_STATUS" in changes) {
-                await updateExtensionUI();
-            }
+            if ("EXTENSION_STATUS" in changes) await updateExtensionUI();
+            if ("GLH_STATS" in changes) await updateStatsUI();
         });
     } catch (e) {
         console.error("Popup: Failed to load state", e);
@@ -72,7 +71,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         await updateExtensionUI();
     });
 
-    // Purge modal — UI only, no logic yet
+    // Purge modal
     document.getElementById("purge-btn").addEventListener("click", () => {
         purgeModal.classList.add("open");
     });
@@ -80,4 +79,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("cancel-purge").addEventListener("click", () => {
         purgeModal.classList.remove("open");
     });
+
+    document
+        .getElementById("confirm-purge")
+        .addEventListener("click", async () => {
+            await browser.storage.local.set({ GLH_PURGE_REQUESTED: true });
+            purgeModal.classList.remove("open");
+        });
 });

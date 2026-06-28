@@ -40,8 +40,9 @@ async function bootstrap() {
         await browser.storage.local.set({ [activityKey]: activityStatus });
     }
 
-    // 3. Attach Storage Listener
+    // 3. Attach Storage Listeners
     Lifecycle.setupLocalStorageListener();
+    Lifecycle.setupPurgeListener();
 
     // 4. activity OFF and extension ON
     const shouldRun = !activityStatus && extensionStatus;

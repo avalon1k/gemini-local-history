@@ -1,5 +1,4 @@
 /* viewStyles.js */
-import * as Find from "content/dom/finder.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Templates from "content/core/templates.js";
 import * as Utils from "content/core/utils.js";

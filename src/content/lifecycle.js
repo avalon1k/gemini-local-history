@@ -151,6 +151,35 @@ export async function extensionStatus() {
 }
 
 /**
+ * Checks for a pending purge request and executes it if found.
+ * Resets the flag after purging so the listener doesn't re-trigger.
+ * @returns {Promise<void>}
+ */
+async function checkAndPurge() {
+    const { GLH_PURGE_REQUESTED } = await browser.storage.local.get(
+        "GLH_PURGE_REQUESTED",
+    );
+    if (!GLH_PURGE_REQUESTED) return;
+    await Db.purgeAll();
+    await browser.storage.local.remove("GLH_PURGE_REQUESTED");
+}
+
+/**
+ * Performs an initial purge check, then listens for future purge requests from the popup.
+ * Registered unconditionally at bootstrap — purge should work regardless of extension state.
+ * @returns {Promise<void>}
+ */
+export async function setupPurgeListener() {
+    await checkAndPurge();
+
+    browser.storage.onChanged.addListener(async (changes, area) => {
+        if (area !== "local") return;
+        if (!changes.GLH_PURGE_REQUESTED?.newValue) return;
+        await checkAndPurge();
+    });
+}
+
+/**
  * Returns the current activity status.
  * @returns {Promise<boolean>} - true if Activity is ON (no nagBox), false if OFF (nagBox found)
  */
