@@ -3,17 +3,11 @@ import * as RelativeFind from "content/dom/relativeFinder.js";
 import * as Events from "content/core/events.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Utils from "content/core/utils.js";
+import * as Find from "content/dom/finder.js";
 import { State } from "content/core/state.js";
 
 /** @type {boolean} */
 let activityStatusLock = false;
-
-/**
- * Tracks confirm buttons that have already been processed to avoid
- * attaching duplicate listeners.
- * @type {WeakSet<HTMLElement>}
- */
-let processedConfirmButtons = new WeakSet();
 
 /**
  * Detects sidebar open/close via class changes on the infiniteScroller.
@@ -39,29 +33,25 @@ export function sidebarMutation(infiniteScroller) {
 }
 
 /**
- * Detects activity status changes by observing the addition or removal of the native .chat-history.
+ * Detects activity status changes by reading the nagBox state on any sidebar scroller mutation.
  *
- * When activity is OFF, Gemini inserts the native .chat-history container (containing the nagBox)
- * directly into the sidebar scroller. When activity is ON, it removes it.
+ * Previously relied on .chat-history being added/removed from the scroller, but Gemini changed
+ * this — .chat-history now stays in the DOM and is toggled via CSS/attributes instead.
+ * We use Find.nagBox() as ground truth on any mutation and compare against the stored value.
+ * The lock + value-equality guard make it safe to call on every sidebar child mutation.
  *
- * @param {HTMLElement} el - The added or removed element.
  * @returns {Promise<void>}
  */
-export async function activityMutation(el) {
+export async function activityMutation() {
     if (activityStatusLock) return;
-
-    // Target only the native chat history container direct child
-    if (!el.classList.contains("chat-history")) return;
-
     activityStatusLock = true;
 
-    // Detached (isConnected is false) -> activity is ON (true)
-    // Attached (isConnected is true)  -> activity is OFF (false)
-    const currentStatus = !el.isConnected;
+    const currentStatus = !Find.nagBox(); // true = activity ON, false = activity OFF
 
-    // Clean up hidden wrapper classes when the native history is added (activity OFF)
-    if (el.isConnected) {
-        Utils.removeElementsByClass("glh-activity-hidden");
+    // Optional: Fully clean up sidebar elements when activity goes OFF -> ON
+    // (gemini removes all infinite-scroller > .chat-history already for us)
+    if (currentStatus) {
+        Utils.removeElementsByClass("glh-cleanup-sidebar");
     }
 
     const activityKey = `ACTIVITY_STATUS_${State.Session.email}`;
@@ -76,23 +66,6 @@ export async function activityMutation(el) {
     await browser.storage.local.set({ [activityKey]: currentStatus });
 
     activityStatusLock = false;
-}
-
-/**
- * Detects if the new chat dialog has been opened within the overlay container,
- * and dispatches a DOM_NEW_CHAT_DIALOG_FOUND event with the confirm button if so.
- * @param {HTMLElement} overlayContainer - The Angular CDK overlay container.
- * @returns {void}
- */
-export function overlayMutation(overlayContainer) {
-    const confirmBtn = RelativeFind.confirmButton(overlayContainer);
-    if (!confirmBtn) return;
-
-    if (processedConfirmButtons.has(confirmBtn)) return;
-    processedConfirmButtons.add(confirmBtn);
-
-    const msg = "Gemini Local History: NEW_CHAT_DIALOG_EVENT_FOUND Dispatched";
-    Events.dispatch(Events.Type.DOM_NEW_CHAT_DIALOG_FOUND, { confirmBtn }, msg);
 }
 
 /**

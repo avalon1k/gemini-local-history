@@ -162,9 +162,6 @@ export async function handleNavigation(url) {
             });
 
             if (isNewChat) {
-                // TODO @priority(medium): [LIVE] badge on notebook chats are not disappearing on this case.
-                // - make notebook chat
-                // - click "New Chat"
                 return; // Do not fall through. No other routing conditions can be valid.
             }
         }
@@ -367,8 +364,6 @@ export async function navigateToChat(chatUrl) {
                 return;
             }
         }
-
-        // TODO @priority(high): notebook chat archives are not rendering.
 
         const mode =
             chatUrl === State.Nav.liveViewUrl

@@ -1,6 +1,9 @@
 /* src/content/core/templates.js */
 
 export const Sidebar = {
+    // TODO: make both <expandable-section> arrows appear at all times instead of on :hover
+    // "Local Notebooks" and "Local History"
+
     SHIMMED_SIDEBAR: `
     <div class="glh-cleanup-sidebar">
 <expandable-section id="glh-sidebar-shim" _ngcontent-ng-c942779932="" data-test-id="chats-expandable-section" storagekey="chats"
