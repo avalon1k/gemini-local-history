@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
     const statsValue = document.getElementById("stats-value");
     const enabledValue = document.getElementById("enabled-value");
+    const purgeModal = document.getElementById("purge-modal");
     /** @type {HTMLInputElement} */
     const toggle = document.querySelector("#extension-toggle");
 
@@ -57,5 +58,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     toggle.addEventListener("change", async () => {
         await browser.storage.local.set({ EXTENSION_STATUS: toggle.checked });
         await updateExtensionUI();
+    });
+
+    // Purge modal — UI only, no logic yet
+    document.getElementById("purge-btn").addEventListener("click", () => {
+        purgeModal.classList.add("open");
+    });
+
+    document.getElementById("cancel-purge").addEventListener("click", () => {
+        purgeModal.classList.remove("open");
     });
 });

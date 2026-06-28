@@ -281,6 +281,106 @@ input:checked + .slider:before {
     color: var(--text-secondary);
 }
 
+/* Purge Button */
+.purge-btn {
+    font-family: "Outfit", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--status-red);
+    background: transparent;
+    border: 1px solid rgba(247, 118, 142, 0.3);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.purge-btn:hover {
+    background: rgba(247, 118, 142, 0.1);
+    border-color: rgba(247, 118, 142, 0.6);
+}
+
+/* Purge Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 16, 26, 0.8);
+    backdrop-filter: blur(2px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal {
+    background: var(--surface-color);
+    border: 1px solid rgba(247, 118, 142, 0.25);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.modal-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.btn-cancel,
+.btn-confirm-purge {
+    font-family: "Outfit", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 8px 0;
+    cursor: pointer;
+    flex: 1;
+    transition: all 0.2s ease;
+}
+
+.btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+}
+
+.btn-cancel:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+}
+
+.btn-confirm-purge {
+    background: rgba(247, 118, 142, 0.15);
+    border: 1px solid rgba(247, 118, 142, 0.4);
+    color: var(--status-red);
+}
+
+.btn-confirm-purge:hover {
+    background: rgba(247, 118, 142, 0.25);
+    border-color: rgba(247, 118, 142, 0.7);
+}
+
 footer {
     margin-top: 24px;
     text-align: center;

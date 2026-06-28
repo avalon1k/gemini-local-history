@@ -72,9 +72,9 @@
             <!-- Card 1: Local History Stats -->
             <div class="status-card highlight">
                 <div class="status-text">
-                    <span class="status-label">Local History</span>
                     <span id="stats-value" class="status-value">0 chats · 0 turns</span>
                 </div>
+                <button class="purge-btn" id="purge-btn">Purge</button>
             </div>
 
             <!-- Card 2: Enable Toggle -->
@@ -129,6 +129,18 @@
             <p>Data is stored locally in IndexedDB.</p>
         </footer>
     </div>
+    <!-- Purge Confirmation Modal -->
+    <div class="modal-overlay" id="purge-modal">
+        <div class="modal">
+            <h2 class="modal-title">Purge all history?</h2>
+            <p class="modal-desc">This permanently deletes all locally saved chats and turns. This cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancel-purge">Cancel</button>
+                <button class="btn-confirm-purge" id="confirm-purge">Purge</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module" src="popup.js"></script>
 </body>
 
