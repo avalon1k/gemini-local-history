@@ -769,5 +769,4 @@ export const Icons = {
     <!-- Right Side: Shaded Silver White -->
     <path fill="#E2E8F0" d="M 256,151 Q 256,256 361,256 Q 256,256 256,361 Z" />
 </svg>`,
-
 };

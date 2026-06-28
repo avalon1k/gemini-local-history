@@ -144,8 +144,10 @@ a.glh-selected .glh-item-title {
             --gem-sys-typography-type-scale-emphasized--emphasized-body-l-font-wght
         );
         font-variation-settings:
-            var(--gds-type-scale-default-wdth), var(--gds-type-scale-default-slnt),
-            var(--gds-type-scale-default-rond), var(--gds-type-scale-default-wght);
+            var(--gds-type-scale-default-wdth),
+            var(--gds-type-scale-default-slnt),
+            var(--gds-type-scale-default-rond),
+            var(--gds-type-scale-default-wght);
     }
 }
 

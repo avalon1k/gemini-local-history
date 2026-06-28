@@ -1,6 +1,5 @@
 /* popup.js */
 document.addEventListener("DOMContentLoaded", async () => {
-    const statsValue = document.getElementById("stats-value");
     const enabledValue = document.getElementById("enabled-value");
     const purgeModal = document.getElementById("purge-modal");
     /** @type {HTMLInputElement} */
@@ -23,7 +22,10 @@ document.addEventListener("DOMContentLoaded", async () => {
      */
     async function updateStatsUI() {
         const { chats, turns } = await getStats();
-        statsValue.textContent = `${chats.toLocaleString()} chats · ${turns.toLocaleString()} turns`;
+        const chatsCount = document.getElementById("chats-count");
+        const turnsCount = document.getElementById("turns-count");
+        if (chatsCount) chatsCount.textContent = chats.toLocaleString();
+        if (turnsCount) turnsCount.textContent = turns.toLocaleString();
     }
 
     /**
@@ -37,7 +39,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         toggle.checked = extensionStatus;
         enabledValue.textContent = extensionStatus ? "Enabled" : "Disabled";
-        enabledValue.style.color = extensionStatus ? "#7aa2f7" : "#a9b1d6";
+
+        const toggleCard = document.getElementById("toggle-card");
+        if (toggleCard) {
+            if (extensionStatus) {
+                toggleCard.classList.add("is-enabled");
+                toggleCard.classList.remove("is-disabled");
+            } else {
+                toggleCard.classList.remove("is-enabled");
+                toggleCard.classList.add("is-disabled");
+            }
+        }
     }
 
     // Initial load
