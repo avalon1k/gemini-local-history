@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      */
     async function getStats() {
         const { GLH_STATS } = await browser.storage.local.get("GLH_STATS");
-        return GLH_STATS ?? { chats: 0, turns: 0 };
+        return GLH_STATS ?? { chats: 0, turns: 0 }; // TODO @priority(medium): make this display "Syncing with page" instead of chat counts if no GLH_STATS were found.
     }
 
     /**

@@ -209,20 +209,13 @@ export function initSidebar(infiniteScroller) {
     // Sync from other tabs
     Events.onBroadcast("SIDEBAR", async (data) => {
         if (data.mode !== Events.Mode.BROADCAST_SYNC_HISTORY) return;
+        await syncHistory(infiniteScroller, data?.deletedUrl);
+    });
 
-        if (data?.deletedUrl) {
-            MenuActions.handleChatDeletion(data.deletedUrl);
-        }
-
-        // New turn scraped in another tab — re-render sidebar to show it.
-        Logger.Sidebar.LOG_BROADCAST_SYNC();
-        if (RelativeFind.isSidebarOpen(infiniteScroller)) {
-            await renderLocal(infiniteScroller);
-            // If we closed sidebar while on viewing an archive, we need to re-select it
-            if (Views.onArchive()) {
-                setSidebarItemAsSelectedByUrl(State.Nav.currentViewUrl);
-            }
-        }
+    // Sync for the current tab after a full DB purge
+    Events.listenGroup("SIDEBAR", Events.Type.APP_DB_PURGE, async (e) => {
+        const { deletedUrl } = /** @type {CustomEvent} */ (e).detail;
+        await syncHistory(infiniteScroller, deletedUrl);
     });
 
     // Sidebar item clicks — handles both chat and notebook items via shared .glh-item class
@@ -552,6 +545,28 @@ function checkNewChatButtonState() {
         // disable "New Chat" button on live view (without active chat)
         if (isNewChat && btnEnabled) {
             ViewStyles.toggleNewChatButton(btn, false);
+        }
+    }
+}
+
+/**
+ * Shared handler for cross-tab broadcast and same-tab purge.
+ * Re-renders the sidebar and resets state for a deleted/purged URL.
+ * @param {HTMLElement} infiniteScroller
+ * @param {string?} [deletedUrl]
+ * @returns {Promise<void>}
+ */
+async function syncHistory(infiniteScroller, deletedUrl) {
+    if (deletedUrl) {
+        MenuActions.handleChatDeletion(deletedUrl);
+    }
+
+    Logger.Sidebar.LOG_BROADCAST_SYNC();
+    if (RelativeFind.isSidebarOpen(infiniteScroller)) {
+        await renderLocal(infiniteScroller);
+        // If we closed sidebar while on viewing an archive, we need to re-select it
+        if (Views.onArchive()) {
+            setSidebarItemAsSelectedByUrl(State.Nav.currentViewUrl);
         }
     }
 }

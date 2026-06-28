@@ -472,13 +472,23 @@ export async function toggleNotebookPin(url) {
 
 /**
  * Clears all object stores. Called by the purge flow initiated from the popup.
- * @returns {Promise<void>}
+ * Uses the IDB transaction as a cross-tab lock — only the first tab to acquire
+ * rw on all stores will find data; subsequent tabs see empty tables and bail.
+ * @returns {Promise<boolean>} true if data was deleted, false if already empty.
  */
 export async function purgeAll() {
+    let hadData = false;
     await db.transaction(
         "rw",
         [db.chats, db.notebookChats, db.turns, db.styles],
         async () => {
+            const total =
+                (await db.chats.count()) +
+                (await db.notebookChats.count()) +
+                (await db.turns.count()) +
+                (await db.styles.count());
+            if (total === 0) return;
+            hadData = true;
             await Promise.all([
                 db.chats.clear(),
                 db.notebookChats.clear(),
@@ -487,7 +497,8 @@ export async function purgeAll() {
             ]);
         },
     );
-    await persistStats();
+    if (hadData) await persistStats();
+    return hadData;
 }
 
 /**

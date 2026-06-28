@@ -160,8 +160,22 @@ async function checkAndPurge() {
         "GLH_PURGE_REQUESTED",
     );
     if (!GLH_PURGE_REQUESTED) return;
-    await Db.purgeAll();
+    const didPurge = await Db.purgeAll();
     await browser.storage.local.remove("GLH_PURGE_REQUESTED");
+
+    // IDB transaction serialization ensures only one tab finds data to delete.
+    // The others return false here and skip broadcasting.
+    if (!didPurge) return;
+
+    const currentUrl = State.Nav.currentViewUrl;
+
+    // Notify other tabs — BroadcastChannel does not echo to sender
+    Events.broadcast(Events.Mode.BROADCAST_SYNC_HISTORY, {
+        deletedUrl: currentUrl,
+    });
+
+    // Drive the current tab directly
+    Events.dispatch(Events.Type.APP_DB_PURGE, { deletedUrl: currentUrl });
 }
 
 /**
