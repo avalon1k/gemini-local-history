@@ -212,17 +212,26 @@ main {
 }
 
 #stats-card .purge-btn {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(8px);
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#stats-card:hover .purge-btn {
     opacity: 1;
     pointer-events: auto;
     transform: translateX(0);
 }
+
+@media (hover: hover) {
+    #stats-card .purge-btn {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(8px);
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #stats-card:hover .purge-btn {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+    }
+}
+
 
 /* Purge Button */
 .purge-btn {
