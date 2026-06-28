@@ -111,23 +111,19 @@ export function removeBrowserListener() {
  * @returns {void}
  */
 export function setupLocalStorageListener() {
-    // TODO: need to store activity with email
-    // Because currently, if you have 2 tabs open, one activity OFF and one activity ON, they will interfere with each other
-
     browser.storage.onChanged.addListener(async (changes, area) => {
         if (area !== "local") return;
 
+        const activityKey = `ACTIVITY_STATUS_${State.Session.email}`;
+
+        // Only react to changes relevant to this user's activity or the global extension toggle
+        if (!(activityKey in changes) && !("EXTENSION_STATUS" in changes))
+            return;
+
         const {
             EXTENSION_STATUS: extensionStatus = true,
-            ACTIVITY_STATUS: activityStatus,
-        } = await browser.storage.local.get([
-            "EXTENSION_STATUS",
-            "ACTIVITY_STATUS",
-        ]);
-
-        // TODO: I'm seeing this log when I don't change activityStatus or extensionStatus
-        // Its only happening when I create a second tab of gemini
-        // My guard in detector.js SHOULD be preventing this. Its not.
+            [activityKey]: activityStatus,
+        } = await browser.storage.local.get(["EXTENSION_STATUS", activityKey]);
 
         Logger.Lifecycle.LOG_STATUS_CHANGE({ extensionStatus, activityStatus });
 
@@ -141,12 +137,12 @@ export function setupLocalStorageListener() {
         } else if (!isRunning && shouldRun) {
             startExtension();
         }
-        // TODO: ^^^ we are thankfully dodging this condition because its (`isRunning` && `shouldRun`)
     });
 }
 
 /**
  * Returns the current extension enabled status from storage.
+ * EXTENSION_STATUS is global (not email-scoped) — one toggle applies across all accounts.
  * @returns {Promise<boolean>}
  */
 export async function extensionStatus() {

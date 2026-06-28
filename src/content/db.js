@@ -116,7 +116,7 @@ export async function initDB() {
 export async function saveChatTurn(chatData, turnData) {
     const now = Date.now();
 
-    return await db.transaction("rw", [db.chats, db.turns], async () => {
+    await db.transaction("rw", [db.chats, db.turns], async () => {
         // 1. Update/Create Chat Metadata
         const existingChat = await db.chats.get(chatData.url);
 
@@ -162,6 +162,8 @@ export async function saveChatTurn(chatData, turnData) {
             .delete();
         // <-------------------------------------------------------------------------------------->
     });
+
+    await persistStats();
 }
 
 /**
@@ -265,6 +267,7 @@ export async function deleteFullChat(url) {
             await db.turns.where("url").equals(url).delete();
             await db.chats.delete(url);
         });
+        await persistStats();
         return true;
     } catch {
         return false;
@@ -351,57 +354,55 @@ export async function getAllTurns() {
 export async function saveNotebookChatTurn(chatData, turnData) {
     const now = Date.now();
 
-    return await db.transaction(
-        "rw",
-        [db.notebookChats, db.turns],
-        async () => {
-            // 1. Update/Create NotebookChat Metadata
-            const existingChat = await db.notebookChats.get(chatData.url);
+    await db.transaction("rw", [db.notebookChats, db.turns], async () => {
+        // 1. Update/Create NotebookChat Metadata
+        const existingChat = await db.notebookChats.get(chatData.url);
 
-            await db.notebookChats.put({
-                url: chatData.url,
+        await db.notebookChats.put({
+            url: chatData.url,
+            timestamp: now,
+            title: existingChat?.title || chatData.title,
+            notebookTitle:
+                existingChat?.notebookTitle || chatData.notebookTitle,
+            email: chatData.email,
+            styleIds: existingChat?.styleIds ?? [],
+        });
+
+        // 2. Upsert the Turn (shared turns table, same logic as saveChatTurn)
+        const match = await db.turns
+            .where("[url+turnIndex]")
+            .equals([chatData.url, turnData.turnIndex])
+            .first();
+
+        if (match) {
+            await db.turns.update(match.id, {
                 timestamp: now,
-                title: existingChat?.title || chatData.title,
-                notebookTitle:
-                    existingChat?.notebookTitle || chatData.notebookTitle,
-                email: chatData.email,
-                styleIds: existingChat?.styleIds ?? [],
+                outerHtml: turnData.outerHtml,
+                promptText: turnData.promptText,
+                responseText: turnData.responseText,
             });
+        } else {
+            await db.turns.add({
+                url: chatData.url,
+                turnIndex: turnData.turnIndex,
+                timestamp: now,
+                outerHtml: turnData.outerHtml,
+                promptText: turnData.promptText,
+                responseText: turnData.responseText,
+            });
+        }
 
-            // 2. Upsert the Turn (shared turns table, same logic as saveChatTurn)
-            const match = await db.turns
-                .where("[url+turnIndex]")
-                .equals([chatData.url, turnData.turnIndex])
-                .first();
+        // Prune stale future turns from edited prompt branches
+        await db.turns
+            .where("[url+turnIndex]")
+            .between(
+                [chatData.url, turnData.turnIndex + 1],
+                [chatData.url, 999999],
+            )
+            .delete();
+    });
 
-            if (match) {
-                await db.turns.update(match.id, {
-                    timestamp: now,
-                    outerHtml: turnData.outerHtml,
-                    promptText: turnData.promptText,
-                    responseText: turnData.responseText,
-                });
-            } else {
-                await db.turns.add({
-                    url: chatData.url,
-                    turnIndex: turnData.turnIndex,
-                    timestamp: now,
-                    outerHtml: turnData.outerHtml,
-                    promptText: turnData.promptText,
-                    responseText: turnData.responseText,
-                });
-            }
-
-            // Prune stale future turns from edited prompt branches
-            await db.turns
-                .where("[url+turnIndex]")
-                .between(
-                    [chatData.url, turnData.turnIndex + 1],
-                    [chatData.url, 999999],
-                )
-                .delete();
-        },
-    );
+    await persistStats();
 }
 
 /**
@@ -438,6 +439,7 @@ export async function deleteFullNotebookChat(url) {
             await db.turns.where("url").equals(url).delete();
             await db.notebookChats.delete(url);
         });
+        await persistStats();
         return true;
     } catch {
         return false;
@@ -466,6 +468,29 @@ export async function toggleNotebookPin(url) {
     const newPinnedState = !chat.pinned;
     await db.notebookChats.update(url, { pinned: newPinnedState });
     return newPinnedState;
+}
+
+/**
+ * Returns total counts of all chats (regular + notebook) and turns across all accounts.
+ * @returns {Promise<{chats: number, turns: number}>}
+ */
+export async function getStats() {
+    const [chats, notebookChats, turns] = await Promise.all([
+        db.chats.count(),
+        db.notebookChats.count(),
+        db.turns.count(),
+    ]);
+    return { chats: chats + notebookChats, turns };
+}
+
+/**
+ * Persists current chat/turn counts to browser.storage.local so the popup
+ * can read them without message passing or an open Gemini tab.
+ * @returns {Promise<void>}
+ */
+async function persistStats() {
+    const stats = await getStats();
+    await browser.storage.local.set({ GLH_STATS: stats });
 }
 
 /**

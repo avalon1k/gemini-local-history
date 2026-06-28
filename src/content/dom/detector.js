@@ -64,15 +64,16 @@ export async function activityMutation(el) {
         Utils.removeElementsByClass("glh-activity-hidden");
     }
 
-    const storage = await browser.storage.local.get("ACTIVITY_STATUS");
-    const lastKnownStatus = storage.ACTIVITY_STATUS;
+    const activityKey = `ACTIVITY_STATUS_${State.Session.email}`;
+    const storage = await browser.storage.local.get(activityKey);
+    const lastKnownStatus = storage[activityKey];
 
     if (lastKnownStatus === currentStatus) {
         activityStatusLock = false;
         return;
     }
 
-    await browser.storage.local.set({ ACTIVITY_STATUS: currentStatus });
+    await browser.storage.local.set({ [activityKey]: currentStatus });
 
     activityStatusLock = false;
 }

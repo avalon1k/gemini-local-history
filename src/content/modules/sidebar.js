@@ -334,8 +334,9 @@ async function applyExpandedState(shim, storageKey) {
     // Defensive
     if (!expandableEl) return;
 
-    const data = await browser.storage.local.get("GLH_EXPANDED_SECTIONS");
-    const expandedSections = data.GLH_EXPANDED_SECTIONS || {};
+    const sectionsKey = `GLH_EXPANDED_SECTIONS_${State.Session.email}`;
+    const data = await browser.storage.local.get(sectionsKey);
+    const expandedSections = data[sectionsKey] || {};
 
     const isExpanded = expandedSections[storageKey] !== false;
 
@@ -380,12 +381,11 @@ async function handleExpandableClick(toggleBtn) {
     // Defensive
     if (!storageKey) return;
 
-    const data = await browser.storage.local.get("GLH_EXPANDED_SECTIONS");
-    const expandedSections = data.GLH_EXPANDED_SECTIONS || {};
+    const sectionsKey = `GLH_EXPANDED_SECTIONS_${State.Session.email}`;
+    const data = await browser.storage.local.get(sectionsKey);
+    const expandedSections = data[sectionsKey] || {};
     expandedSections[storageKey] = isExpanded;
-    await browser.storage.local.set({
-        GLH_EXPANDED_SECTIONS: expandedSections,
-    });
+    await browser.storage.local.set({ [sectionsKey]: expandedSections });
 }
 
 /**

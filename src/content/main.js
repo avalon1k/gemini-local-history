@@ -7,6 +7,11 @@ import { Logger } from "content/core/logger.js";
 
 Logger.Lifecycle.LOG_INJECTED(State.Session.instanceId);
 
+// TODO: "Clear all data for website" on *.google.com in firefox 151 also deletes gemini's IDB.
+// I don't know how to fix this, or if it's even possible.
+// Very annoying because clearing data for accounts.google.com will also affect GLH.
+// all subdomains are collateral damage.
+
 /**
  * Bootstraps the extension on page load.
  * Reads email, activity status, and extension status, then starts if conditions are met.
@@ -27,7 +32,13 @@ async function bootstrap() {
 
     // 2. Save State
     Logger.Lifecycle.LOG_ACTIVITY(activityStatus);
-    await browser.storage.local.set({ ACTIVITY_STATUS: activityStatus });
+
+    // Only write if changed — avoids triggering onChanged in other same-email tabs unnecessarily
+    const activityKey = `ACTIVITY_STATUS_${email}`;
+    const stored = await browser.storage.local.get(activityKey);
+    if (stored[activityKey] !== activityStatus) {
+        await browser.storage.local.set({ [activityKey]: activityStatus });
+    }
 
     // 3. Attach Storage Listener
     Lifecycle.setupLocalStorageListener();
