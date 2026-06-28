@@ -155,6 +155,7 @@ export async function handleNavigation(url) {
             Logger.Router.LOG_NOTEBOOK_STATE_RESET();
 
             State.Notebooks.title = "";
+            State.Nav.liveViewUrl = "";
 
             Events.dispatch(Events.Type.APP_DOM_DESTROYED, {
                 liveViewDestroyed: true,
@@ -210,6 +211,18 @@ export async function handleNavigation(url) {
         // Initialize notebook state
         Events.dispatch(Events.Type.NOTEBOOK_ROUTE_ENTERED, {});
         return;
+    }
+
+    // SAFE TO IGNORE THIS
+    //
+    // Recovery guard: re-initialize app observers if we're on an /app route but they've been torn down.
+    // Fixes case:
+    // - create notebook chat
+    // - click "New Chat"
+    // - click on archive -> #archiveView was destroyed due to gemini's buggy navigation hops.
+    if (onApp && !State.Observers.appActive) {
+        Logger.Router.LOG_APP_ROUTE_ENTERED();
+        Events.dispatch(Events.Type.APP_ROUTE_ENTERED, {});
     }
 }
 
