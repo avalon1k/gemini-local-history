@@ -10,10 +10,6 @@ import { Logger } from "content/core/logger.js";
 // CHORE: router.js should be moved out of core/
 // it has outgrown core/
 
-// TODO: Investigate edge case where user sends a chat on an stale/deleted hash.
-// We currently scrape this gracefully as a fresh chat, but we need to confirm whether it merges/upserts or duplicates in the DB.
-// NOTE: related bug at sidebar.js:469
-
 /**
  * ============================================================================
  * ⚠️ ROUTE DISPATCHER (MOST IMPORTANT & COMPLEX FUNCTION IN THE PROJECT) ⚠️
@@ -274,15 +270,15 @@ export function urlMatchesNewChat(url) {
  * @returns {void}
  */
 export function resetToLive() {
-    const url = window.location.href;
-
     // Reset navigation state
     State.Nav.liveViewUrl = "";
-    State.Nav.currentViewUrl = url;
+
+    // handles: live chat -> refresh tab -> click archive -> New Chat -> click archive again (passes guard: clickedUrl === currentViewUrl)
+    State.Nav.currentViewUrl = "/app"; // safe
 
     Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
         mode: Events.Mode.RESET_TO_LIVE,
-        url,
+        url: window.location.href,
     });
 }
 

@@ -26,7 +26,7 @@ export const State = {
          * Tracks unique URLs seen during turn scraping.
          * Used to gate APP_URL_UPDATE dispatches.
          */
-        uniqueUrls: new Set([window.location.href]),
+        uniqueUrls: new Set(),
 
         /**
          * Prevents sidebar double-click from firing a second navigation
