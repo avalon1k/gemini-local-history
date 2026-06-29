@@ -57,7 +57,7 @@
 │   ├── popup
 │   │   ├── popup.css          # Styling for the extension action popup
 │   │   ├── popup.html         # UI structure for the extension action popup
-│   │   └── popup.js           # Rebranded popup UI toggles and activity state monitoring
+│   │   └── popup.js           # Popup UI: extension toggle, live stats display, and purge button
 │   └── styles
 │       ├── cdk-overlay-vendor-dump.css
 │       ├── custom.css
@@ -91,9 +91,12 @@
 
 ### 🛠 Project Status
 
-- Current Phase: Notebooks Integration & Decoupled Refinement. Having established a resilient architecture, we extended support to Gemini's notebook interface and added local storage persistence for UI states alongside live indicators.
+- Current Phase: Popup Polish & Stability. Core feature set is complete and stable. Recent work has focused on the popup UI (stats, purge), fixing notebook/activity edge cases, and surface-level polish.
 
 - Recent Milestones (newest to oldest):
+    - **Popup Stats & Purge**: Redesigned popup to be NEW a midnight palette with live chat/turn counts (cached in `browser.storage.local` via `db.js::persistStats()`) and a Purge button with confirmation modal that clears all IndexedDB data, re-renders the sidebar, and syncs the reset across tabs.
+    - **Notebook & [LIVE] Badge Fixes**: Fixed notebook archive views not rendering and [LIVE] badge not clearing correctly after navigating away from a notebook chat via "New Chat".
+    - **Activity Sync Fix**: Simplified activity detection logic and fixed edge cases in lifecycle bootstrap/cleanup syncing.
     - **Sidebar "New Chat" Button Restoration**: Restored native "New chat" button behavior during archived views by dynamically toggling `inert`/`disabled` attributes and intercepting click propagation to bypass the confirmation dialog without utilizing mutation observers.
     - **Notebook Chat Support**: Implemented custom IndexedDB schema updates, scraping logic (`notebookScraper.js`), automated title capture, 3-dot action menu rendering, and navigation handling for Gemini's notebook-style interface.
     - **Architectural Overhaul**: Decomposed monolithic observers into isolated domains (`app`, `global`, `activity`) coordinated by an `AbortController`-backed event bus (`events.js`). Cleaned up global state to prevent race conditions and memory leaks.
@@ -106,7 +109,7 @@
 
 ### Additional
 
-- Stats: ~3.5k LOC (JS, comments excluded) | ~430 hours invested.
+- Stats: ~4k LOC (JS, comments excluded) | ~460 hours invested.
 - Stability: High. Scraping, styling preservation, sidebar integration, view swapping, notebook chat integration, and local IndexedDB search are all fully recovered, stabilized, and functional.
   Architecture is in an end-game state. No more big refactors necessary.
 - Future: fix known bugs (TODOs) and add few more features (dynamic sidebar scroll, bulk-delete, download/export, initial onboarding overlay).
