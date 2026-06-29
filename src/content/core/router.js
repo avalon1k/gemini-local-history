@@ -10,9 +10,6 @@ import { Logger } from "content/core/logger.js";
 // CHORE: router.js should be moved out of core/
 // it has outgrown core/
 
-// TODO: Investigate edge case where user sends a chat on an stale/deleted hash.
-// We currently scrape this gracefully as a fresh chat, but we need to confirm whether it merges/upserts or duplicates in the DB.
-
 /**
  * ============================================================================
  * ⚠️ ROUTE DISPATCHER (MOST IMPORTANT & COMPLEX FUNCTION IN THE PROJECT) ⚠️
