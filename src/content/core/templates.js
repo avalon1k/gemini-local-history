@@ -1,7 +1,7 @@
 /* src/content/core/templates.js */
 
 export const Sidebar = {
-    // TODO: make both <expandable-section> arrows appear at all times instead of on :hover
+    // TODO: make both <expandable-section> arrows appear at all times when then are collapsed instead of on :hover
     // "Local Notebooks" and "Local History"
 
     SHIMMED_SIDEBAR: `
