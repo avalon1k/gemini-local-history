@@ -6,7 +6,7 @@ import { Logger } from "content/core/logger.js";
 
 /**
  * Toggles a CSS class that prevents flicker when switching
- * between the non‑app and app views (mobile & desktop).
+ * between the non‑app and app views (mobile and desktop).
  *
  * @param {boolean} hide – `true` to hide (add the class), `false` to show.
  */
@@ -111,7 +111,7 @@ export async function showArchiveView(
  * @returns {void}
  */
 export function showLiveView(liveView, archiveView) {
-    // TODO: this should also scrollTo(), just like #archiveView
+    // TODO: switching back to #liveView should also scrollTo(), just like #archiveView
     archiveView.style.display = "none";
     liveView.style.display = "contents";
 }
@@ -193,9 +193,6 @@ export function toggleNewChatButton(btn, active) {
 }
 
 /**
- * TODO: this is flickering on archive -> /search -> archive
- * may be unavoidable.
- *
  * Returns whether the native "New chat" button is currently enabled.
  * @param {HTMLElement} btn
  * @returns {boolean}

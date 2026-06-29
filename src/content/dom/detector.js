@@ -87,6 +87,5 @@ export function turnMutation(el, liveView) {
     const components = RelativeFind.turnComponents(newestTurn);
     if (!components.userQuery || !components.modelResponse) return;
 
-    // TODO: this might need to be optimized. 100s of events can fire per second.
     Events.dispatch(Events.Type.DOM_TURN_MUTATION, { newestTurn });
 }

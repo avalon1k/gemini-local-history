@@ -7,10 +7,11 @@ import { Logger } from "content/core/logger.js";
 
 Logger.Lifecycle.LOG_INJECTED(State.Session.instanceId);
 
-// TODO: "Clear all data for website" on *.google.com in firefox 151 also deletes gemini's IDB.
+// NOTE: "Clear all data for website" on *.google.com in firefox 151 also deletes gemini's IDB.
 // I don't know how to fix this, or if it's even possible.
 // Very annoying because clearing data for accounts.google.com will also affect GLH.
 // all subdomains are collateral damage.
+// Needs documentation in the README
 
 /**
  * Bootstraps the extension on page load.

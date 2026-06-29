@@ -623,8 +623,7 @@ export const Overlay = {
 };
 
 // TODO @priority(medium): gemini replaced the search result and search recent items.
-// I need to rescrape them
-//
+// I need to rescrape them. Everything works still, but my templates are just slightly old UI.
 
 export const Search = {
     // <========= MOST RECENT CHATS (placeholder results) =======================================>

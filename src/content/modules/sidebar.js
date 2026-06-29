@@ -466,6 +466,11 @@ async function handleSidebarClick(e) {
         Logger.Sidebar.WARN_MISSING_URL();
         return;
     }
+    // TODO @priority(medium): theres a bug on this case:
+    // - create live chat
+    // - refresh tab
+    // - try to click that archive again -> fails because browser url is stuck to the old chat
+    // Hmm. I thought currentViewUrl started on "" which should handle this. That's weird.
     if (clickedUrl === State.Nav.currentViewUrl) {
         Logger.Sidebar.LOG_SAME_URL();
         return;
