@@ -65,6 +65,10 @@ export const Logger = {
             ),
         LOG_UNIQUE_URL: () =>
             console.log(`${p} Unique URL change event in scrapeAndSave`),
+        LOG_DUPLICATE_SKIPPED: () =>
+            console.log(
+                `${p} Duplicate scrape skipped — same modelResponse element.`,
+            ),
         WARN_BAD_SNAPSHOT: (snap) =>
             console.warn(`${p} turnSnapshot is not an HTMLElement.`, snap),
         WARN_MISSING_ELEMENTS: () =>

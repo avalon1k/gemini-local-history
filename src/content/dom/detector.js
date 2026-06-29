@@ -70,22 +70,25 @@ export async function activityMutation() {
 
 /**
  * Handle DOM mutations inside the live chat view.
+ * Dispatches the actually-mutated turn container rather than always the newest turn, so that
+ * future gemini features like:
+ * - prompt editing ↩
+ * - respose redo ↶
+ * - turn branching
+ * are routed correctly through the scraping pipeline.
+ * scrapeTurn.js::scrapedTurns is the dedup layer that decides whether the scrape is a no-op.
  * @param {HTMLElement} el - Mutated element.
- * @param {HTMLElement} liveView - The overall live view element.
  * @returns {void}
  */
-export function turnMutation(el, liveView) {
-    const newestTurn = RelativeFind.newestTurnContainer(liveView);
-    if (!newestTurn) return;
+export function turnMutation(el) {
+    const mutatedTurn = /** @type {HTMLElement | null} */ (
+        el.closest(Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER)
+    );
+    if (!mutatedTurn) return;
 
-    // Only respond to mutations within the newest turn
-    const isNewest =
-        el.closest(Selectors.Gemini.CHAT_STAGE_TURN_CONTAINER) === newestTurn;
-    if (!isNewest) return;
-
-    // Guard: Only start/restart the timer if the newest turn is fully initialized with both query and response (ignores Greeting/"New Chat")
-    const components = RelativeFind.turnComponents(newestTurn);
+    // Guard: Only start/restart the timer if the turn is fully initialized with both query and response (ignores Greeting/"New Chat")
+    const components = RelativeFind.turnComponents(mutatedTurn);
     if (!components.userQuery || !components.modelResponse) return;
 
-    Events.dispatch(Events.Type.DOM_TURN_MUTATION, { newestTurn });
+    Events.dispatch(Events.Type.DOM_TURN_MUTATION, { mutatedTurn });
 }

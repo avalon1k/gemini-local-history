@@ -33,8 +33,8 @@ export async function chatStageObserver() {
     signal.addEventListener("abort", destroyTurnSignal);
 
     const stopObserver = Utils.watchElement(liveView, {
-        onAttribute: (el) => Detect.turnMutation(el, liveView),
-        onAdded: (el) => Detect.turnMutation(el, liveView),
+        onAttribute: (el) => Detect.turnMutation(el),
+        onAdded: (el) => Detect.turnMutation(el),
         config: {
             attributes: true,
             childList: true,

@@ -7,11 +7,12 @@ import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
-// TODO: unexpected behavior on case:
-// - delete live chat from menu action in sidebar,
-//
-// It is re-scraping on tiny attribute changes, not when we send the next prompt.
-// Not sure if this is fixable or not without storing `prevTurnIndex` state.
+// Dedup guard:
+// - Same turn container + same `<model-response>` -> skip
+// - Same turn container + different `<model-response>` -> scrape (future Gemini redo, edit features)
+// - New turn container -> not in map -> scrape
+/** @type {WeakMap<HTMLElement, HTMLElement>} */
+const scrapedTurns = new WeakMap();
 
 // Gemini is so bugged (bad).
 // Now, when you cancel a prompt during streaming, it bugs your session.
@@ -65,6 +66,11 @@ export async function scrapeAndSave(turnContainer, url) {
             return;
         }
 
+        if (scrapedTurns.get(turnContainer) === modelResponse) {
+            Logger.ScrapeTurn.LOG_DUPLICATE_SKIPPED();
+            return;
+        }
+
         // Calculate the turnIndex relative to all turns currently in the DOM
         /** @type {HTMLElement[]} */
         const turnContainers = Array.from(
@@ -74,8 +80,9 @@ export async function scrapeAndSave(turnContainer, url) {
         );
 
         const turnIndex = turnContainers.indexOf(turnContainer);
+        // skip turns that no longer exist in the DOM.
+        // Turn found -> Timer debounce -> scrapeAndSave() but now on different route
         if (turnIndex === -1) {
-            // CHORE: this gets hit every single time I make a new chat from a live chat. It's safe, but it should probably be fixed.
             Logger.ScrapeTurn.WARN_NOT_IN_DOM();
             return;
         }
@@ -85,6 +92,7 @@ export async function scrapeAndSave(turnContainer, url) {
         const isNotebook = State.Notebooks.isActive;
 
         await saveTurnsInRange(turnContainers, turnIndex, url, isNotebook);
+        scrapedTurns.set(turnContainer, modelResponse);
 
         // This avoids sending unnecessary update events to sidebar.js
         if (!State.Nav.uniqueUrls.has(url)) {

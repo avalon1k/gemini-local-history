@@ -34,16 +34,16 @@ export function initTurnSignal(debounceMs = 800) {
         "APP",
         Events.Type.DOM_TURN_MUTATION,
         (/** @type {CustomEvent}*/ { detail }) => {
-            const { newestTurn } = detail;
+            const { mutatedTurn } = detail;
 
             // If we're already observing this turn, simply restart the timer
-            if (liveTurnContainer === newestTurn) {
+            if (liveTurnContainer === mutatedTurn) {
                 timer?.start(currentDebounceMs);
                 return;
             }
 
             // A brand new turn has started, initialize tracking
-            liveTurnContainer = newestTurn;
+            liveTurnContainer = mutatedTurn;
             liveTurnUrl = window.location.href;
             timer?.start(currentDebounceMs);
         },
