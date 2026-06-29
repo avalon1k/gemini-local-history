@@ -26,7 +26,12 @@ export async function startExtension() {
         await Db.initDB();
 
         // Seed initial URL state so we don't start on "" or stale value.
-        State.Nav.currentViewUrl = window.location.href;
+        // handles: live chat -> refresh tab -> click archive (passes guard: clickedUrl === currentViewUrl)
+        const href = window.location.href;
+        State.Nav.currentViewUrl =
+            Router.isAppUrl(href) && !Router.urlMatchesNewChat(href)
+                ? href.replace(/\/app.*/, "/app")
+                : href;
 
         // Setup /search listeners
         Search.setupListeners();
