@@ -10,6 +10,7 @@ import * as MenuActions from "content/modules/menuActions.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Find from "content/dom/finder.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
+import * as SidebarStyles from "content/dom/sidebarStyles.js";
 import * as Views from "content/modules/views.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
@@ -119,12 +120,14 @@ export function initSidebar(infiniteScroller) {
                       isMobileVP()
                           ? Templates.Sidebar.MOBILE_NOTEBOOK_ITEM
                           : Templates.Sidebar.NOTEBOOK_ITEM,
+                      true,
                   )
                 : createItem(
                       /** @type {ChatListRecord} */ (records[0]),
                       isMobileVP()
                           ? Templates.Sidebar.MOBILE_ITEM
                           : Templates.Sidebar.ITEM,
+                      false,
                   );
 
             itemList.prepend(newItem);
@@ -261,8 +264,11 @@ async function renderLocalNotebooks(infiniteScroller, isMobile) {
         ? Templates.Sidebar.MOBILE_NOTEBOOK_ITEM
         : Templates.Sidebar.NOTEBOOK_ITEM;
 
-    const shim = createFragmentFromRecords(records, shimTemplate, (record) =>
-        createItem(record, itemTemplate),
+    const shim = createFragmentFromRecords(
+        records,
+        shimTemplate,
+        (record) => createItem(record, itemTemplate, true),
+        "notebook",
     );
 
     const toggleBtn = /** @type {HTMLElement} */ (
@@ -297,8 +303,11 @@ async function renderLocalHistory(infiniteScroller, isMobile) {
         ? Templates.Sidebar.MOBILE_ITEM
         : Templates.Sidebar.ITEM;
 
-    const shim = createFragmentFromRecords(records, shimTemplate, (record) =>
-        createItem(record, itemTemplate),
+    const shim = createFragmentFromRecords(
+        records,
+        shimTemplate,
+        (record) => createItem(record, itemTemplate, false),
+        "history",
     );
 
     const toggleBtn = /** @type {HTMLElement} */ (
@@ -387,13 +396,15 @@ async function handleExpandableClick(toggleBtn) {
  * @param {ChatListRecord[] | NotebookChatListRecord[]} records
  * @param {string} shimTemplate
  * @param {function} itemFactory
+ * @param {"history"|"notebook"} type
  * @returns {DocumentFragment}
  */
-function createFragmentFromRecords(records, shimTemplate, itemFactory) {
+function createFragmentFromRecords(records, shimTemplate, itemFactory, type) {
     const fragment = document.createDocumentFragment();
 
     // 1. Create top-level structural component
     const shim = Utils.createElementFromTemplate(shimTemplate);
+    SidebarStyles.stampShim(shim, type);
     const itemList = shim.querySelector(".glh-item-list");
 
     // 2. Map records to element nodes
@@ -409,12 +420,14 @@ function createFragmentFromRecords(records, shimTemplate, itemFactory) {
  * Creates a single sidebar item element from a chat DB record.
  * @param {ChatListRecord | NotebookChatListRecord} record
  * @param {string} template
+ * @param {boolean} isNotebook
  * @returns {HTMLElement}
  */
-function createItem(record, template) {
+function createItem(record, template, isNotebook) {
     // CHORE: please scope all of these to "#glh-notebook-shim" to avoid this confusion,
     // and so we can reuse all classes. Also remove ids from both, and just use scope + className.
     const item = Utils.createElementFromTemplate(template);
+    SidebarStyles.stampItem(item, isNotebook);
     item.setAttribute("data-glh-sidebar-url", record.url);
 
     const titleEl = item.querySelector(".glh-item-title");

@@ -155,6 +155,7 @@ function showDeleteDialog(url, item) {
     if (!elements) return;
     const { confirmBtn, cancelBtn, backdrop } = elements;
 
+    confirmBtn.classList.add("glh-confirm-btn");
     confirmBtn.addEventListener("click", () => {
         handleCloseMenu(overlayContainer);
         MenuActions.deleteChat(url, item);
