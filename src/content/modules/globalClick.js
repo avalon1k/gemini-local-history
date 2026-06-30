@@ -3,6 +3,7 @@ import * as Events from "content/core/events.js";
 import * as Selectors from "content/core/selectors.js";
 import * as Router from "content/core/router.js";
 import * as Views from "content/modules/views.js";
+import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger";
 
 /**
@@ -34,7 +35,7 @@ export function setupListeners() {
                 )
             ) {
                 // NOTE: this is kinda of "it's not a bug, it's a feature".
-                // We resetToLive() on archive -> click "New Chat" btn, which resets the view to the live view if there is an active chat.
+                // We manually reset to live on archive -> click "New Chat" btn
                 // It's an easier way to navigate back to the live chat without having to hunt it in the sidebar.
                 // The next click on "New Chat" btn fails the onArchive check, falling back to the default Gemini [Confirm] delete dialog.
                 Logger.GlobalClick.LOG_CLICKED_TARGET();
@@ -43,7 +44,15 @@ export function setupListeners() {
                 e.stopPropagation();
                 e.stopImmediatePropagation();
 
-                Router.resetToLive();
+                //---------------------------------------------------------------------------------
+                // manual resetToLive() because we don't want to reset State.Nav.liveViewUrl (if active)
+                State.Nav.currentViewUrl = window.location.href;
+
+                Events.dispatch(Events.Type.APP_VIEW_SWITCH, {
+                    mode: Events.Mode.RESET_TO_LIVE,
+                    url: window.location.href,
+                });
+                //---------------------------------------------------------------------------------
                 return;
             }
 
