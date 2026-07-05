@@ -7,6 +7,10 @@ import * as Selectors from "content/core/selectors.js";
 import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
+//TODO @priority(high): dedupe logic is breaking normal scraping.
+// we are no longer upserting turns. When gemini runs a web search, we only scrape "Searching the web".
+// I assume issue is the scrapedTurns weakmap.
+
 // Dedup guard:
 // - Same turn container + same `<model-response>` -> skip
 // - Same turn container + different `<model-response>` -> scrape (future Gemini redo, edit features)

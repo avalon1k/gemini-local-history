@@ -392,7 +392,7 @@ async function handleExpandableClick(toggleBtn) {
  * @param {ChatListRecord[] | NotebookChatListRecord[]} records
  * @param {string} shimTemplate
  * @param {function} itemFactory
- * @param {"history"|"notebook"} type
+ * @param {"history"|"notebook"} type - needed for stamping "glh" identifiers to shim
  * @returns {DocumentFragment}
  */
 function createFragmentFromRecords(records, shimTemplate, itemFactory, type) {
@@ -430,7 +430,7 @@ function createItem(record, template, isNotebook) {
     titleEl.textContent = record.title;
 
     const itemLink = item.querySelector("a");
-    itemLink.removeAttribute("href");
+    itemLink.removeAttribute("href"); // stop gemini's event listener from (somehow) attaching to our item
     itemLink.setAttribute("aria-label", record.title);
 
     const btn = item.querySelector(".glh-item-button");

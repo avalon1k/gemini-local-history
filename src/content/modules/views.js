@@ -7,6 +7,9 @@ import { State } from "content/core/state.js";
 import { Logger } from "content/core/logger.js";
 
 // TODO @priority(low):
+// the native browser scrollbar isn't showing in archive views for some reason.
+
+// TODO @priority(low):
 // model-response buttons (like, dislike, etc) are broken in archive views.
 // I have no idea how this is possible. My guess is a custom.css regression
 //
