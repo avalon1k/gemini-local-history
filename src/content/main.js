@@ -7,6 +7,9 @@ import { Logger } from "content/core/logger.js";
 
 Logger.Lifecycle.LOG_INJECTED(State.Session.instanceId);
 
+// TODO @priority(low): make sure to document that removing the extension clears localstorage.
+// Reinstalling will not have accurate chat/turn counts. IDB will persist, but the chat/turn count won't.
+
 // NOTE: "Clear all data for website" on *.google.com in firefox 151 also deletes gemini's IDB.
 // I don't know how to fix this, or if it's even possible.
 // Very annoying because clearing data for accounts.google.com will also affect GLH.

@@ -6,6 +6,9 @@ import * as Selectors from "content/core/selectors.js";
 import * as Find from "content/dom/finder.js";
 import * as RelativeFind from "content/dom/relativeFinder.js";
 
+// TODO @priority(medium): dialog positioning coordinates needs to account for VP height.
+// Meaning, move the dialog up so it won't be cut off at the bottom of VP.
+
 /**
  * Ensures the overlay container exists in the DOM.
  * @returns {HTMLElement | null}

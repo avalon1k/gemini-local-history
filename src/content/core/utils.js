@@ -417,7 +417,6 @@ export function extractSurroundingSnippet(text, query, maxChars) {
     let end = maxChars;
 
     if (query) {
-        //----- Sliding Window algorithm -----------------------------------------------
         const index = selectedLine.toLowerCase().indexOf(query.toLowerCase());
         if (index !== -1) {
             // Distribute remaining context padding equally on both sides of the match.
@@ -427,7 +426,7 @@ export function extractSurroundingSnippet(text, query, maxChars) {
             start = index - sidePadding;
             end = start + maxChars;
 
-            // Slide window if bounds exceed the line length
+            // clamp if bounds exceed the line length
             if (start < 0) {
                 start = 0;
                 end = Math.min(selectedLine.length, maxChars);

@@ -15,5 +15,14 @@ export default [
             },
         },
     },
+    {
+        files: ["scripts/**/*.js"],
+        languageOptions: {
+            sourceType: "commonjs",
+            globals: {
+                ...globals.node,
+            },
+        },
+    },
     prettierRecommended,
 ];

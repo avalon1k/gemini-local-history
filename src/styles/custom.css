@@ -221,3 +221,10 @@ input-container.glh-hidden * {
     outline: 2px solid var(--gem-sys-color--primary, #1a73e8) !important;
     outline-offset: -2px !important;
 }
+
+/* hardcoded layout for notebook icons, as rescrape can't target it on sidebar clone (icon has notebook descendants) */
+#glh-notebook-shim .mat-mdc-list-item-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}

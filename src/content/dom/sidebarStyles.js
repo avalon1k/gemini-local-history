@@ -10,8 +10,12 @@
 export function stampShim(shim, type) {
     const isNotebook = type === "notebook";
 
-    const section = shim.querySelector("expandable-section");
-    if (!section) return; // Defensive
+    if (!shim) return;
+    const section =
+        shim instanceof HTMLElement && shim.matches("expandable-section")
+            ? shim
+            : shim.querySelector("expandable-section");
+    if (!section || !(section instanceof HTMLElement)) return; // Defensive
 
     section.classList.add("glh-element");
     section.id = isNotebook ? "glh-notebook-shim" : "glh-sidebar-shim";

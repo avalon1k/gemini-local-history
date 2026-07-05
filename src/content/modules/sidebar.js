@@ -245,10 +245,6 @@ export async function renderLocal(infiniteScroller) {
 }
 
 /**
- * TODO:
- * This is actually an 18+ only feature.
- * I should only be rendering this if the user has the default notebook expandable section in the sidebar.
- *
  * Renders the "Local Notebooks" expandable section.
  * @param {HTMLElement} infiniteScroller - The native Gemini scroller element.
  * @param {boolean} isMobile
@@ -434,6 +430,7 @@ function createItem(record, template, isNotebook) {
     titleEl.textContent = record.title;
 
     const itemLink = item.querySelector("a");
+    itemLink.removeAttribute("href");
     itemLink.setAttribute("aria-label", record.title);
 
     const btn = item.querySelector(".glh-item-button");
