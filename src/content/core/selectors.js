@@ -59,9 +59,6 @@ export const Gemini = Object.freeze({
     MODEL_RESPONSE_CITATION_IMG: "img.icon.stacked",
     MODEL_RESPONSE_SOURCES_LIST: "sources-list",
 
-    BARD_AVATAR_COMPLETION:
-        'div.avatar_primary_animation[data-test-lottie-animation-status="completed"]',
-
     GOOGLE_ACCOUNT: 'a[href^="https://accounts.google.com/SignOutOptions"]',
     SEARCH_WINDOW_CONTAINER: ".search-window-container",
     SEARCH_INPUT: 'input[data-test-id="search-input"]',

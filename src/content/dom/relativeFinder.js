@@ -57,18 +57,6 @@ export function isNotebookItem(item) {
 }
 
 /**
- * Finds the bard avatar completion indicator within a turn container.
- * @param {HTMLElement} turnContainer
- * @returns {HTMLElement | null}
- */
-export function bardAvatarCompletion(turnContainer) {
-    const bardAvatar = turnContainer.querySelector(
-        Selectors.Gemini.BARD_AVATAR_COMPLETION,
-    );
-    return bardAvatar instanceof HTMLElement ? bardAvatar : null;
-}
-
-/**
  * Finds and validates the required elements within the action menu fragment.
  * @param {DocumentFragment} fragment
  * @returns {{ boundingBox: HTMLElement, backdrop: HTMLElement, menuPanel: HTMLElement } | null}
