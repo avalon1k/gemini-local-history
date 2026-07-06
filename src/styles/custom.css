@@ -222,6 +222,18 @@ input-container.glh-hidden * {
     outline-offset: -2px !important;
 }
 
+/* replicates native hr (0.666667px inset, 8px margins) without a DOM insertion */
+#glh-notebook-shim {
+    margin-top: 8px;
+}
+
+#glh-notebook-shim::before {
+    content: "";
+    display: block;
+    border-top: 0.666667px solid rgb(128, 128, 128);
+    margin-bottom: 8px;
+}
+
 /* hardcoded layout for notebook icons, as rescrape can't target it on sidebar clone (icon has notebook descendants) */
 #glh-notebook-shim .mat-mdc-list-item-icon {
     display: flex !important;

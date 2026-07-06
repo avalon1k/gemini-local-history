@@ -10,7 +10,8 @@
 export function stampShim(shim, type) {
     const isNotebook = type === "notebook";
 
-    shim.classList.add("glh-element");
+    shim.classList.add("glh-element"); // lifecycle.js::cleanupExtension
+    shim.classList.add("glh-cleanup-sidebar"); // DOM_SIDEBAR_CLOSED
     shim.id = isNotebook ? "glh-notebook-shim" : "glh-sidebar-shim";
 
     const toggleBtn = shim.querySelector(
