@@ -665,15 +665,6 @@ const execSync = require("child_process").execSync;
         console.log("\nClosing browser...");
         await context.close();
 
-        // Synthesize NOTEBOOK_ITEM and MOBILE_NOTEBOOK_ITEM if not scraped (e.g. burner account has no active notebooks)
-        let gemIconHash = "ng-c2858900356"; // default fallback
-        if (scrapedTemplates["SHIMMED_SIDEBAR"]) {
-            const match = scrapedTemplates["SHIMMED_SIDEBAR"].match(
-                /<gem-icon[^>]*_nghost-(ng-c\d+)/,
-            );
-            if (match) gemIconHash = match[1];
-        }
-
         // 1. Desktop Notebook Shim Synthesis
         if (scrapedTemplates["SHIMMED_SIDEBAR"]) {
             let html = scrapedTemplates["SHIMMED_SIDEBAR"];
@@ -751,7 +742,7 @@ const execSync = require("child_process").execSync;
             let html = scrapedTemplates["ITEM"];
             const oldIconPattern =
                 /<div[^>]*class="[^"]*leading-icon-container removed[^"]*"[^>]*><\/div>/;
-            const newIconHtml = `<div _ngcontent-ng-c2488691588="" matlistitemicon="" class="mat-mdc-list-item-icon leading-icon-container mdc-list-item__start"><gem-icon _ngcontent-ng-c2488691588="" class="gem-nav-list-item-icon ng-star-inserted" _nghost-${gemIconHash}=""><mat-icon _nghost-${gemIconHash}="" role="img" class="mat-icon notranslate lm-icon-m lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted" aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="notebook" data-mat-icon-namespace="lumi-symbols" fonticon="notebook"></mat-icon></gem-icon></div>`;
+            const newIconHtml = `<div _ngcontent-ng-c2488691588="" matlistitemicon="" class="mat-mdc-list-item-icon leading-icon-container mdc-list-item__start"><gem-icon _ngcontent-ng-c2488691588="" class="gem-nav-list-item-icon ng-star-inserted"><mat-icon role="img" class="mat-icon notranslate lm-icon-m lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted" aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="notebook" data-mat-icon-namespace="lumi-symbols" fonticon="notebook"></mat-icon></gem-icon></div>`;
 
             const itemContentMatch = html.match(/_ngcontent-(ng-c\d+)/);
             if (itemContentMatch) {
@@ -771,7 +762,7 @@ const execSync = require("child_process").execSync;
             let html = scrapedTemplates["MOBILE_ITEM"];
             const oldIconPattern =
                 /<div[^>]*class="[^"]*leading-icon-container removed[^"]*"[^>]*><\/div>/;
-            const newIconHtml = `<div _ngcontent-ng-c2488691588="" matlistitemicon="" class="mat-mdc-list-item-icon leading-icon-container mdc-list-item__start"><gem-icon _ngcontent-ng-c2488691588="" class="gem-nav-list-item-icon ng-star-inserted" _nghost-${gemIconHash}=""><mat-icon _nghost-${gemIconHash}="" role="img" class="mat-icon notranslate lm-icon-xl lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted" aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="notebook" data-mat-icon-namespace="lumi-symbols" fonticon="notebook"></mat-icon></gem-icon></div>`;
+            const newIconHtml = `<div _ngcontent-ng-c2488691588="" matlistitemicon="" class="mat-mdc-list-item-icon leading-icon-container mdc-list-item__start"><gem-icon _ngcontent-ng-c2488691588="" class="gem-nav-list-item-icon ng-star-inserted"><mat-icon role="img" class="mat-icon notranslate lm-icon-xl lumi-symbols mat-ligature-font mat-icon-no-color ng-star-inserted" aria-hidden="true" data-mat-icon-type="font" data-mat-icon-name="notebook" data-mat-icon-namespace="lumi-symbols" fonticon="notebook"></mat-icon></gem-icon></div>`;
 
             const itemContentMatch = html.match(/_ngcontent-(ng-c\d+)/);
             if (itemContentMatch) {
