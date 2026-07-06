@@ -90,6 +90,15 @@ export function chatHistory() {
 }
 
 /**
+ * Finds the native Gemini notebooks expandable section, excluding the GLH shim.
+ * @returns {HTMLElement | null}
+ */
+export function nativeNotebooks() {
+    const el = document.querySelector(Selectors.Gemini.SIDEBAR_NATIVE_NOTEBOOK);
+    return el instanceof HTMLElement ? el : null;
+}
+
+/**
  * Finds the necessary prerequisite DOM anchor elements required before Find.nagBox().
  *
  * NOTE: We could probably just look for <infinite-scroller>, but this is safer.

@@ -177,6 +177,11 @@ input-container.glh-hidden * {
     display: none !important;
 }
 
+/* sidebar close jank class (fixes gemini's very late "display: none" bug) */
+.glh-notebook-hidden {
+    display: none !important;
+}
+
 /* used for toggling the gradient behind the input area on liveView -> archiveView. Only used when there have been no turns. (google removes the bg gradient after 1 turn.)*/
 .glh-hide-input-gradient::before {
     display: none !important;

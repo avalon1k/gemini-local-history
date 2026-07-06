@@ -83,6 +83,8 @@ export async function startExtension() {
 export function cleanupExtension() {
     Logger.Lifecycle.LOG_CLEANUP();
 
+    Find.nativeNotebooks()?.classList.remove("glh-notebook-hidden");
+
     Utils.removeElementsByClass("glh-element");
 
     Utils.unwrapElement(document.querySelector("#liveView"));

@@ -168,6 +168,7 @@ export function initSidebar(infiniteScroller) {
     });
 
     Events.listenGroup("SIDEBAR", Events.Type.DOM_SIDEBAR_OPENED, async () => {
+        Find.nativeNotebooks()?.classList.remove("glh-notebook-hidden");
         await renderLocal(infiniteScroller);
         // If we closed sidebar while on viewing an archive, we need to re-select it
         if (Views.onArchive()) {
@@ -178,6 +179,7 @@ export function initSidebar(infiniteScroller) {
 
     Events.listenGroup("SIDEBAR", Events.Type.DOM_SIDEBAR_CLOSED, () => {
         removeSidebarElements();
+        Find.nativeNotebooks()?.classList.add("glh-notebook-hidden");
     });
     Events.listenGroup(
         "SIDEBAR",
