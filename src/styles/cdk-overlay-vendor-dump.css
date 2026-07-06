@@ -1309,6 +1309,28 @@
         position: relative;
     }
 
+    .mat-mdc-button:has(.material-icons, mat-icon, [matButtonIcon]) {
+        padding: 0 var(--mat-button-text-with-icon-horizontal-padding, 16px);
+    }
+
+    .mat-mdc-menu-panel.conversation-actions-menu {
+        min-width: 150px;
+        border-radius: 8px;
+    }
+
+    .mat-mdc-menu-panel.conversation-actions-menu button {
+        height: 32px;
+        min-height: unset;
+    }
+
+    .mat-mdc-menu-panel.conversation-actions-menu button mat-icon {
+        margin-right: 10px;
+    }
+
+    .mat-mdc-menu-panel.conversation-actions-menu.lm-menu-theme {
+        border-radius: var(--gem-sys-shape--corner-large-increased);
+    }
+
     .cdk-overlay-container,
     .cdk-global-overlay-wrapper {
         pointer-events: none;
@@ -1380,27 +1402,5 @@
         min-width: 1px;
         min-height: 1px;
         z-index: 1000;
-    }
-
-    .mat-mdc-button:has(.material-icons, mat-icon, [matButtonIcon]) {
-        padding: 0 var(--mat-button-text-with-icon-horizontal-padding, 16px);
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu {
-        min-width: 150px;
-        border-radius: 8px;
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu button {
-        height: 32px;
-        min-height: unset;
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu button mat-icon {
-        margin-right: 10px;
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu.lm-menu-theme {
-        border-radius: var(--gem-sys-shape--corner-large-increased);
     }
 }
