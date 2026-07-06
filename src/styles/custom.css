@@ -228,3 +228,20 @@ input-container.glh-hidden * {
     align-items: center !important;
     justify-content: center !important;
 }
+
+/* gem-icon is inline-flex within .title text — vertical-align centers it against the text baseline */
+.search-window-container gem-icon.gem-nav-list-item-icon {
+    vertical-align: middle;
+}
+.search-window-container mat-icon[fonticon="notebook"] {
+    padding-bottom: 2px;
+}
+
+/* Light grey search highlight styling to override browser default <mark> styling */
+mark.glh-search-highlight {
+    /* TODO @priority(low): make light mode have a different bg color highlight, as you can't really see this on light mode. */
+    background-color: rgba(255, 255, 255, 0.25);
+    color: inherit;
+    /* border-radius: 2px; */
+    /* padding: 0 2px; */
+}
