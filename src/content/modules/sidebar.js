@@ -7,7 +7,6 @@ import * as Utils from "content/core/utils.js";
 import * as Dialogs from "content/modules/dialogs.js";
 import * as Router from "content/core/router.js";
 import * as MenuActions from "content/modules/menuActions.js";
-import * as Selectors from "content/core/selectors.js";
 import * as Find from "content/dom/finder.js";
 import * as ViewStyles from "content/dom/viewStyles.js";
 import * as SidebarStyles from "content/dom/sidebarStyles.js";
@@ -52,14 +51,6 @@ import { Logger } from "content/core/logger.js";
  * @typedef {Object} AppDomDestroyedEvent
  * @property {boolean} liveViewDestroyed
  */
-
-/**
- * Returns true if the current viewport is mobile (≤959px).
- * @returns {boolean}
- */
-function isMobileVP() {
-    return window.matchMedia("(max-width: 959px)").matches;
-}
 
 /**
  * Bootstraps the sidebar extension logic.
@@ -275,9 +266,7 @@ async function renderLocalNotebooks(infiniteScroller, isMobile) {
     await applyExpandedState(shim, "notebooks");
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
-    const chatHistory = infiniteScroller.querySelector(
-        Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY,
-    );
+    const chatHistory = Find.chatHistory();
     chatHistory.parentNode.insertBefore(shim, chatHistory);
 }
 
@@ -314,9 +303,7 @@ async function renderLocalHistory(infiniteScroller, isMobile) {
     await applyExpandedState(shim, "chats");
     toggleBtn.addEventListener("click", () => handleExpandableClick(toggleBtn));
 
-    const chatHistory = infiniteScroller.querySelector(
-        Selectors.Gemini.SIDEBAR_NATIVE_CHAT_HISTORY,
-    );
+    const chatHistory = Find.chatHistory();
     chatHistory.parentNode.insertBefore(shim, chatHistory);
     chatHistory.classList.add("glh-activity-hidden");
 }
@@ -578,4 +565,12 @@ async function syncHistory(infiniteScroller, deletedUrl) {
             setSidebarItemAsSelectedByUrl(State.Nav.currentViewUrl);
         }
     }
+}
+
+/**
+ * Returns true if the current viewport is mobile (≤959px).
+ * @returns {boolean}
+ */
+function isMobileVP() {
+    return window.matchMedia("(max-width: 959px)").matches;
 }
