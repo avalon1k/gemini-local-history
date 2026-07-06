@@ -366,15 +366,13 @@ function createSearchResultsFragment(results, query, maxChars) {
     const header = Utils.createElementFromTemplate(
         Templates.Search.RESULT_HEADER,
     );
+    header.textContent = `Results`;
+
     const listFragment = Utils.createFragmentFromTemplate(
         Templates.Search.RESULT_CONTAINER,
     );
-
-    const countText =
-        results.length === 1 ? "1 result" : `${results.length} results`;
-    header.textContent = `${countText} for “${query}”`;
-
     const ul = listFragment.querySelector(".search-results-list");
+
     results.forEach((result) => {
         const item = createSearchResultItem(result, query, maxChars);
         ul.appendChild(item);
