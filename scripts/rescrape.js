@@ -428,58 +428,100 @@ const execSync = require("child_process").execSync;
                 const root = document.querySelector(sel);
                 if (!root) return null;
 
-                const excludeResets = true;
-                const genericResets = [
-                    /^\*$/,
-                    /^html$/,
-                    /^body$/,
-                    /^:root$/,
-                    /^img$/,
-                    /^svg$/,
-                    /^button$/,
-                    /^input$/,
-                    /^textarea$/,
-                    /^select$/,
-                    /^a$/,
-                ];
-
-                function isGenericReset(selector) {
-                    return selector
-                        .split(",")
-                        .map((s) => s.trim())
-                        .every((part) =>
-                            genericResets.some((r) => r.test(part)),
-                        );
+                // Strips pseudo-elements and interactive states at depth 0 only,
+                // so :not(:hover) stays intact while a standalone :hover is removed.
+                function cleanForQuery(s) {
+                    s = s.replace(/::[a-zA-Z0-9_-]+/g, "");
+                    s = s.replace(/::?(before|after|placeholder)/gi, "");
+                    let result = "",
+                        depth = 0;
+                    for (let i = 0; i < s.length; i++) {
+                        if (s[i] === "(" || s[i] === "[") depth++;
+                        else if (s[i] === ")" || s[i] === "]") depth--;
+                        if (s[i] === ":" && depth === 0) {
+                            const m = s
+                                .slice(i)
+                                .match(
+                                    /^:(hover|active|focus(-visible|-within)?)\b/i,
+                                );
+                            if (m) {
+                                i += m[0].length - 1;
+                                continue;
+                            }
+                        }
+                        result += s[i];
+                    }
+                    return result.trim();
                 }
-                function cleanSelector(s) {
-                    return s
-                        .replace(/::[a-zA-Z0-9_-]+/g, "")
-                        .replace(/:before|:after|:placeholder/gi, "")
-                        .replace(
-                            /:(hover|active|focus(-visible|-within)?)/gi,
-                            "",
-                        )
-                        .trim();
-                }
-                function selectorMatchesAnyElement(selectorText) {
-                    if (excludeResets && isGenericReset(selectorText))
-                        return false;
-                    for (const part of selectorText
-                        .split(",")
-                        .map((s) => s.trim())) {
-                        const cleaned = cleanSelector(part);
-                        if (!cleaned) continue;
-                        try {
-                            if (
-                                root.matches(cleaned) ||
-                                root.querySelector(cleaned)
-                            )
-                                return true;
-                        } catch {
-                            // Ignore invalid/complex selectors
+                // Splits a selector string on commas that are NOT inside parens/brackets.
+                function splitOnTopLevelCommas(s) {
+                    const parts = [];
+                    let depth = 0,
+                        current = "";
+                    for (const ch of s) {
+                        if (ch === "(" || ch === "[") depth++;
+                        else if (ch === ")" || ch === "]") depth--;
+                        if (ch === "," && depth === 0) {
+                            parts.push(current.trim());
+                            current = "";
+                        } else {
+                            current += ch;
                         }
                     }
-                    return false;
+                    if (current.trim()) parts.push(current.trim());
+                    return parts;
+                }
+                // Splits a selector part on spaces that are NOT inside parens/brackets.
+                function splitOnTopLevelSpaces(s) {
+                    const tokens = [];
+                    let depth = 0,
+                        current = "";
+                    for (const ch of s) {
+                        if (ch === "(" || ch === "[") depth++;
+                        else if (ch === ")" || ch === "]") depth--;
+                        if (ch === " " && depth === 0) {
+                            if (current) {
+                                tokens.push(current);
+                                current = "";
+                            }
+                        } else {
+                            current += ch;
+                        }
+                    }
+                    if (current) tokens.push(current);
+                    return tokens;
+                }
+                // Returns true if any comma-part of selectorText matches an element
+                // inside root. Pseudo-states are stripped at depth 0 for the test so
+                // hover/focus rules are not incorrectly discarded.
+                function selectorMatchesAnyElement(selectorText, root) {
+                    return splitOnTopLevelCommas(selectorText).some((part) => {
+                        const cleaned = cleanForQuery(part.trim());
+                        if (!cleaned) return false;
+                        try {
+                            return (
+                                root.matches(cleaned) ||
+                                !!root.querySelector(":scope " + cleaned)
+                            );
+                        } catch {
+                            return false;
+                        }
+                    });
+                }
+                // Returns the last non-combinator token of each comma-part joined with
+                // ", ". Strips parent context after confirming the rule matches inside root.
+                function extractLastToken(selectorText) {
+                    const parts = splitOnTopLevelCommas(selectorText)
+                        .map((part) => {
+                            const tokens = splitOnTopLevelSpaces(
+                                part.trim(),
+                            ).filter(
+                                (t) => t !== ">" && t !== "+" && t !== "~",
+                            );
+                            return tokens[tokens.length - 1] || null;
+                        })
+                        .filter(Boolean);
+                    return parts.length > 0 ? parts.join(", ") : null;
                 }
                 async function getRulesFromSheet(sheet) {
                     try {
@@ -514,19 +556,37 @@ const execSync = require("child_process").execSync;
                         for (const rule of rules) {
                             if (rule instanceof CSSStyleRule) {
                                 if (
-                                    selectorMatchesAnyElement(rule.selectorText)
+                                    !selectorMatchesAnyElement(
+                                        rule.selectorText,
+                                        root,
+                                    )
                                 )
-                                    matchedRules.push(rule.cssText);
+                                    continue;
+                                const selector = extractLastToken(
+                                    rule.selectorText,
+                                );
+                                if (selector)
+                                    matchedRules.push(
+                                        `${selector} { ${rule.style.cssText} }`,
+                                    );
                             } else if (rule instanceof CSSGroupingRule) {
                                 const matching = Array.from(rule.cssRules)
-                                    .filter(
-                                        (r) =>
-                                            r instanceof CSSStyleRule &&
-                                            selectorMatchesAnyElement(
+                                    .filter((r) => r instanceof CSSStyleRule)
+                                    .map((r) => {
+                                        if (
+                                            !selectorMatchesAnyElement(
                                                 r.selectorText,
-                                            ),
-                                    )
-                                    .map((r) => r.cssText);
+                                                root,
+                                            )
+                                        )
+                                            return null;
+                                        const selector = extractLastToken(
+                                            r.selectorText,
+                                        );
+                                        if (!selector) return null;
+                                        return `${selector} { ${r.style.cssText} }`;
+                                    })
+                                    .filter(Boolean);
                                 if (matching.length > 0) {
                                     const header = rule.cssText
                                         .slice(0, rule.cssText.indexOf("{"))
@@ -550,7 +610,7 @@ const execSync = require("child_process").execSync;
         if (hasActionsButton) {
             const cdkCss = await scrapeCssRules(".cdk-overlay-container");
             if (cdkCss) {
-                const scopedCdkCss = `@scope (.cdk-overlay-container) {\n${cdkCss}\n}`;
+                const scopedCdkCss = `@scope (.cdk-overlay-container.glh-dialog-open) {\n${cdkCss}\n}`;
                 fs.writeFileSync(
                     path.join(stylesDir, "cdk-overlay-vendor-dump.css"),
                     scopedCdkCss,
@@ -612,10 +672,10 @@ const execSync = require("child_process").execSync;
         // sidebar CSS — on /app, no overlay open
         console.log("\n--- Scraping sidebar CSS ---");
         const sidebarCss = await scrapeCssRules(
-            'infinite-scroller:not([data-test-id="chat-history-container"], #archiveScroller)',
+            'expandable-section[data-test-id="chats-expandable-section"]',
         );
         if (sidebarCss) {
-            const scopedSidebarCss = `@scope (infinite-scroller) {\n${sidebarCss}\n}`;
+            const scopedSidebarCss = `@scope (#glh-sidebar-shim, #glh-notebook-shim) {\n${sidebarCss}\n}`;
             fs.writeFileSync(
                 path.join(stylesDir, "sidebar-vendor-dump.css"),
                 scopedSidebarCss,
@@ -651,7 +711,7 @@ const execSync = require("child_process").execSync;
 
         const searchCss = await scrapeCssRules(".search-window-container");
         if (searchCss) {
-            const scopedSearchCss = `@scope (*:has(> .search-window-container)) {\n${searchCss}\n}`;
+            const scopedSearchCss = `@scope (.search-window-container) {\n${searchCss}\n}`;
             fs.writeFileSync(
                 path.join(stylesDir, "search-vendor-dump.css"),
                 scopedSearchCss,

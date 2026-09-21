@@ -18,6 +18,8 @@ import * as RelativeFind from "content/dom/relativeFinder.js";
  */
 function getOrCreateOverlayContainer() {
     let overlayContainer = Find.overlayContainer();
+
+    // CHORE: why are we creating this? This looks legacy
     if (!overlayContainer) {
         overlayContainer = document.createElement("div");
         overlayContainer.className = "cdk-overlay-container";
@@ -47,6 +49,7 @@ export function sidebarActionMenu(menuBtnContainer) {
     if (!overlayContainer) return;
 
     overlayContainer.innerHTML = "";
+    overlayContainer.className = "glh-dialog-open";
     overlayContainer.appendChild(fragment);
 
     backdrop.addEventListener("click", () => handleCloseMenu(overlayContainer));
@@ -84,6 +87,7 @@ function applyMenuPosition(boundingBox, triggerRect) {
  */
 function handleCloseMenu(overlayContainer) {
     overlayContainer.innerHTML = "";
+    overlayContainer.className = "glh-dialog-open";
 }
 
 /**

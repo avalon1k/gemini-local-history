@@ -1,4 +1,4 @@
-@scope (.cdk-overlay-container) {
+@scope (.cdk-overlay-container.glh-dialog-open) {
     .mat-icon[data-mat-icon-type="font"] {
         display: inline-flex;
         -moz-box-pack: center;
@@ -57,6 +57,10 @@
         );
     }
 
+    :focus:not(:focus-visible) {
+        --mat-focus-indicator-display: none;
+    }
+
     .mat-mdc-card.card-container.lm-menu-theme,
     .mat-mdc-card.lm-menu-theme,
     .mat-mdc-card.more-uploads-card-container.lm-menu-theme,
@@ -78,28 +82,24 @@
         );
     }
 
-    .mat-mdc-card.card-container.lm-menu-theme .menu-icon,
-    .mat-mdc-card.card-container.lm-menu-theme mat-icon,
-    .mat-mdc-card.lm-menu-theme .menu-icon,
-    .mat-mdc-card.lm-menu-theme mat-icon,
-    .mat-mdc-card.more-uploads-card-container.lm-menu-theme .menu-icon,
-    .mat-mdc-card.more-uploads-card-container.lm-menu-theme mat-icon,
-    .mat-mdc-card.toolbox-drawer-simplified-more-menu-card.lm-menu-theme
-        .menu-icon,
-    .mat-mdc-card.toolbox-drawer-simplified-more-menu-card.lm-menu-theme
-        mat-icon,
-    .mat-mdc-menu-panel.lm-menu-theme .menu-icon,
-    .mat-mdc-menu-panel.lm-menu-theme mat-icon {
+    .menu-icon,
+    mat-icon,
+    .menu-icon,
+    mat-icon,
+    .menu-icon,
+    mat-icon,
+    .menu-icon,
+    mat-icon,
+    .menu-icon,
+    mat-icon {
         color: var(--lumi-sys-color--on-surface);
     }
 
-    .mat-mdc-card.card-container.lm-menu-theme .mat-mdc-menu-content,
-    .mat-mdc-card.lm-menu-theme .mat-mdc-menu-content,
-    .mat-mdc-card.more-uploads-card-container.lm-menu-theme
-        .mat-mdc-menu-content,
-    .mat-mdc-card.toolbox-drawer-simplified-more-menu-card.lm-menu-theme
-        .mat-mdc-menu-content,
-    .mat-mdc-menu-panel.lm-menu-theme .mat-mdc-menu-content {
+    .mat-mdc-menu-content,
+    .mat-mdc-menu-content,
+    .mat-mdc-menu-content,
+    .mat-mdc-menu-content,
+    .mat-mdc-menu-content {
         padding: 0px;
     }
 
@@ -111,10 +111,8 @@
         border-radius: var(--gem-sys-shape--corner-medium);
     }
 
-    .mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme
-        .mat-mdc-menu-item-text,
-    .mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme
-        .mat-mdc-menu-item-text {
+    .mat-mdc-menu-item-text,
+    .mat-mdc-menu-item-text {
         display: flex;
         -moz-box-orient: horizontal;
         -moz-box-direction: normal;
@@ -164,6 +162,15 @@
         --mat-list-list-item-focus-state-layer-opacity: 1;
     }
 
+    .mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme:focus:not(
+            :focus-visible
+        ),
+    .mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme:focus:not(
+            :focus-visible
+        ) {
+        outline: none;
+    }
+
     .mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme:hover,
     .mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme:hover {
         --mat-list-list-item-focus-state-layer-opacity: 0;
@@ -177,30 +184,23 @@
         );
     }
 
-    .mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme .gem-menu-item-icon,
-    .mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme
-        .gem-menu-item-icon {
+    .gem-menu-item-icon,
+    .gem-menu-item-icon {
         margin: 0px;
         margin-inline-end: var(--gem-sys-spacing--s);
         width: 24px;
         height: 24px;
     }
 
-    .mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme
-        .gem-menu-item-icon
-        .mat-icon,
-    .mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme
-        .gem-menu-item-icon
-        .mat-icon {
+    .mat-icon,
+    .mat-icon {
         width: inherit;
         height: inherit;
         margin: 0px;
     }
 
-    .mat-mdc-list-item.mat-mdc-list-item.lm-menu-item-theme
-        .gem-menu-item-label,
-    .mat-mdc-menu-item.mat-mdc-menu-item.lm-menu-item-theme
-        .gem-menu-item-label {
+    .gem-menu-item-label,
+    .gem-menu-item-label {
         --gds-type-scale-default-rond: var(
             --gem-sys-typography-type-scale--body-s-font-rond
         );
@@ -244,842 +244,6 @@
         opacity: 0.38;
         pointer-events: none;
         cursor: default;
-    }
-
-    :where(.theme-host) .mat-mdc-menu-panel {
-        --mat-menu-container-shape: var(--gem-sys-shape--corner-large);
-        --mat-menu-container-color: var(--gem-sys-color--surface-container);
-    }
-
-    :where(.theme-host):where(.dark-theme) .mat-mdc-menu-panel {
-        --mat-menu-container-shape: var(--gem-sys-shape--corner-large);
-        --mat-menu-container-color: var(--gem-sys-color--surface-container);
-    }
-
-    :where(.theme-host):where(.enable-lm-locale-line-height):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        ) {
-        --gem-sys-typography-type-scale--display-l-line-height: 3.375rem;
-        --gem-sys-typography-type-scale--display-m-line-height: 3rem;
-        --gem-sys-typography-type-scale--display-s-line-height: 2.6875rem;
-        --gem-sys-typography-type-scale--headline-l-line-height: 2.375rem;
-        --gem-sys-typography-type-scale--headline-m-line-height: 2.125rem;
-        --gem-sys-typography-type-scale--headline-s-line-height: 1.8125rem;
-        --gem-sys-typography-type-scale--body-l-line-height: 1.625rem;
-        --gem-sys-typography-type-scale--body-m-line-height: 1.5rem;
-        --gem-sys-typography-type-scale--body-s-line-height: 1.3125rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-display-l-line-height: 3.375rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-display-m-line-height: 3rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-display-s-line-height: 2.6875rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-headline-l-line-height: 2.375rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-headline-m-line-height: 2.125rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-headline-s-line-height: 1.8125rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-l-line-height: 1.625rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-m-line-height: 1.5rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-body-s-line-height: 1.3125rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-label-l-line-height: 1.625rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-label-m-line-height: 1.5rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-label-s-line-height: 1.3125rem;
-        --gem-sys-typography-type-scale--label-l-line-height: 1.625rem;
-        --gem-sys-typography-type-scale--label-m-line-height: 1.5rem;
-        --gem-sys-typography-type-scale--label-s-line-height: 1.3125rem;
-        --gem-sys-typography-type-scale--title-l-line-height: 1.8125rem;
-        --gem-sys-typography-type-scale--title-m-line-height: 1.5rem;
-        --gem-sys-typography-type-scale--title-s-line-height: 1.3125rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-title-l-line-height: 1.8125rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-title-m-line-height: 1.5rem;
-        --gem-sys-typography-type-scale-emphasized--emphasized-title-s-line-height: 1.3125rem;
-        --gem-sys-typography-markdown-type-scale--h-1-line-height: 2.375rem;
-        --gem-sys-typography-markdown-type-scale--h-2-line-height: 2.125rem;
-        --gem-sys-typography-markdown-type-scale--h-3-line-height: 1.8125rem;
-        --gem-sys-typography-markdown-type-scale--h-4-line-height: 1.8125rem;
-        --gem-sys-typography-markdown-type-scale--p-line-height: 1.625rem;
-        --gem-sys-typography-markdown-type-scale--p-strong-line-height: 1.625rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-blockquote {
-        line-height: 1.875rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-takeaway {
-        line-height: 1.5rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-caption {
-        line-height: 1.1875rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-code,
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        code {
-        line-height: 1.1875rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-bullet {
-        line-height: 1.5rem;
-    }
-
-    @media screen and (max-width: 959.98px) {
-        :where(.theme-host):where(.enable-lm-locale-line-height):not(
-                :lang(be),
-                :lang(bg),
-                :lang(cs),
-                :lang(da),
-                :lang(de),
-                :lang(el),
-                :lang(en),
-                :lang(es),
-                :lang(et),
-                :lang(fi),
-                :lang(fr),
-                :lang(he),
-                :lang(hr),
-                :lang(hu),
-                :lang(it),
-                :lang(lt),
-                :lang(lv),
-                :lang(mk),
-                :lang(nl),
-                :lang(no),
-                :lang(pl),
-                :lang(pt),
-                :lang(ro),
-                :lang(ru),
-                :lang(sk),
-                :lang(sl),
-                :lang(sr),
-                :lang(sv),
-                :lang(uk),
-                :lang(my),
-                :lang(te)
-            ) {
-            --gem-sys-typography-type-scale--display-l-line-height: 3.375rem;
-            --gem-sys-typography-type-scale--display-m-line-height: 3rem;
-            --gem-sys-typography-type-scale--display-s-line-height: 2.6875rem;
-            --gem-sys-typography-type-scale--headline-l-line-height: 2.375rem;
-            --gem-sys-typography-type-scale--headline-m-line-height: 2.125rem;
-            --gem-sys-typography-type-scale--headline-s-line-height: 1.8125rem;
-            --gem-sys-typography-type-scale--body-l-line-height: 1.625rem;
-            --gem-sys-typography-type-scale--body-m-line-height: 1.5rem;
-            --gem-sys-typography-type-scale--body-s-line-height: 1.3125rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-display-l-line-height: 3.375rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-display-m-line-height: 3rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-display-s-line-height: 2.6875rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-headline-l-line-height: 2.375rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-headline-m-line-height: 2.125rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-headline-s-line-height: 1.8125rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-body-l-line-height: 1.625rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-body-m-line-height: 1.5rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-body-s-line-height: 1.3125rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-label-l-line-height: 1.625rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-label-m-line-height: 1.5rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-label-s-line-height: 1.3125rem;
-            --gem-sys-typography-type-scale--label-l-line-height: 1.625rem;
-            --gem-sys-typography-type-scale--label-m-line-height: 1.5rem;
-            --gem-sys-typography-type-scale--label-s-line-height: 1.3125rem;
-            --gem-sys-typography-type-scale--title-l-line-height: 1.8125rem;
-            --gem-sys-typography-type-scale--title-m-line-height: 1.5rem;
-            --gem-sys-typography-type-scale--title-s-line-height: 1.3125rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-title-l-line-height: 1.8125rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-title-m-line-height: 1.5rem;
-            --gem-sys-typography-type-scale-emphasized--emphasized-title-s-line-height: 1.3125rem;
-            --gem-sys-typography-markdown-type-scale--h-1-line-height: 2.375rem;
-            --gem-sys-typography-markdown-type-scale--h-2-line-height: 2.125rem;
-            --gem-sys-typography-markdown-type-scale--h-3-line-height: 1.8125rem;
-            --gem-sys-typography-markdown-type-scale--h-4-line-height: 1.8125rem;
-            --gem-sys-typography-markdown-type-scale--p-line-height: 1.625rem;
-            --gem-sys-typography-markdown-type-scale--p-strong-line-height: 1.625rem;
-        }
-        .luminous-ui
-            :where(.theme-host):where(.enable-lm-locale-line-height):not(
-                :lang(be),
-                :lang(bg),
-                :lang(cs),
-                :lang(da),
-                :lang(de),
-                :lang(el),
-                :lang(en),
-                :lang(es),
-                :lang(et),
-                :lang(fi),
-                :lang(fr),
-                :lang(he),
-                :lang(hr),
-                :lang(hu),
-                :lang(it),
-                :lang(lt),
-                :lang(lv),
-                :lang(mk),
-                :lang(nl),
-                :lang(no),
-                :lang(pl),
-                :lang(pt),
-                :lang(ro),
-                :lang(ru),
-                :lang(sk),
-                :lang(sl),
-                :lang(sr),
-                :lang(sv),
-                :lang(uk),
-                :lang(my),
-                :lang(te)
-            )
-            .gds-extended-blockquote {
-            line-height: 1.875rem;
-        }
-        .luminous-ui
-            :where(.theme-host):where(.enable-lm-locale-line-height):not(
-                :lang(be),
-                :lang(bg),
-                :lang(cs),
-                :lang(da),
-                :lang(de),
-                :lang(el),
-                :lang(en),
-                :lang(es),
-                :lang(et),
-                :lang(fi),
-                :lang(fr),
-                :lang(he),
-                :lang(hr),
-                :lang(hu),
-                :lang(it),
-                :lang(lt),
-                :lang(lv),
-                :lang(mk),
-                :lang(nl),
-                :lang(no),
-                :lang(pl),
-                :lang(pt),
-                :lang(ro),
-                :lang(ru),
-                :lang(sk),
-                :lang(sl),
-                :lang(sr),
-                :lang(sv),
-                :lang(uk),
-                :lang(my),
-                :lang(te)
-            )
-            .gds-extended-takeaway {
-            line-height: 1.5rem;
-        }
-        .luminous-ui
-            :where(.theme-host):where(.enable-lm-locale-line-height):not(
-                :lang(be),
-                :lang(bg),
-                :lang(cs),
-                :lang(da),
-                :lang(de),
-                :lang(el),
-                :lang(en),
-                :lang(es),
-                :lang(et),
-                :lang(fi),
-                :lang(fr),
-                :lang(he),
-                :lang(hr),
-                :lang(hu),
-                :lang(it),
-                :lang(lt),
-                :lang(lv),
-                :lang(mk),
-                :lang(nl),
-                :lang(no),
-                :lang(pl),
-                :lang(pt),
-                :lang(ro),
-                :lang(ru),
-                :lang(sk),
-                :lang(sl),
-                :lang(sr),
-                :lang(sv),
-                :lang(uk),
-                :lang(my),
-                :lang(te)
-            )
-            .gds-extended-caption {
-            line-height: 1.1875rem;
-        }
-        .luminous-ui
-            :where(.theme-host):where(.enable-lm-locale-line-height):not(
-                :lang(be),
-                :lang(bg),
-                :lang(cs),
-                :lang(da),
-                :lang(de),
-                :lang(el),
-                :lang(en),
-                :lang(es),
-                :lang(et),
-                :lang(fi),
-                :lang(fr),
-                :lang(he),
-                :lang(hr),
-                :lang(hu),
-                :lang(it),
-                :lang(lt),
-                :lang(lv),
-                :lang(mk),
-                :lang(nl),
-                :lang(no),
-                :lang(pl),
-                :lang(pt),
-                :lang(ro),
-                :lang(ru),
-                :lang(sk),
-                :lang(sl),
-                :lang(sr),
-                :lang(sv),
-                :lang(uk),
-                :lang(my),
-                :lang(te)
-            )
-            .gds-extended-code,
-        .luminous-ui
-            :where(.theme-host):where(.enable-lm-locale-line-height):not(
-                :lang(be),
-                :lang(bg),
-                :lang(cs),
-                :lang(da),
-                :lang(de),
-                :lang(el),
-                :lang(en),
-                :lang(es),
-                :lang(et),
-                :lang(fi),
-                :lang(fr),
-                :lang(he),
-                :lang(hr),
-                :lang(hu),
-                :lang(it),
-                :lang(lt),
-                :lang(lv),
-                :lang(mk),
-                :lang(nl),
-                :lang(no),
-                :lang(pl),
-                :lang(pt),
-                :lang(ro),
-                :lang(ru),
-                :lang(sk),
-                :lang(sl),
-                :lang(sr),
-                :lang(sv),
-                :lang(uk),
-                :lang(my),
-                :lang(te)
-            )
-            code {
-            line-height: 1.1875rem;
-        }
-        .luminous-ui
-            :where(.theme-host):where(.enable-lm-locale-line-height):not(
-                :lang(be),
-                :lang(bg),
-                :lang(cs),
-                :lang(da),
-                :lang(de),
-                :lang(el),
-                :lang(en),
-                :lang(es),
-                :lang(et),
-                :lang(fi),
-                :lang(fr),
-                :lang(he),
-                :lang(hr),
-                :lang(hu),
-                :lang(it),
-                :lang(lt),
-                :lang(lv),
-                :lang(mk),
-                :lang(nl),
-                :lang(no),
-                :lang(pl),
-                :lang(pt),
-                :lang(ro),
-                :lang(ru),
-                :lang(sk),
-                :lang(sl),
-                :lang(sr),
-                :lang(sv),
-                :lang(uk),
-                :lang(my),
-                :lang(te)
-            )
-            .gds-extended-bullet {
-            line-height: 1.5rem;
-        }
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):where(
-            .dark-theme
-        ):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-blockquote {
-        line-height: 1.875rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):where(
-            .dark-theme
-        ):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-takeaway {
-        line-height: 1.5rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):where(
-            .dark-theme
-        ):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-caption {
-        line-height: 1.1875rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):where(
-            .dark-theme
-        ):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-code,
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):where(
-            .dark-theme
-        ):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        code {
-        line-height: 1.1875rem;
-    }
-
-    .luminous-ui
-        :where(.theme-host):where(.enable-lm-locale-line-height):where(
-            .dark-theme
-        ):not(
-            :lang(be),
-            :lang(bg),
-            :lang(cs),
-            :lang(da),
-            :lang(de),
-            :lang(el),
-            :lang(en),
-            :lang(es),
-            :lang(et),
-            :lang(fi),
-            :lang(fr),
-            :lang(he),
-            :lang(hr),
-            :lang(hu),
-            :lang(it),
-            :lang(lt),
-            :lang(lv),
-            :lang(mk),
-            :lang(nl),
-            :lang(no),
-            :lang(pl),
-            :lang(pt),
-            :lang(ro),
-            :lang(ru),
-            :lang(sk),
-            :lang(sl),
-            :lang(sr),
-            :lang(sv),
-            :lang(uk),
-            :lang(my),
-            :lang(te)
-        )
-        .gds-extended-bullet {
-        line-height: 1.5rem;
     }
 
     .lumi-symbols {
@@ -1131,7 +295,7 @@
         content: attr(fontIcon);
     }
 
-    [_nghost-ng-c793598011] {
+    [_nghost-ng-c594295474] {
         display: inline-flex;
         vertical-align: middle;
         flex-shrink: 0;
@@ -1148,7 +312,7 @@
     }
 
     .mat-mdc-menu-content,
-    .mat-mdc-menu-content .mat-mdc-menu-item .mat-mdc-menu-item-text {
+    .mat-mdc-menu-item-text {
         flex: 1 1 0%;
         white-space: normal;
         font-family: var(
@@ -1237,20 +401,14 @@
         padding-right: var(--mat-menu-item-with-icon-trailing-spacing, 12px);
     }
 
-    [dir="rtl"]
-        .mat-mdc-menu-item:has(.material-icons, mat-icon, [matButtonIcon]) {
-        padding-left: var(--mat-menu-item-with-icon-trailing-spacing, 12px);
-        padding-right: var(--mat-menu-item-with-icon-leading-spacing, 12px);
-    }
-
     .mat-mdc-menu-item,
     .mat-mdc-menu-item:visited,
     .mat-mdc-menu-item:link {
         color: var(--mat-menu-item-label-text-color, var(--mat-sys-on-surface));
     }
 
-    .mat-mdc-menu-item .mat-icon-no-color,
-    .mat-mdc-menu-item .mat-mdc-menu-submenu-icon {
+    .mat-icon-no-color,
+    .mat-mdc-menu-submenu-icon {
         color: var(
             --mat-menu-item-icon-color,
             var(--mat-sys-on-surface-variant)
@@ -1273,7 +431,7 @@
         outline: 0px;
     }
 
-    .mat-mdc-menu-item .mat-icon {
+    .mat-icon {
         flex-shrink: 0;
         margin-right: var(--mat-menu-item-spacing, 12px);
         height: var(--mat-menu-item-icon-size, 24px);
@@ -1298,7 +456,7 @@
         }
     }
 
-    .mat-mdc-menu-item .mat-mdc-menu-ripple {
+    .mat-mdc-menu-ripple {
         inset: 0px;
         position: absolute;
         pointer-events: none;
@@ -1307,28 +465,6 @@
     .mat-ripple {
         overflow: hidden;
         position: relative;
-    }
-
-    .mat-mdc-button:has(.material-icons, mat-icon, [matButtonIcon]) {
-        padding: 0 var(--mat-button-text-with-icon-horizontal-padding, 16px);
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu {
-        min-width: 150px;
-        border-radius: 8px;
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu button {
-        height: 32px;
-        min-height: unset;
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu button mat-icon {
-        margin-right: 10px;
-    }
-
-    .mat-mdc-menu-panel.conversation-actions-menu.lm-menu-theme {
-        border-radius: var(--gem-sys-shape--corner-large-increased);
     }
 
     .cdk-overlay-container,
@@ -1390,7 +526,7 @@
     }
 
     .cdk-overlay-transparent-backdrop.cdk-overlay-backdrop-showing,
-    .cdk-high-contrast-active .cdk-overlay-transparent-backdrop {
+    .cdk-overlay-transparent-backdrop {
         opacity: 0;
         visibility: visible;
     }
@@ -1402,5 +538,23 @@
         min-width: 1px;
         min-height: 1px;
         z-index: 1000;
+    }
+
+    .mat-mdc-menu-panel.conversation-actions-menu {
+        min-width: 150px;
+        border-radius: 8px;
+    }
+
+    button {
+        height: 32px;
+        min-height: unset;
+    }
+
+    mat-icon {
+        margin-right: 10px;
+    }
+
+    .mat-mdc-menu-panel.conversation-actions-menu.lm-menu-theme {
+        border-radius: var(--gem-sys-shape--corner-large-increased);
     }
 }
