@@ -4,6 +4,8 @@ With Gemini's History off privacy feature, every chat is temporary. One accident
 
 Gemini Local History is a Firefox extension that saves and seamlessly displays your archive chats directly in the Gemini UI. Browse saved chats in the sidebar, find them through Gemini’s search page, and reopen them in the chat view with their formatting intact.
 
+![Gemini warns that starting a new chat with History off will delete the current conversation](media/gemini-history-off-warning.png)
+
 ## Features
 
 - Automatically archives prompts and responses from regular Gemini and Notebook chats while History is off.
