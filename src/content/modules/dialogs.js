@@ -47,9 +47,11 @@ export function sidebarActionMenu(menuBtnContainer) {
     menuBtnContainer.setAttribute("aria-expanded", "true");
     const close = () => {
         handleCloseMenu(overlayContainer);
-        menuBtnContainer.setAttribute("aria-expanded", "false");
+        // Desktop rows hide the button until hover, focus or expansion.
+        // Restore focus while the expanded state still makes it visible.
         if (trigger instanceof HTMLElement)
             trigger.focus({ preventScroll: true });
+        menuBtnContainer.setAttribute("aria-expanded", "false");
     };
 
     backdrop.addEventListener("click", close);

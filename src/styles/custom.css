@@ -182,7 +182,9 @@ input-container.glh-hidden * {
     display: none !important;
 }
 
-.glh-item:hover .glh-item-button {
+.glh-item:hover .glh-item-button,
+.glh-item:focus-within .glh-item-button,
+.glh-item [aria-expanded="true"] > .glh-item-button {
     visibility: visible !important;
 }
 
