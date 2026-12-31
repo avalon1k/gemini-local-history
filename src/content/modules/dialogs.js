@@ -43,13 +43,33 @@ export function sidebarActionMenu(menuBtnContainer) {
     overlayContainer.innerHTML = "";
     overlayContainer.appendChild(fragment);
 
-    backdrop.addEventListener("click", () => handleCloseMenu(overlayContainer));
-    overlayContainer.addEventListener("keydown", (e) =>
-        handleKeyDown(e, overlayContainer),
-    );
+    const trigger = menuBtnContainer.querySelector(".glh-item-button");
+    menuBtnContainer.setAttribute("aria-expanded", "true");
+    const close = () => {
+        handleCloseMenu(overlayContainer);
+        menuBtnContainer.setAttribute("aria-expanded", "false");
+        if (trigger instanceof HTMLElement)
+            trigger.focus({ preventScroll: true });
+    };
+
+    backdrop.addEventListener("click", close);
+    // The page reuses its overlay container. Scope the listener to this menu.
+    menuPanel.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+    });
     menuPanel.addEventListener("click", (e) =>
-        handleMenuClick(e, overlayContainer, menuBtnContainer),
+        handleMenuClick(e, close, menuBtnContainer),
     );
+
+    const firstItem = menuPanel.querySelector(
+        Selectors.Gemini.OVERLAY_ITEM_MENU_DIALOG_MAT_MDC_MENU_ITEM,
+    );
+    const initialFocus =
+        firstItem instanceof HTMLElement ? firstItem : menuPanel;
+    initialFocus.focus({ preventScroll: true });
 }
 
 /**
@@ -95,11 +115,11 @@ function handleKeyDown(event, overlayContainer) {
 /**
  * Handles clicks on menu items and triggers corresponding actions.
  * @param {MouseEvent} event
- * @param {HTMLElement} overlayContainer
+ * @param {() => void} close
  * @param {HTMLElement} menuBtnContainer
  * @returns {void}
  */
-function handleMenuClick(event, overlayContainer, menuBtnContainer) {
+function handleMenuClick(event, close, menuBtnContainer) {
     if (!(event.target instanceof HTMLElement)) return;
 
     const actionBtn = event.target.closest(
@@ -117,19 +137,19 @@ function handleMenuClick(event, overlayContainer, menuBtnContainer) {
 
     switch (actionId) {
         case "download-button":
-            handleCloseMenu(overlayContainer);
+            close();
             MenuActions.downloadChat(url);
             break;
         case "pin-button":
-            handleCloseMenu(overlayContainer);
+            close();
             MenuActions.pinChat(url, item);
             break;
         case "rename-button":
-            handleCloseMenu(overlayContainer);
+            close();
             showRenameDialog(url, title, item);
             break;
         case "delete-button":
-            handleCloseMenu(overlayContainer);
+            close();
             showDeleteDialog(url, item);
             break;
         default:
